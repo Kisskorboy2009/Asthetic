@@ -1,0 +1,261 @@
+/* Színtémák
+   A <html> data-tema attribútuma választja ki (a fejlécbe ágyazott kis szkript
+   állítja be még a rajzolás előtt). Mindegyik téma a dizájnrendszer változóit
+   írja felül: színek, betűtípus, sarkok, árnyékok, háttérminta. A sötét
+   témáknál a data-theme="dark" is beáll, így minden sötét módra írt szabály
+   (logó, hibaüzenetek…) magától érvényes. */
+
+/* Papír (alap, világos) és Éjfél (alap, sötét): a styles.css palettája. */
+
+:root[data-tema="ejfel"]{
+  --bg-texture:radial-gradient(70% 50% at 50% -10%,rgba(200,122,79,.12),transparent 70%);
+}
+
+/* NEON – szintipop éjszaka: lila sötétség, rózsaszín és cián fény */
+
+:root[data-tema="neon"]{
+  --paper:#0B0618;--paper-2:#140C2B;--paper-3:#1E1340;
+  --ink:#F7F0FF;--ink-2:#C9BBF0;--ink-3:#9C8FCB;
+  --line:#2C2052;--line-2:#433275;
+  --accent:#FF2E9A;--accent-deep:#FF7AC6;--accent-wash:rgba(255,46,154,.15);--accent-ink:#1A0012;
+  --sage:#2EF2FF;
+  --night:#06020F;--night-2:#120A26;--night-ink:#F7F0FF;
+  --q0:#E8175D;--q1:#2F6BFF;--q2:#C76A00;--q3:#00A884;
+  --good:#00C08B;--bad:#FF3864;--bad-wash:#3A0D1F;--bad-ink:#FFB3C6;
+  --display:"Orbitron",system-ui,sans-serif;--display-weight:700;
+  --header-bg:rgba(11,6,24,.72);--header-bg-stuck:rgba(11,6,24,.92);
+  --shadow-sm:0 0 0 1px rgba(255,46,154,.18),0 6px 18px -10px rgba(255,46,154,.5);
+  --shadow-md:0 0 0 1px rgba(255,46,154,.25),0 14px 40px -16px rgba(255,46,154,.55);
+  --shadow-lg:0 0 0 1px rgba(46,242,255,.2),0 30px 80px -30px rgba(255,46,154,.6);
+  --answer-shadow:0 0 22px -6px currentColor,0 4px 0 rgba(0,0,0,.35);
+  --bg-texture:
+    radial-gradient(55% 38% at 50% -6%,rgba(255,46,154,.30),transparent 70%),
+    radial-gradient(45% 35% at 92% 100%,rgba(46,242,255,.18),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(46,242,255,.05) 0 1px,transparent 1px 46px),
+    repeating-linear-gradient(90deg,rgba(46,242,255,.05) 0 1px,transparent 1px 46px);
+}
+:root[data-tema="neon"] h1,:root[data-tema="neon"] .h2,:root[data-tema="neon"] .khero__cim{
+  text-shadow:0 0 18px rgba(255,46,154,.55),0 0 2px rgba(255,255,255,.4);letter-spacing:.01em;
+}
+:root[data-tema="neon"] .btn--accent{box-shadow:0 0 20px -2px rgba(255,46,154,.75)}
+:root[data-tema="neon"] .kvalasz{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+:root[data-tema="neon"] .kcard,:root[data-tema="neon"] .kidogep,:root[data-tema="neon"] .kdalszoveg{background:rgba(20,12,43,.86)}
+:root[data-tema="neon"] .kq__ido{border-color:#2EF2FF;box-shadow:0 0 16px -4px #2EF2FF}
+:root[data-tema="neon"] .h2,:root[data-tema="neon"] .khero__cim{font-size:clamp(26px,4.4vw,44px)}
+:root[data-tema="neon"] .hero h1{font-size:clamp(30px,5.2vw,56px)}
+
+/* BAKELIT – lemezbolt: meleg sötétbarna, krémszín, narancs címke */
+
+:root[data-tema="bakelit"]{
+  --paper:#17110D;--paper-2:#221913;--paper-3:#30241A;
+  --ink:#F5E8D6;--ink-2:#D2BEA2;--ink-3:#A89176;
+  --line:#3A2C20;--line-2:#54412F;
+  --accent:#E8692E;--accent-deep:#F49A62;--accent-wash:rgba(232,105,46,.16);--accent-ink:#1E0F06;
+  --night:#0D0907;--night-2:#1A120C;--night-ink:#F5E8D6;
+  --q0:#C8442F;--q1:#2D6E93;--q2:#B07A1A;--q3:#4E8A4A;
+  --good:#5FA85C;--bad:#D9573F;--bad-wash:#3A1A12;--bad-ink:#F5BBA8;
+  --display:"DM Serif Display",Georgia,serif;--display-weight:400;
+  --lyric-font:"DM Serif Display",Georgia,serif;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;
+  --header-bg:rgba(23,17,13,.8);--header-bg-stuck:rgba(23,17,13,.95);
+  --bg-texture:
+    repeating-radial-gradient(circle at 108% -8%,rgba(255,255,255,.035) 0 1px,transparent 1px 5px),
+    radial-gradient(80% 60% at 0% 100%,rgba(232,105,46,.10),transparent 70%);
+}
+:root[data-tema="bakelit"] .kdalszoveg{font-style:italic;font-weight:400}
+:root[data-tema="bakelit"] .kcard,:root[data-tema="bakelit"] .kidogep{background-image:linear-gradient(180deg,rgba(255,255,255,.02),transparent)}
+:root[data-tema="bakelit"] .kdal__lemez{background:radial-gradient(circle,#E8692E 0 20%,#111 21% 23%,#1b1b1b 24% 100%)}
+
+/* LAGZI – népi hímzés: vászonszín, piros és zöld, öltéses keretek */
+
+:root[data-tema="lagzi"]{
+  --paper:#FBF5EA;--paper-2:#FFFDF8;--paper-3:#F2E7D4;
+  --ink:#2A1A14;--ink-2:#5C4639;--ink-3:#765F51;
+  --line:#EADBC3;--line-2:#D9C2A0;
+  --accent:#C8102E;--accent-deep:#9B0C23;--accent-wash:#FBE2E5;--accent-ink:#FFF;
+  --sage:#2E7D32;
+  --night:#1E3A2A;--night-2:#264936;--night-ink:#FFF6E8;
+  --q0:#C8102E;--q1:#1D5BA3;--q2:#B46F00;--q3:#2E7D32;
+  --good:#2E7D32;--bad:#C8102E;
+  --display:"Yeseva One",Georgia,serif;--display-weight:400;
+  --r-sm:12px;--r-md:16px;--r-lg:22px;
+  --bg-texture:
+    radial-gradient(circle at 20px 20px,rgba(200,16,46,.10) 0 3px,transparent 3.5px),
+    radial-gradient(circle at 20px 11px,rgba(46,125,50,.10) 0 2px,transparent 2.5px),
+    radial-gradient(circle at 20px 29px,rgba(46,125,50,.10) 0 2px,transparent 2.5px),
+    radial-gradient(circle at 11px 20px,rgba(29,91,163,.08) 0 2px,transparent 2.5px),
+    radial-gradient(circle at 29px 20px,rgba(29,91,163,.08) 0 2px,transparent 2.5px);
+}
+:root[data-tema="lagzi"] body::before{background-size:40px 40px}
+/* Hímzett szalag a fejléc alján */
+:root[data-tema="lagzi"] .site-header::after,:root[data-tema="lagzi"] .appSav::after{
+  content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;pointer-events:none;
+  background:
+    linear-gradient(135deg,#C8102E 33%,transparent 33%) 0 0/14px 7px repeat-x,
+    linear-gradient(225deg,#2E7D32 33%,transparent 33%) 0 0/14px 7px repeat-x;
+}
+/* Öltésminta a kártyákon */
+:root[data-tema="lagzi"] .kcard,:root[data-tema="lagzi"] .kidogep,:root[data-tema="lagzi"] .kdalszoveg,
+:root[data-tema="lagzi"] .step,:root[data-tema="lagzi"] .feature,:root[data-tema="lagzi"] .jmod,
+:root[data-tema="lagzi"] .appCsempe{
+  outline:1.5px dashed rgba(200,16,46,.28);outline-offset:-8px;
+}
+
+/* KAZETTA – hetvenes-nyolcvanas évek: krém, narancs, mustár, türkiz, kemény árnyék */
+
+:root[data-tema="kazetta"]{
+  --paper:#F6EBD8;--paper-2:#FFF8EC;--paper-3:#EEDDBF;
+  --ink:#2B2118;--ink-2:#58473A;--ink-3:#76624F;
+  --line:#2B2118;--line-2:#2B2118;
+  --accent:#E4572E;--accent-deep:#B8411F;--accent-wash:#FBE0D2;--accent-ink:#FFF;
+  --night:#2B2118;--night-2:#3A2D22;--night-ink:#FFF4E2;
+  --q0:#D9481F;--q1:#14837A;--q2:#B87600;--q3:#6A4C93;
+  --good:#14837A;--bad:#D9481F;
+  --display:"Bungee",system-ui,sans-serif;--display-weight:400;
+  --r-xs:4px;--r-sm:8px;--r-md:10px;--r-lg:14px;--r-xl:18px;
+  --btn-radius:10px;
+  --btn-shadow:3px 3px 0 #2B2118;
+  --card-border:2px solid #2B2118;
+  --input-border:2px solid #2B2118;
+  --shadow-sm:4px 4px 0 #2B2118;
+  --shadow-md:6px 6px 0 #2B2118;
+  --shadow-lg:8px 8px 0 #2B2118;
+  --shadow-card:5px 5px 0 #2B2118;
+  --answer-shadow:4px 4px 0 #2B2118;
+  --bg-texture:
+    linear-gradient(162deg,transparent 0 76%,#F3A712 76% 79%,#E4572E 79% 82%,#14837A 82% 85%,#6A4C93 85% 88%,transparent 88%);
+}
+:root[data-tema="kazetta"] .btn{border:2px solid #2B2118}
+:root[data-tema="kazetta"] .btn:hover{box-shadow:5px 5px 0 #2B2118;transform:translate(-2px,-2px)}
+:root[data-tema="kazetta"] .btn:active{box-shadow:1px 1px 0 #2B2118;transform:translate(2px,2px)}
+:root[data-tema="kazetta"] .btn--ghost{border-color:transparent;box-shadow:none}
+:root[data-tema="kazetta"] .kvalasz{border:2px solid #2B2118}
+:root[data-tema="kazetta"] .h2,:root[data-tema="kazetta"] .khero__cim{font-size:clamp(26px,4.4vw,42px)}
+:root[data-tema="kazetta"] .hero h1{font-size:clamp(30px,5.4vw,58px)}
+:root[data-tema="kazetta"] .kcode,:root[data-tema="kazetta"] .kdal{border:2px solid #2B2118;box-shadow:5px 5px 0 #2B2118}
+
+/* PIXEL – régi kézi játékkonzol: négy zöld árnyalat, szögletes minden */
+
+:root[data-tema="pixel"]{
+  --paper:#0F380F;--paper-2:#173F17;--paper-3:#245024;
+  --ink:#C4E05A;--ink-2:#9BBC0F;--ink-3:#7EA011;
+  --line:#306230;--line-2:#4B7A1C;
+  --accent:#9BBC0F;--accent-deep:#C4E05A;--accent-wash:rgba(155,188,15,.14);--accent-ink:#0F380F;
+  --sage:#8BAC0F;
+  --night:#081F08;--night-2:#0F380F;--night-ink:#C4E05A;
+  --q0:#B23A2B;--q1:#2D5BA6;--q2:#9C6B00;--q3:#2F7A33;
+  --good:#3E9A3A;--bad:#C2402F;--bad-wash:#3A1410;--bad-ink:#F2B3A6;
+  --display:"Press Start 2P",ui-monospace,monospace;--display-weight:400;
+  --r-xs:0;--r-sm:0;--r-md:0;--r-lg:0;--r-xl:0;
+  --btn-radius:0;
+  --btn-shadow:4px 4px 0 #051405;
+  --card-border:3px solid #306230;
+  --input-border:3px solid #306230;
+  --shadow-sm:4px 4px 0 #051405;--shadow-md:6px 6px 0 #051405;--shadow-lg:8px 8px 0 #051405;
+  --shadow-card:6px 6px 0 #051405;
+  --answer-shadow:4px 4px 0 #051405;
+  --header-bg:rgba(15,56,15,.92);--header-bg-stuck:#0F380F;
+  --bg-texture:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);
+}
+:root[data-tema="pixel"] h1,:root[data-tema="pixel"] h2,:root[data-tema="pixel"] h3{line-height:1.35;letter-spacing:0}
+:root[data-tema="pixel"] .h2,:root[data-tema="pixel"] .khero__cim{font-size:clamp(18px,3.2vw,28px)}
+:root[data-tema="pixel"] .h3{font-size:clamp(14px,2vw,17px)}
+:root[data-tema="pixel"] .hero h1{font-size:clamp(20px,3.6vw,36px)}
+:root[data-tema="pixel"] .kq__szoveg,:root[data-tema="pixel"] .kdal__cim{font-size:clamp(15px,2.8vw,22px);line-height:1.45}
+:root[data-tema="pixel"] .kdalszoveg{font-size:clamp(14px,2.4vw,19px);line-height:1.7}
+:root[data-tema="pixel"] .kidogep__ev{font-size:clamp(40px,10vw,72px)}
+:root[data-tema="pixel"] .kcode__value{font-size:clamp(34px,9vw,56px)}
+:root[data-tema="pixel"] .kq__ido,:root[data-tema="pixel"] .kavatar,:root[data-tema="pixel"] .kplayer,
+:root[data-tema="pixel"] .kzene,:root[data-tema="pixel"] .kidogep__lep,:root[data-tema="pixel"] .kszamlalo,
+:root[data-tema="pixel"] .kdal__lemez{border-radius:0}
+:root[data-tema="pixel"] .btn{border:3px solid #051405;text-transform:uppercase;letter-spacing:.04em}
+:root[data-tema="pixel"] .kvalasz{border:3px solid #051405}
+:root[data-tema="pixel"] .logo__mark{filter:invert(1) sepia(1) saturate(4) hue-rotate(40deg) brightness(.95)}
+
+/* FAGYI – pasztell cukrászda: rózsaszín, menta, levendula, nagy kerek formák */
+
+:root[data-tema="fagyi"]{
+  --paper:#FFF3F7;--paper-2:#FFFFFF;--paper-3:#FCE3EE;
+  --ink:#3B2A4A;--ink-2:#685579;--ink-3:#85729A;
+  --line:#F5D6E4;--line-2:#EBBFD3;
+  --accent:#E8487F;--accent-deep:#C42D63;--accent-wash:#FFE1EC;--accent-ink:#FFF;
+  --night:#4A3360;--night-2:#5A4174;--night-ink:#FFF3F7;
+  --q0:#E5406C;--q1:#3F7FE6;--q2:#C27000;--q3:#169A72;
+  --good:#169A72;--bad:#E5406C;
+  --display:"Fredoka",system-ui,sans-serif;--display-weight:700;
+  --r-sm:16px;--r-md:22px;--r-lg:30px;--r-xl:40px;
+  --shadow-sm:0 2px 0 rgba(232,72,127,.08),0 8px 20px -10px rgba(232,72,127,.35);
+  --shadow-md:0 4px 0 rgba(232,72,127,.08),0 20px 40px -18px rgba(232,72,127,.45);
+  --shadow-lg:0 30px 70px -30px rgba(106,64,140,.5);
+  --answer-shadow:0 6px 0 rgba(59,42,74,.18);
+  --bg-texture:
+    radial-gradient(40% 30% at 8% 10%,rgba(141,229,200,.35),transparent 70%),
+    radial-gradient(35% 28% at 95% 25%,rgba(196,171,255,.35),transparent 70%),
+    radial-gradient(45% 35% at 70% 100%,rgba(255,196,160,.35),transparent 70%);
+}
+:root[data-tema="fagyi"] .kvalasz{border-radius:26px}
+
+/* Témaválasztó ablak */
+
+.tema-ablak{
+  position:fixed;inset:0;z-index:300;
+  display:grid;align-items:end;justify-items:center;
+  padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  background:rgba(8,8,12,.55);
+  opacity:0;transition:opacity .25s var(--ease);
+}
+.tema-ablak.is-be{opacity:1}
+@media (min-width:700px){.tema-ablak{align-items:center}}
+.tema-ablak__panel{
+  width:min(100%,640px);max-height:min(86vh,760px);overflow:auto;
+  padding:22px 20px 18px;border-radius:24px;
+  background:#FFFFFF;color:#23272C;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.55);
+  font-family:"Inter",system-ui,sans-serif;
+  transform:translateY(20px);transition:transform .35s var(--ease);
+}
+.tema-ablak.is-be .tema-ablak__panel{transform:none}
+.tema-ablak__fej{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.tema-ablak__cim{margin:0;font:700 22px/1.2 "Inter",system-ui,sans-serif;letter-spacing:-.01em;text-transform:none}
+.tema-ablak__zar{width:40px;height:40px;border-radius:50%;border:0;background:#F0EEEA;color:#23272C;font-size:22px;cursor:pointer}
+.tema-ablak__le{margin:0 0 16px;color:#5B626B;font-size:14.5px}
+.tema-racs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (min-width:560px){.tema-racs{grid-template-columns:repeat(3,1fr)}}
+.tema-kartya{
+  position:relative;display:grid;gap:8px;padding:0 0 10px;overflow:hidden;
+  border:2px solid #E2DDD4;border-radius:18px;background:#fff;color:#23272C;
+  text-align:left;cursor:pointer;font:inherit;
+  transition:transform .2s var(--ease),border-color .2s,box-shadow .2s;
+}
+.tema-kartya:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
+.tema-kartya.is-aktiv{border-color:#23272C;box-shadow:0 0 0 2px #23272C}
+.tema-kartya__minta{
+  position:relative;height:84px;background:var(--m-bg);
+  display:flex;align-items:flex-end;gap:5px;padding:10px;
+}
+.tema-kartya__minta i{width:22px;height:22px;border-radius:var(--m-r,6px);background:var(--m-c)}
+.tema-kartya__minta b{
+  position:absolute;left:10px;top:9px;font:var(--m-w,700) 17px/1 var(--m-f);color:var(--m-ink);
+  text-shadow:var(--m-glow,none);
+}
+.tema-kartya__nev{padding:0 12px;font-weight:700;font-size:15px}
+.tema-kartya__le{padding:0 12px;color:#5B626B;font-size:12.5px;line-height:1.35}
+.tema-kartya.is-aktiv::after{
+  content:"✓";position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;background:#23272C;color:#fff;font-size:13px;font-weight:700;
+}
+.tema-auto{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;
+  padding:12px 14px;border-radius:14px;background:#F7F5F1;color:#23272C;font-size:14.5px;
+}
+.tema-auto button{border:1.5px solid #D3CCC0;background:#fff;border-radius:999px;padding:8px 14px;font:600 13.5px "Inter",system-ui,sans-serif;cursor:pointer;color:#23272C}
+.tema-auto button.is-aktiv{background:#23272C;color:#fff;border-color:#23272C}
+
+/* A szélesebb betűs témák (Pixel, Kazetta, Neon) címei ne lógjanak ki. */
+:root[data-tema="pixel"] .jmod__cim{font-size:clamp(15px,2vw,19px);line-height:1.4}
+:root[data-tema="pixel"] .kicker{font-size:10px;letter-spacing:.08em}
+:root[data-tema="pixel"] .kmod__cim,:root[data-tema="pixel"] .appCsempe__cim{font-size:13px;line-height:1.4}
+:root[data-tema="pixel"] .kidogep__ev{color:var(--accent-deep)}
+:root[data-tema="kazetta"] .jmod--fo{border:2px solid #2B2118}
+:root[data-tema="kazetta"] .jmod__cim,:root[data-tema="kazetta"] .kmod__cim{font-size:clamp(18px,2.4vw,24px)}
+:root[data-tema="neon"] .jmod__cim,:root[data-tema="neon"] .kmod__cim{font-size:clamp(17px,2.2vw,22px)}

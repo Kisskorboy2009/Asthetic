@@ -9,6 +9,8 @@
 const fs = require('fs');
 const path = require('path');
 const motor = require('./js/jatekmotor.js');
+const kerdesMotor = require('./adatbazis/question_engine.js');
+const dalszoveg = require('./js/dalszoveg.js');
 
 const songs = JSON.parse(fs.readFileSync(path.join(__dirname, 'adatbazis', 'songs.json'), 'utf8'));
 
@@ -98,27 +100,44 @@ function jatekIndit(szoba) {
 }
 
 function valaszthatoDalok(szoba) {
-  return songs.filter((s) => motor.tartomanybanVan(s, szoba.beallitas)
-    && !szoba.hasznaltDalok.has(s.id)
-    && !szoba.kizartDalok.has(s.id));
+  return motor.jatszhatoDalok(songs, szoba.beallitas)
+    .filter((s) => !szoba.hasznaltDalok.has(s.id) && !szoba.kizartDalok.has(s.id));
 }
 
+/**
+ * Új kör. Dalszöveg-módban előbb le kell tölteni a szöveget, ezért ott
+ * ígéretet ad vissza; a többi módban szinkron fut.
+ */
 function kovetkezoKor(szoba) {
   // Csak a varobol (jatekIndit), a kor eredmenyebol vagy dalkidobasbol lehet
   // uj kort inditani - egy dupla kattintas ne ugorjon at egy futo kort.
-  if (szoba.allapot === 'vege') return;
+  if (szoba.allapot === 'vege' || szoba.betolt) return;
   clearTimeout(szoba.idozito);
   szoba.valaszok.clear();
 
   if (szoba.kor >= szoba.beallitas.korokSzama) return jatekVege(szoba);
+  if (valaszthatoDalok(szoba).length === 0) return jatekVege(szoba);
 
-  const jeloltek = valaszthatoDalok(szoba);
-  if (jeloltek.length === 0) return jatekVege(szoba);
+  if (szoba.beallitas.jatekmod === 'dalszoveg') {
+    const kizart = new Set([...szoba.hasznaltDalok, ...szoba.kizartDalok]);
+    szoba.betolt = true;
+    return dalszoveg.elokeszit(motor, kerdesMotor, songs, szoba.beallitas, kizart)
+      .catch(() => null)
+      .then((elore) => {
+        szoba.betolt = false;
+        if (!szobak.has(szoba.kod) || szoba.allapot === 'vege') return;
+        if (!elore) return jatekVege(szoba);
+        korIndul(szoba, elore);
+      });
+  }
+  return korIndul(szoba, null);
+}
 
+function korIndul(szoba, elore) {
   szoba.kor++;
 
   const kizart = new Set([...szoba.hasznaltDalok, ...szoba.kizartDalok]);
-  const valasztas = motor.kovetkezoKerdes(songs, szoba.beallitas, szoba.kod, szoba.kor, kizart);
+  const valasztas = motor.kovetkezoKerdes(songs, szoba.beallitas, szoba.kod, szoba.kor, kizart, elore);
   if (!valasztas) return jatekVege(szoba);
 
   szoba.hasznaltDalok.add(valasztas.dal.id);
@@ -158,7 +177,7 @@ function valaszAd(szoba, jatekosId, valaszIndex) {
   if (szoba.valaszok.has(jatekosId)) return { hiba: 'Már válaszoltál.' };
 
   const idx = Number(valaszIndex);
-  if (!Number.isInteger(idx) || idx < 0 || idx > 3) return { hiba: 'Érvénytelen válasz.' };
+  if (!motor.valaszErvenyes(idx, szoba.beallitas.jatekmod)) return { hiba: 'Érvénytelen válasz.' };
 
   szoba.valaszok.set(jatekosId, { valasz: idx, mikorMs: Date.now() - szoba.valaszIndult });
 
@@ -191,12 +210,14 @@ function korKiertekel(szoba) {
   // A pontozás a közös motorban van, hogy a Firestore-os játékban is
   // pontosan ugyanígy számoljunk.
   const valaszok = Object.fromEntries(szoba.valaszok);
+  const k = szoba.aktualisKerdes;
   szoba.korEredmeny = motor.korKiertekel(
     [...szoba.jatekosok.values()],
     valaszok,
-    szoba.aktualisKerdes.correctIndex,
+    szoba.beallitas.jatekmod === 'idogep' ? k.dal.year : k.correctIndex,
     szoba.beallitas.valaszIdoMp * 1000,
     szoba.beallitas.alappont,
+    szoba.beallitas.jatekmod,
   );
   szoba.allapot = 'eredmeny';
   kikuld(szoba);
@@ -287,11 +308,16 @@ function allapotNezet(szoba, jatekosId) {
     // "Csak szinek" modban a kerdes szovege es a valaszok CSAK a szobavezetohoz
     // jutnak el - a tobbiek keszuleken meg a bongeszo konzoljabol sem olvashatok.
     const csakSzinek = szoba.beallitas.csakSzinek && !nezet.host;
+    const mod = szoba.beallitas.jatekmod || 'klasszikus';
     nezet.kerdes = {
       tipus: k.type,
+      mod,
       csakSzinek,
       szoveg: csakSzinek ? null : k.kerdes,
       valaszok: csakSzinek ? null : k.options,
+      dalszoveg: csakSzinek ? null : (k.dalszoveg || null),
+      evMin: k.evMin || null,
+      evMax: k.evMax || null,
       valaszNyitva: Boolean(szoba.valaszNyitva),
       // Amig tart a hallgatas, ezt mutatjuk visszaszamlalasnak.
       hallgatasHatraMs: szoba.valaszNyitva ? 0 : Math.max(0, szoba.valaszIndult - Date.now()),
@@ -302,7 +328,7 @@ function allapotNezet(szoba, jatekosId) {
       // Ha a szoba beallitasaban be van kapcsolva, mindenki megkapja, es minden
       // keszuleken szol. Ilyenkor a videoId elmeletileg kiolvashato a bongeszobol,
       // de a dal maga ugyis hallhato - a helyes valasz tovabbra sem kerul ki.
-      videoId: nezet.host || szoba.beallitas.mindenkiHallja ? k.dal.videoId : null,
+      videoId: mod !== 'dalszoveg' && (nezet.host || szoba.beallitas.mindenkiHallja) ? k.dal.videoId : null,
       kezdesMp: szoba.beallitas.kezdesMp,
     };
   }
@@ -310,11 +336,17 @@ function allapotNezet(szoba, jatekosId) {
   if (szoba.allapot === 'eredmeny' && szoba.aktualisKerdes) {
     const k = szoba.aktualisKerdes;
     nezet.eredmeny = {
+      mod: szoba.beallitas.jatekmod || 'klasszikus',
+      tipus: k.type,
+      dalszoveg: k.dalszoveg || null,
       helyesIndex: k.correctIndex,
       helyesValasz: k.correctAnswer,
       valaszok: k.options,
       szoveg: k.kerdes,
-      dal: { eloado: k.dal.artist, cim: k.dal.title, ev: k.dal.year, videoId: k.dal.videoId },
+      dal: {
+        eloado: k.dal.artist, cim: k.dal.title, ev: k.dal.year, videoId: k.dal.videoId,
+        mufaj: k.dal.mufaj || null, szereplok: k.dal.szereplok || null,
+      },
       korEredmeny: szoba.korEredmeny || [],
       utolsoKor: szoba.kor >= szoba.beallitas.korokSzama,
     };
@@ -359,6 +391,7 @@ function publikusSzobak() {
       jatekosok: sz.jatekosok.size,
       korok: sz.beallitas.korokSzama,
       tipusok: sz.beallitas.tipusok,
+      jatekmod: sz.beallitas.jatekmod || 'klasszikus',
       hostNev: [...sz.jatekosok.values()].find((j) => j.host)?.nev || '',
     }));
 }

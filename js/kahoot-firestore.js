@@ -228,17 +228,23 @@
       // megérkezésétől számol. „Csak színek” módban a szöveg és a válaszok a
       // titkos dokumentumban vannak, azt csak a szobavezető olvassa.
       const csakSzinek = Boolean(k.csakSzinek) && !hostE;
+      const mod = k.mod || szoba.beallitas.jatekmod || 'klasszikus';
       nezet.kerdes = {
         tipus: k.tipus,
+        mod,
         csakSzinek,
         szoveg: csakSzinek ? null : (k.szoveg || (titkos && titkos.szoveg) || null),
         valaszok: csakSzinek ? null : (k.valaszok || (titkos && titkos.valaszok) || null),
+        dalszoveg: csakSzinek ? null : (k.dalszoveg || (titkos && titkos.dalszoveg) || null),
+        evMin: k.evMin || null,
+        evMax: k.evMax || null,
         valaszNyitva: k.valaszNyitva !== false,
         hallgatasHatraMs: k.valaszNyitva === false ? (szoba.beallitas.elobbZeneMp || 0) * 1000 : 0,
         hatralevoMs: szoba.beallitas.valaszIdoMp * 1000,
         // A szobavezető a titkos dokumentumból kapja meg; a többiek csak akkor,
-        // ha a szoba úgy van beállítva, hogy mindenki készülékén szóljon a dal.
-        videoId: (hostE && titkos ? titkos.videoId : null) || k.videoId || null,
+        // ha a szobában a játékosok készülékén is szólhat a dal. Dalszöveg-
+        // módban a kérdés alatt senkinél nem szól – az elárulná a dalt.
+        videoId: mod === 'dalszoveg' ? null : ((hostE && titkos ? titkos.videoId : null) || k.videoId || null),
         kezdesMp: szoba.beallitas.kezdesMp,
       };
     }
@@ -307,9 +313,9 @@
 
   // válaszadás
 
-  async function valaszAd(kod, jatekosId, valaszIndex, kor) {
+  async function valaszAd(kod, jatekosId, valaszIndex, kor, mod) {
     const idx = Number(valaszIndex);
-    if (!Number.isInteger(idx) || idx < 0 || idx > 3) throw new Error('Érvénytelen válasz.');
+    if (!motor.valaszErvenyes(idx, mod)) throw new Error('Érvénytelen válasz.');
 
     // A dokumentum a saját azonosítónk alatt van: így a szabály egyetlen
     // összehasonlítással eldöntheti, hogy a sajátunkat írjuk-e.
@@ -374,6 +380,7 @@
         jatekosok: (sz.jatekosok || []).length,
         korok: sz.beallitas.korokSzama,
         tipusok: sz.beallitas.tipusok,
+        jatekmod: sz.beallitas.jatekmod || 'klasszikus',
         hostNev: host ? host.nev : '',
       });
     });

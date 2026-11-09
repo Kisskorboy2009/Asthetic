@@ -181,9 +181,11 @@ function szurt() {
   const szuro = (document.querySelector('input[name="nyelvSzuro"]:checked') || {}).value || '';
   const rend = $('rendezes').value;
   let l = lista.filter((d) => {
-    if (szuro === 'valtozott' ? !valtozottE(d) : (szuro && d.nyelv !== szuro)) return false;
+    if (szuro === 'valtozott') { if (!valtozottE(d)) return false; }
+    else if (szuro === 'mulatos') { if (d.mufaj !== 'Mulatós') return false; }
+    else if (szuro && d.nyelv !== szuro) return false;
     if (!kereses) return true;
-    return ekezetNelkul(`${d.artist} ${d.title} ${d.titleOriginal || ''} ${d.year} ${d.videoId}`).includes(kereses);
+    return ekezetNelkul(`${d.artist} ${d.title} ${d.titleOriginal || ''} ${d.year} ${d.videoId} ${d.mufaj || ''}`).includes(kereses);
   });
   const hu = (a, b) => String(a).localeCompare(String(b), 'hu');
   if (rend === 'id') l.sort((a, b) => b.id - a.id);
@@ -213,6 +215,7 @@ function rajzol() {
       <span class="adal__cimkek">
         <span class="adal__ev">${szoveg(d.year)}</span>
         <span class="adal__nyelv">${d.nyelv === 'hu' ? 'HU' : 'INT'}</span>
+        ${d.mufaj ? `<span class="adal__nyelv">${szoveg(d.mufaj)}</span>` : ''}
         ${uj ? '<span class="adal__jel">új</span>' : valt ? '<span class="adal__jel">módosítva</span>' : ''}
       </span>
     </button>`;
@@ -234,6 +237,18 @@ $('tobbBtn').addEventListener('click', () => { lathato += OLDALMERET; rajzol(); 
 
 // Szerkesztő
 
+function mufajNevE(nyers) {
+  const M = window.AstheticMufajok;
+  return M && nyers ? M.mufajNev(nyers) : null;
+}
+
+function mufajValaszto(ertek) {
+  const M = window.AstheticMufajok;
+  const lista = M ? M.MUFAJOK : [];
+  $('fMufaj').innerHTML = '<option value="">– nincs megadva –</option>'
+    + lista.map((m) => `<option value="${szoveg(m)}"${m === ertek ? ' selected' : ''}>${szoveg(m)}</option>`).join('');
+}
+
 function szerkNyit(id) {
   const d = id === null ? null : lista.find((x) => x.id === id);
   szerkesztett = d ? d.id : null;
@@ -244,6 +259,7 @@ function szerkNyit(id) {
   $('fEv').value = d ? d.year : '';
   $('fEredeti').value = d && d.titleOriginal && d.titleOriginal !== d.title ? d.titleOriginal : '';
   document.querySelectorAll('input[name="fNyelv"]').forEach((r) => { r.checked = r.value === (d ? d.nyelv : 'hu'); });
+  mufajValaszto(d ? d.mufaj : '');
   $('torolBtn').hidden = !d;
   $('szerkHiba').textContent = '';
   elonezetFrissit();
@@ -291,6 +307,7 @@ $('szerkUrlap').addEventListener('submit', (e) => {
   const year = Number($('fEv').value);
   const eredetiCim = $('fEredeti').value.trim().replace(/\s+/g, ' ');
   const nyelv = (document.querySelector('input[name="fNyelv"]:checked') || {}).value || 'hu';
+  const mufaj = $('fMufaj').value;
 
   if (!videoId) return hiba('Adj meg egy érvényes YouTube-linket.');
   if (!artist) return hiba('Hiányzik az előadó.');
@@ -300,6 +317,7 @@ $('szerkUrlap').addEventListener('submit', (e) => {
   if (dupla) return hiba(`Ez a videó már szerepel: ${dupla.artist} – ${dupla.title}.`);
 
   const adat = { artist, title, titleOriginal: eredetiCim || title, year, videoId, nyelv };
+  if (mufaj) adat.mufaj = mufaj;
   if (szerkesztett === null) {
     lista.push({ id: kovetkezoId(), ...adat });
     toast('Hozzáadva – ne felejtsd el menteni.', 'good');
@@ -326,6 +344,211 @@ $('ujDalBtn').addEventListener('click', () => szerkNyit(null));
 $('szerkZarBtn').addEventListener('click', szerkZar);
 $('szerk').addEventListener('click', (e) => { if (e.target === $('szerk')) szerkZar(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('szerk').hidden) szerkZar(); });
+
+// Importálás
+// Excelből másolt sorok (tabulátorral elválasztva), CSV, vagy a letöltött
+// JSON-lista. A már szereplő dalokat (ugyanaz a videó, vagy ugyanaz az előadó
+// és cím) kihagyja; a nyelvet az ismert előadóktól örökli.
+
+let importalando = [];
+
+const dalKulcs = (eloado, cim) => ekezetNelkul(eloado).replace(/\s+/g, ' ').trim() + '|' + ekezetNelkul(cim).replace(/\s+/g, ' ').trim();
+const szereplok = (eloado) => String(eloado || '').toLowerCase()
+  .split(/\s*,\s*|\s+(?:feat\.?|ft\.?|featuring|vs\.?|x|&|és|and)\s+/i)
+  .map((s) => s.replace(/[^a-záéíóöőúüű0-9]+/gi, ' ').trim()).filter(Boolean);
+
+function sorokBontasa(szovegErtek) {
+  const sorok = szovegErtek.split(/\r?\n/).filter((s) => s.trim());
+  const elvalaszto = sorok.some((s) => s.includes('\t')) ? '\t' : (sorok.some((s) => s.includes(';')) ? ';' : ',');
+  return sorok.map((sor, i) => {
+    const cellak = sor.split(elvalaszto).map((c) => c.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"'));
+    // Egy 11 betűs név vagy cím („Killakikitt”) is videóazonosítónak látszik,
+    // ezért a valódi link az elsődleges, a puszta azonosító csak az utolsó oszlopban.
+    let linkHely = cellak.findIndex((c) => /youtu/i.test(c) && videoAzonosito(c));
+    if (linkHely < 0 && videoAzonosito(cellak[cellak.length - 1])) linkHely = cellak.length - 1;
+    const evHely = cellak.findLastIndex((c, j) => j !== linkHely && /^\d{4}$/.test(c) && Number(c) >= ELSO_EV);
+    const szovegek = cellak.filter((c, j) => j !== linkHely && j !== evHely && c && !(j === 0 && /^\d+\.?$/.test(c)));
+    return {
+      sor: i + 1,
+      artist: szovegek[0] || '',
+      title: szovegek[1] || '',
+      year: evHely >= 0 ? Number(cellak[evHely]) : NaN,
+      videoId: linkHely >= 0 ? videoAzonosito(cellak[linkHely]) : null,
+      // Az új táblázatban a cím után a műfaj és a nyelv (hu / egyeb) jön.
+      mufaj: mufajNevE(szovegek[2]),
+      nyelv: szovegek.slice(2).includes('hu') ? 'hu' : szovegek.slice(2).includes('egyeb') ? 'egyeb' : null,
+      nyers: sor,
+    };
+  });
+}
+
+function importElemez(szovegErtek) {
+  const t = szovegErtek.trim();
+  let jeloltek;
+  if (t.startsWith('[')) {
+    const adat = JSON.parse(t);
+    jeloltek = (Array.isArray(adat) ? adat : []).map((d, i) => ({
+      sor: i + 1,
+      artist: String(d.artist || '').trim(),
+      title: String(d.title || '').trim(),
+      titleOriginal: d.titleOriginal ? String(d.titleOriginal).trim() : '',
+      year: Number(d.year),
+      videoId: videoAzonosito(d.videoId),
+      nyelv: d.nyelv === 'hu' || d.nyelv === 'egyeb' ? d.nyelv : null,
+      mufaj: d.mufaj ? mufajNevE(d.mufaj) : null,
+      nyers: `${d.artist || ''} – ${d.title || ''}`,
+    }));
+  } else {
+    jeloltek = sorokBontasa(t);
+  }
+
+  const latott = new Map();
+  for (const d of lista) {
+    latott.set('v:' + d.videoId, d);
+    latott.set('s:' + dalKulcs(d.artist, d.title), d);
+  }
+  const nyelvek = new Map();
+  for (const d of lista) {
+    for (const k of szereplok(d.artist)) {
+      const m = nyelvek.get(k) || { hu: 0, egyeb: 0 };
+      m[d.nyelv === 'hu' ? 'hu' : 'egyeb']++;
+      nyelvek.set(k, m);
+    }
+  }
+  const ujak = [];
+  const kimaradt = [];
+  for (const d of jeloltek) {
+    if (!d.videoId) { if (!/előadó|eloado|artist/i.test(d.nyers)) kimaradt.push({ d, ok: 'nincs benne YouTube-link' }); continue; }
+    if (!d.artist || !d.title) { kimaradt.push({ d, ok: 'hiányzik az előadó vagy a cím' }); continue; }
+    if (!Number.isInteger(d.year) || d.year < ELSO_EV || d.year > UTOLSO_EV) { kimaradt.push({ d, ok: 'hiányzik vagy rossz az évszám' }); continue; }
+    const marVan = latott.get('v:' + d.videoId) || latott.get('s:' + dalKulcs(d.artist, d.title));
+    if (marVan) {
+      kimaradt.push({ d, ok: marVan.id ? `már szerepel: ${marVan.artist} – ${marVan.title}` : 'kétszer van a beillesztettek között' });
+      continue;
+    }
+    const dal = {
+      artist: d.artist.replace(/\s+/g, ' '),
+      title: d.title.replace(/\s+/g, ' '),
+      titleOriginal: (d.titleOriginal || d.title).replace(/\s+/g, ' '),
+      year: d.year,
+      videoId: d.videoId,
+    };
+    if (d.nyelv) dal.nyelv = d.nyelv;
+    if (d.mufaj) dal.mufaj = d.mufaj;
+    latott.set('v:' + dal.videoId, dal);
+    latott.set('s:' + dalKulcs(dal.artist, dal.title), dal);
+    ujak.push(dal);
+  }
+
+  // Az új előadókat az összes beillesztett daluk alapján soroljuk be
+  // (adatbazis/nyelv_felismeres.js), az ismertek öröklik a listabeli nyelvüket.
+  const N = window.AstheticNyelv;
+  const besorolas = N ? N.eloadokOsztalyozasa(ujak.flatMap((d) => szereplok(d.artist).map((k) => ({ artist: k, title: d.title })))) : new Map();
+  const szereploNyelve = (k) => {
+    const m = nyelvek.get(k);
+    if (m) return m.hu >= m.egyeb ? 'hu' : 'egyeb';
+    return besorolas.get(N ? N.normalizaltEloado(k) : k) || null;
+  };
+  for (const d of ujak) {
+    if (d.nyelv) continue;
+    const nyelvei = szereplok(d.artist).map(szereploNyelve);
+    if (nyelvei.includes('hu')) d.nyelv = 'hu';
+    else if (nyelvei.includes('egyeb')) d.nyelv = 'egyeb';
+    else d.nyelv = /[áéíóöőúüű]/i.test(d.artist + d.title) ? 'hu' : 'egyeb';
+  }
+  return { ujak, kimaradt };
+}
+
+function importOsszeg(kimarad) {
+  const ujak = importalando;
+  const hu = ujak.filter((d) => d.nyelv === 'hu').length;
+  $('impOsszeg').textContent = ujak.length
+    ? `${ujak.length} új dal (${hu} magyar, ${ujak.length - hu} külföldi)${kimarad ? ` · ${kimarad} kimarad` : ''}`
+    : `Nincs új dal${kimarad ? ` – ${kimarad} sor kimarad` : ''}.`;
+}
+
+function importFrissit() {
+  const szovegErtek = $('impSzoveg').value;
+  importalando = [];
+  $('impOkBtn').disabled = true;
+  $('impOkBtn').textContent = 'Hozzáadás';
+  if (!szovegErtek.trim()) { $('impEredmeny').hidden = true; return; }
+  $('impEredmeny').hidden = false;
+
+  let eredmeny;
+  try {
+    eredmeny = importElemez(szovegErtek);
+  } catch (e) {
+    $('impOsszeg').textContent = 'Nem olvasható: ' + e.message;
+    $('impUjak').innerHTML = '';
+    $('impKimaradtDoboz').hidden = true;
+    return;
+  }
+  const { ujak, kimaradt } = eredmeny;
+  importalando = ujak;
+  importOsszeg(kimaradt.length);
+  $('impUjak').innerHTML = ujak.map((d, i) => `<div class="aimp__sor">
+      <button class="adal__nyelv aimp__nyelv" type="button" data-i="${i}" title="Nyelv átváltása">${d.nyelv === 'hu' ? 'HU' : 'INT'}</button>
+      <span class="aimp__dal"><strong>${szoveg(d.artist)}</strong> – ${szoveg(d.title)}</span>
+      <span class="aimp__ev">${d.year}</span>
+    </div>`).join('');
+  $('impUjak').hidden = !ujak.length;
+  $('impKimaradtDoboz').hidden = !kimaradt.length;
+  $('impKimaradtCim').textContent = `Kimarad: ${kimaradt.length} sor`;
+  $('impKimaradt').innerHTML = kimaradt.map((k) => `<li><strong>${szoveg(k.d.nyers.replace(/\t+/g, ' · ').slice(0, 90))}</strong><br><small>${szoveg(k.ok)}</small></li>`).join('');
+  $('impOkBtn').disabled = !ujak.length;
+  if (ujak.length) $('impOkBtn').textContent = `Hozzáadás (${ujak.length})`;
+}
+
+function importNyit() {
+  $('impSzoveg').value = '';
+  $('impFajl').value = '';
+  $('impFajlnev').textContent = '';
+  importFrissit();
+  $('imp').hidden = false;
+  document.body.classList.add('is-lapnyitva');
+  setTimeout(() => $('impSzoveg').focus(), 50);
+}
+
+function importZar() {
+  $('imp').hidden = true;
+  document.body.classList.remove('is-lapnyitva');
+}
+
+$('importBtn').addEventListener('click', importNyit);
+$('impZarBtn').addEventListener('click', importZar);
+$('imp').addEventListener('click', (e) => { if (e.target === $('imp')) importZar(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('imp').hidden) importZar(); });
+$('impSzoveg').addEventListener('input', importFrissit);
+$('impUjak').addEventListener('click', (e) => {
+  const gomb = e.target.closest('.aimp__nyelv');
+  if (!gomb) return;
+  const d = importalando[Number(gomb.dataset.i)];
+  d.nyelv = d.nyelv === 'hu' ? 'egyeb' : 'hu';
+  gomb.textContent = d.nyelv === 'hu' ? 'HU' : 'INT';
+  importOsszeg($('impKimaradt').children.length);
+});
+$('impFajl').addEventListener('change', async () => {
+  const f = $('impFajl').files[0];
+  if (!f) return;
+  $('impFajlnev').textContent = f.name;
+  $('impSzoveg').value = await f.text();
+  importFrissit();
+});
+
+$('impOkBtn').addEventListener('click', () => {
+  if (!importalando.length) return;
+  let id = kovetkezoId();
+  for (const d of importalando) lista.push({ id: id++, ...d });
+  const db = importalando.length;
+  importZar();
+  $('rendezes').value = 'id';
+  document.querySelector('input[name="nyelvSzuro"][value="valtozott"]').checked = true;
+  lathato = OLDALMERET;
+  metaKiir();
+  rajzol();
+  toast(`${db} dal hozzáadva – ne felejtsd el menteni.`, 'good');
+});
 
 // Eszközök
 

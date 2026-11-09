@@ -159,6 +159,10 @@
     } else {
       const kezdet = szoba.kerdes.indultMs || most;
       cel = { tipus: 'kiertekeles', kor, ido: kezdet + szoba.beallitas.valaszIdoMp * 1000 };
+      // Ha erre a körre már beállt a gyors lezárás (mindenki válaszolt), egy
+      // későbbi, régebbi nézetet mutató pillanatkép ne állítsa vissza a teljes időre.
+      const korabbi = aktiv.cel;
+      if (korabbi && korabbi.tipus === 'kiertekeles' && korabbi.kor === kor && korabbi.gyors) return;
 
       const jatszokSzama = motor().jatszok(szoba.jatekosok).length;
       const valaszolt = Object.keys(ervenyesValaszok(szoba, aktiv.valaszok)).length;
@@ -290,6 +294,17 @@
 
     const engedett = inditas ? ['lobby'] : kidobas ? ['kerdes'] : ['eredmeny'];
 
+    // Dalszöveg-módban a szöveget a tranzakció ELŐTT töltjük le (hálózati
+    // kérés tranzakcióban nem lehet). A már lejátszott dalokat a figyelő
+    // legutóbbi pillanatképéből tudjuk – a szobát úgyis csak mi írjuk.
+    let elore = null;
+    let ismert = aktiv && aktiv.kod === kod ? aktiv.szoba : null;
+    if (!ismert) ismert = await hiv.get().then((p) => (p.exists ? p.data() : null)).catch(() => null);
+    if (ismert && ismert.beallitas && ismert.beallitas.jatekmod === 'dalszoveg' && engedett.includes(ismert.allapot)) {
+      const kizart = new Set([...(ismert.hasznaltDalok || []), ...(ismert.kizartDalok || [])]);
+      elore = await window.AstheticDalszoveg.elokeszit(motor(), window.AstheticKerdesek, songs, ismert.beallitas, kizart);
+    }
+
     // Az állapotot a tranzakción belül ellenőrizzük: a kör eredményét
     // tranzakció írja, és amíg a szoba figyelője meg nem kapja, a get() (még
     // source: 'server'-rel is) a figyelő régi nézetét adja vissza.
@@ -342,11 +357,15 @@
 
       const kizart = new Set([...(szoba.hasznaltDalok || []), ...kizartDalok]);
       const ujKor = kor + 1;
-      const valasztas = motor().kovetkezoKerdes(songs, szoba.beallitas, szoba.kod, ujKor, kizart);
+      const mod = szoba.beallitas.jatekmod || 'klasszikus';
+      // A tranzakció újrafuthat; ha közben a kiválasztott dal már elhangzott, nincs mit tenni.
+      const sajatElore = elore && !kizart.has(elore.dal.id) ? elore : null;
+      const valasztas = motor().kovetkezoKerdes(songs, szoba.beallitas, szoba.kod, ujKor, kizart, sajatElore);
       if (!valasztas) { vege({ jatekosok }); return; }
 
       const { dal, kerdes } = valasztas;
       const hallgatasMs = (szoba.beallitas.elobbZeneMp || 0) * 1000;
+      const csakSzinek = Boolean(szoba.beallitas.csakSzinek);
 
       // A helyes válasz és a videoId külön dokumentumba megy, amit csak a
       // szobavezető olvashat – a kérdés alatt senki más nem fér hozzá.
@@ -354,11 +373,13 @@
         videoId: dal.videoId,
         correctIndex: kerdes.correctIndex,
         correctAnswer: kerdes.correctAnswer,
+        helyes: mod === 'idogep' ? dal.year : kerdes.correctIndex,
         kor: ujKor,
-        // "Csak szinek" modban innen olvassa ki a szobavezeto a kerdest.
+        // "Csak színek" módban innen olvassa ki a szobavezető a kérdést.
         szoveg: kerdes.kerdes,
         valaszok: kerdes.options,
-        dal: { id: dal.id, eloado: dal.artist, cim: dal.title, ev: dal.year, videoId: dal.videoId },
+        dalszoveg: kerdes.dalszoveg || null,
+        dal: dalAdat(dal),
       });
 
       tr.update(hiv, {
@@ -369,17 +390,21 @@
         hasznaltDalok: [...(szoba.hasznaltDalok || []), dal.id],
         kerdes: {
           tipus: kerdes.type,
-          // "Elobb a zene" mod: a valaszok csak a hallgatas utan nyilnak meg.
+          mod,
+          // "Előbb a zene" mód: a válaszok csak a hallgatás után nyílnak meg.
           valaszNyitva: hallgatasMs === 0,
-          // "Csak szinek" modban a szoveg es a valaszok nem kerulnek a nyilvanos
-          // dokumentumba - csak a titkosba, amit egyedul a szobavezeto olvashat.
-          csakSzinek: Boolean(szoba.beallitas.csakSzinek),
-          szoveg: szoba.beallitas.csakSzinek ? null : kerdes.kerdes,
-          valaszok: szoba.beallitas.csakSzinek ? null : kerdes.options,
+          // "Csak színek" módban a szöveg és a válaszok nem kerülnek a
+          // nyilvános dokumentumba – csak a titkosba.
+          csakSzinek,
+          szoveg: csakSzinek ? null : kerdes.kerdes,
+          valaszok: csakSzinek ? null : kerdes.options,
+          dalszoveg: csakSzinek ? null : (kerdes.dalszoveg || null),
+          evMin: kerdes.evMin || null,
+          evMax: kerdes.evMax || null,
           indultMs: Date.now(),
-          // Csak akkor kerul a nyilvanos allapotba, ha a szoba ugy van beallitva,
-          // hogy mindenki keszuleken szoljon a dal.
-          videoId: szoba.beallitas.mindenkiHallja ? dal.videoId : null,
+          // Csak akkor kerül a nyilvános állapotba, ha a szobában a játékosok
+          // készülékén is szólhat a dal. Dalszöveg-módban a kérdés alatt nem szól.
+          videoId: szoba.beallitas.mindenkiHallja && mod !== 'dalszoveg' ? dal.videoId : null,
         },
         indult: FS().most(),
         eredmeny: null,
@@ -388,6 +413,19 @@
         frissitve: FS().most(),
       });
     });
+  }
+
+  /** A dal adatai az eredményhez (a kérdés alatt csak a titkos dokumentumban). */
+  function dalAdat(dal) {
+    return {
+      id: dal.id,
+      eloado: dal.artist,
+      cim: dal.title,
+      ev: dal.year,
+      videoId: dal.videoId,
+      mufaj: dal.mufaj || null,
+      szereplok: dal.szereplok || null,
+    };
   }
 
   /** A hallgatasi szakasz vege: innentol lehet valaszolni, es indul a valaszido. */
@@ -453,19 +491,24 @@
         valaszok[v.jatekosId] = { valasz: v.valasz, mikorMs };
       }
 
+      const mod = szoba.beallitas.jatekmod || 'klasszikus';
       const jatekosok = (szoba.jatekosok || []).map((j) => ({ ...j }));
       const korEredmeny = motor().korKiertekel(
         jatekosok,
         valaszok,
-        titkos.correctIndex,
+        titkos.helyes !== undefined ? titkos.helyes : titkos.correctIndex,
         idoKeret,
         szoba.beallitas.alappont,
+        mod,
       );
 
       tr.update(hiv, {
         allapot: 'eredmeny',
         jatekosok,
         eredmeny: {
+          mod,
+          tipus: szoba.kerdes ? szoba.kerdes.tipus : null,
+          dalszoveg: titkos.dalszoveg || null,
           helyesIndex: titkos.correctIndex,
           helyesValasz: titkos.correctAnswer,
           // A kiertekeleskor mar mindenki lathatja a valaszokat, ezert itt a

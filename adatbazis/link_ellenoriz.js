@@ -17,6 +17,7 @@
 //
 // Hasznalat:
 //   node adatbazis/link_ellenoriz.js                 - ellenoriz es jelentest ir
+//   node adatbazis/link_ellenoriz.js --dalok=uj_dalok.json - masik dallistat nez
 //   node adatbazis/link_ellenoriz.js --frissit       - a talalatokat be is irja
 //                                                      a tiltott_videok.json-ba
 //
@@ -28,7 +29,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const SONGS = path.join(__dirname, 'songs.json');
+const DALOK_KAPCSOLO = process.argv.find((a) => a.startsWith('--dalok='));
+const SONGS = DALOK_KAPCSOLO ? path.resolve(DALOK_KAPCSOLO.slice(8)) : path.join(__dirname, 'songs.json');
 const TILTOTT = path.join(__dirname, 'tiltott_videok.json');
 const JELENTES = path.join(__dirname, 'link_jelentes.json');
 

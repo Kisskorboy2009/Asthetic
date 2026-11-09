@@ -36,15 +36,14 @@ const MASOLANDO = [
   // ezért a daladatbázisnak is ki kell kerülnie.
   'adatbazis/songs.json',
   'adatbazis/question_engine.js',
+  'adatbazis/nyelv_felismeres.js',
+  'adatbazis/mufajok.js',
 ];
 
-// A Rubik-Bingó csak az alkalmazásban érhető el – a weboldalra nem kerül ki.
 // Az admin oldal csak a weboldalon van.
-const CSAK_WEB = ['admin.html', 'js/admin.js', 'css/admin.css'];
+const CSAK_WEB = ['admin.html', 'js/admin.js', 'css/admin.css', 'adatbazis/nyelv_felismeres.js', 'adatbazis/mufajok.js'];
 
-const CSAK_APP = ['bingo.html', 'css/bingo.css', 'js/bingomotor.js', 'js/bingo-asztal.js', 'js/bingo-firestore.js', 'js/bingo.js'];
-
-const OLDALAK = ['admin', 'index', 'jatek', 'kahoot', 'szabalyok', 'adatvedelem', 'feltetelek', 'letoltes', '404'];
+const OLDALAK = ['admin', 'bingo', 'index', 'jatek', 'kahoot', 'szabalyok', 'adatvedelem', 'feltetelek', 'letoltes', '404'];
 
 function masol(honnan, hova) {
   if (fs.statSync(honnan).isDirectory()) {
@@ -122,7 +121,6 @@ async function main() {
   }
 
   if (!WEB) for (const nev of CSAK_WEB) fs.rmSync(path.join(CEL, nev), { force: true });
-  if (WEB) for (const nev of CSAK_APP) fs.rmSync(path.join(CEL, nev), { force: true });
   await tomorit({ tisztaUrl: WEB });
 
   console.log(`${path.basename(CEL)}/ elkészült – ${db} elem, ${dalokSzama} dal, tömörítve.`);

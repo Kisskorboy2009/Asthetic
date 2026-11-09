@@ -15,7 +15,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const SONGS = path.join(__dirname, 'songs.json');
+const DALOK_KAPCSOLO = process.argv.find((a) => a.startsWith('--dalok='));
+const SONGS = DALOK_KAPCSOLO ? path.resolve(DALOK_KAPCSOLO.slice(8)) : path.join(__dirname, 'songs.json');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const KLIENS = { clientName: 'WEB', clientVersion: '2.20260915.01.00', hl: 'hu', gl: 'HU' };
 

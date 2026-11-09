@@ -13,7 +13,7 @@
 // dokumentum azonosítójából (a bejelentkezett felhasználóból) ismeri fel –
 // más nevében tehát nem lehet lépni.
 //
-// Csak a tesztelők érhetik el; a szabályok a firestore.rules-ban vannak.
+// A jogosultsági szabályok a firestore.rules-ban vannak.
 
 (function () {
   'use strict';
@@ -30,8 +30,8 @@
     if (db) return;
     await window.AstheticFiok.kesz();
     const fb = window.ASTHETIC.firebaseIndit();
-    const u = fb.auth().currentUser;
-    if (!u || u.isAnonymous) throw new Error('Előbb jelentkezz be a Google-fiókoddal.');
+    // Google-fiók nélkül névtelenül lépünk be, ahogy a Kvízcsatában.
+    const u = fb.auth().currentUser || (await fb.auth().signInAnonymously()).user;
     db = fb.firestore();
     try {
       db.settings({ experimentalAutoDetectLongPolling: true, merge: true });

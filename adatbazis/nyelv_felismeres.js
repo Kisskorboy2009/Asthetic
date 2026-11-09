@@ -172,10 +172,16 @@ function nyelvvelKiegeszit(songs) {
   }));
 }
 
-module.exports = {
+const NYELV = {
   szovegPontszam,
   eloadoPontszam,
   eloadokOsztalyozasa,
   normalizaltEloado,
   nyelvvelKiegeszit,
 };
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = NYELV;
+} else {
+  (typeof globalThis !== 'undefined' ? globalThis : this).AstheticNyelv = NYELV;
+}

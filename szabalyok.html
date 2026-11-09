@@ -28,11 +28,12 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/temak.css">
 <link rel="stylesheet" href="css/app.css">
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
-<script>(function(){try{var t=localStorage.getItem("asthetic-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())document.documentElement.classList.add("is-app");}catch(e){}})();</script>
+<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light"},F={neon:"Orbitron:wght@500;700;800",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
 </head>
 <body>
 
@@ -49,15 +50,15 @@
       <li><a href="index.html#hogyan">Hogyan működik</a></li>
       <li><a href="kahoot.html">Kvízcsata</a></li>
       <li><a href="jatek.html">Kártyás játék</a></li>
+      <li><a href="bingo.html">Rubik-Bingó</a></li>
       <li><a href="szabalyok.html" aria-current="page">Szabályok</a></li>
       <li><a class="nav__app" href="letoltes.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
         Android app</a></li>
     </ul>
     <div class="nav__cta">
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Sötét mód be- és kikapcsolása">
-        <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg>
-        <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z"/></svg>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Téma választása" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.2-1-1.6-1-2.8 0-1 .8-1.7 1.9-1.7h2.1a3.6 3.6 0 0 0 3.6-3.6C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg>
       </button>
       <a class="btn btn--accent btn--sm" href="kahoot.html">Játék indítása</a>
       <button class="nav-toggle" id="navToggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="navLinks">
@@ -72,10 +73,10 @@
   <div class="page-head">
     <div class="container">
       <p class="kicker">Játékszabályok</p>
-      <h1 class="h2">Négy játékmód, egy pakli</h1>
+      <h1 class="h2">Kártyával és telefonnal</h1>
       <p class="lead" style="max-width:60ch">
-        Mindegyik mód ugyanazokkal a QR-kódos kártyákkal játszható. Válaszd ki, melyikbe vágtok bele –
-        a részletekért kattints a mód nevére.
+        Az első négy mód a QR-kódos kártyákkal játszható az asztalon, a Kvízcsata módjai telefonon, szobakóddal.
+        A Rubik-Bingó online változata mindenkinek nyitott. A részletekért kattints a mód nevére.
       </p>
     </div>
   </div>
@@ -182,6 +183,68 @@
                 &nbsp;&nbsp;&nbsp;&nbsp;• <b>Aki eltalálta:</b> Tehet egy X-et a saját tábláján a kidobott szín oszlopában egy olyan kategóriára, ami igaz a dalra.<br>
                 &nbsp;&nbsp;&nbsp;&nbsp;• <b>Aki elrontotta:</b> Ebben a körben nem ikszelhet semmit.</p>
               <p><b>Győzelem:</b> Akinek először jön ki <b>5 darab X egy vonalban</b> (vízszintesen, függőlegesen vagy átlósan), felkiált: <b>„BINGO!”</b> – és nyert.</p>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="rule reveal" id="kvizcsata" style="--i:4">
+          <h2>
+            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-05">
+              <span class="rule__num" aria-hidden="true">05</span>
+              <span class="rule__title">Kvízcsata – Klasszikus <small style="font-weight:400;color:var(--ink-3)">(telefonnal, 2–40 játékos)</small></span>
+              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="rule__body" id="rule-05" role="region" aria-label="Kvízcsata – Klasszikus szabályai">
+            <div class="rule__inner"><div class="rule__content">
+              <hr>
+              <p><b>A játék célja:</b> A legtöbb pontot összegyűjteni a beállított számú kör alatt.</p>
+              <p><b>A játék menete:</b><br>
+                1. A szobavezető szobát nyit, a többiek a négybetűs kóddal vagy a QR-kóddal lépnek be.<br>
+                2. Minden körben szól egy dal (alapból a 45. másodperctől), és megjelenik egy kérdés négy válasszal: <b>évszám</b> (pontos év vagy ötéves időszak), <b>előadó</b> vagy <b>cím</b>.<br>
+                3. Közös dalnál (pl. két előadó duettje) az előadó-kérdés azt kérdezi, <b>ki szerepel a dalban</b> – a cím-kérdés elterelői pedig bármelyik szereplő dalai közül jöhetnek.</p>
+              <p><b>Pontozás:</b> A gyors jó válasz a teljes pontot éri (alapból 1000), az idő végén adott jó válasz a tizedét – a kettő között egyenletesen csökken. Rossz válaszért 0 pont jár.</p>
+              <p><b>Beállítások:</b> korszak (az évszám-válaszok sem lóghatnak ki belőle), dalfajta (magyar, külföldi, mulatós), körök száma, válaszidő, „előbb csak a zene”, kivetítős mód, és hogy a játékosok telefonján is szólhat-e a dal – ezt mindenki maga kapcsolhatja ki vagy be.</p>
+              <p><b>A kör végén</b> felül a dal (cím, előadó, év, műfaj), alatta a saját eredményed – eltaláltad-e, hányadikként válaszoltál –, és csak utána a teljes táblázat.</p>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="rule reveal" id="dalszoveg" style="--i:5">
+          <h2>
+            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-06">
+              <span class="rule__num" aria-hidden="true">06</span>
+              <span class="rule__title">Kvízcsata – Dalszöveg <small style="font-weight:400;color:var(--ink-3)">(új)</small></span>
+              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="rule__body" id="rule-06" role="region" aria-label="Kvízcsata – Dalszöveg szabályai">
+            <div class="rule__inner"><div class="rule__content">
+              <hr>
+              <p><b>A játék célja:</b> A dalszöveg pár sorából kitalálni, melyik dalról van szó.</p>
+              <p><b>A játék menete:</b><br>
+                1. A szobavezető beállítja, hány sor látszódjon (1–4).<br>
+                2. Minden körben megjelenik néhány egymást követő sor egy dal szövegéből, és négy dalcím közül kell választani. <b>A kérdés alatt nem szól zene.</b><br>
+                3. A megfejtésnél megszólal a dal.</p>
+              <p><b>Pontozás:</b> ugyanaz, mint a Klasszikusban – a gyorsabb jó válasz több pontot ér.</p>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="rule reveal" id="idogep" style="--i:6">
+          <h2>
+            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-07">
+              <span class="rule__num" aria-hidden="true">07</span>
+              <span class="rule__title">Kvízcsata – Időgép <small style="font-weight:400;color:var(--ink-3)">(új)</small></span>
+              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="rule__body" id="rule-07" role="region" aria-label="Kvízcsata – Időgép szabályai">
+            <div class="rule__inner"><div class="rule__content">
+              <hr>
+              <p><b>A játék célja:</b> A lehető legpontosabban eltalálni, melyik évben jelent meg a dal.</p>
+              <p><b>A játék menete:</b> Szól a dal, és egy csúszkával (vagy a − / + gombokkal) be kell állítani az évet, majd leadni a tippet.</p>
+              <p><b>Pontozás:</b> A pontos év a teljes pontot éri, minden év eltérés 10%-ot von le, 10 év eltérés felett nem jár pont. A gyorsaság legfeljebb 30%-ot számít. A kör végén egy idővonal mutatja, ki mennyire lőtt mellé.</p>
             </div></div>
           </div>
         </article>

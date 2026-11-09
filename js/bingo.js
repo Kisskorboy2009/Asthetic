@@ -77,9 +77,15 @@ function avatar(j, osztaly = 'kavatar') {
   return `<span class="${osztaly}" style="--av:${avatarSzin(j && (j.id || j.nev))}"><b>${szoveg(kezdobetu(j && j.nev))}</b>${kep}</span>`;
 }
 
-// A bingóban mindenki a Google-fiókja nevével és képével ül le.
+// Bejelentkezve a Google-fiók nevével és képével ül le a játékos, különben a
+// megadott névvel (ugyanaz, mint a Kvízcsatában).
+const NEV_KULCS = 'asthetic-nev';
 const profil = () => Fiok.felhasznalo || {};
-const nevErteke = () => String(profil().nev || '').trim().slice(0, 20) || 'Játékos';
+function nevErteke() {
+  if (profil().nev) return String(profil().nev).trim().slice(0, 20);
+  const mezo = document.getElementById('bNevInput');
+  return String((mezo && mezo.value) || '').trim().slice(0, 20) || 'Játékos';
+}
 const sajatKep = () => profil().kep || null;
 
 // ki mit lát
@@ -119,7 +125,7 @@ function zarMutat(f) {
   nezet('zar');
   const nincs = !f;
   $('zarSzoveg').textContent = nincs
-    ? 'Ez a játékmód még zárt tesztelés alatt áll. Jelentkezz be a Google-fiókoddal.'
+    ? 'Ez a játékmód még zárt béta. Jelentkezz be a Google-fiókoddal.'
     : `A(z) ${f.email} fiók még nem kapott hozzáférést. Szólj az adminnak, vagy jelentkezz be egy másikkal.`;
   $('zarBelepBtn').textContent = nincs ? 'Bejelentkezés Google-fiókkal' : 'Másik fiók';
   $('zarKilepBtn').hidden = nincs;
@@ -128,6 +134,10 @@ function zarMutat(f) {
 function menuMutat() {
   nezet('menu');
   const f = Fiok.felhasznalo;
+  $('bNevMezo').hidden = Boolean(f);
+  if (!f && !$('bNevInput').value) {
+    try { $('bNevInput').value = localStorage.getItem(NEV_KULCS) || ''; } catch { /* privát mód */ }
+  }
   $('menuProfil').innerHTML = f ? `
     ${avatar({ id: f.uid, nev: f.nev, kep: f.kep }, 'kavatar bprofil__kep')}
     <div class="bprofil__szoveg">
@@ -136,19 +146,22 @@ function menuMutat() {
     </div>` : '';
   $('menuFiok').innerHTML = f
     ? `Bejelentkezve: ${szoveg(f.email)} · <button type="button" id="menuKilepBtn">Kijelentkezés</button>`
-    : '';
+    : 'Google-fiókkal a profilképed is látszik a többieknél · <button type="button" id="menuBelepBtn">Bejelentkezés</button>';
   const gomb = $('menuKilepBtn');
   if (gomb) gomb.addEventListener('click', () => Fiok.kijelentkezes());
+  const be = $('menuBelepBtn');
+  if (be) be.addEventListener('click', async () => {
+    be.disabled = true;
+    try { await Fiok.bejelentkezes(); } catch (e) { hibaKiir('menuHiba', 'Nem sikerült bejelentkezni: ' + (e && e.message ? e.message : e)); }
+    be.disabled = false;
+  });
 }
 
-function fiokValtozott(f) {
-  if (!f || !f.engedett) {
-    if (S) jatekVege(null);
-    zarMutat(f);
-    return;
-  }
-  if (S) return;
-  if (!folytatas()) menuMutat();
+let visszaallitas = false;
+function fiokValtozott() {
+  if (S || visszaallitas) return;
+  if (folytatas()) visszaallitas = true;
+  else menuMutat();
 }
 
 $('zarBelepBtn').addEventListener('click', async () => {
@@ -168,7 +181,16 @@ $('zarBelepBtn').addEventListener('click', async () => {
 });
 $('zarKilepBtn').addEventListener('click', () => Fiok.kijelentkezes());
 
+function nevEllenoriz() {
+  if (profil().nev) return true;
+  const nev = $('bNevInput').value.trim();
+  if (!nev) { hibaKiir('menuHiba', 'Előbb írd be a neved.'); $('bNevInput').focus(); return false; }
+  try { localStorage.setItem(NEV_KULCS, nev); } catch { /* privát mód */ }
+  return true;
+}
+
 $('ujJatekBtn').addEventListener('click', () => {
+  if (!nevEllenoriz()) return;
   hibaKiir('menuHiba', '');
   helyiNevekAlap();
   beallitasValtozott();
@@ -177,6 +199,7 @@ $('ujJatekBtn').addEventListener('click', () => {
 });
 
 $('csatlakozNezetBtn').addEventListener('click', () => {
+  if (!nevEllenoriz()) return;
   hibaKiir('menuHiba', '');
   nezet('csatlakoz');
   $('kodInput').focus();
@@ -418,10 +441,12 @@ function jatekVege(uzenet) {
   N = null;
   tarol(MUNKAMENET, null);
   tarol(HELYI_MENTES, null);
+  visszaallitas = false;
   lapZar();
   zeneAll();
   elozo.kor = null;
-  if (Fiok.engedett) { menuMutat(); hibaKiir('menuHiba', uzenet || ''); }
+  menuMutat();
+  hibaKiir('menuHiba', uzenet || '');
 }
 
 async function kilepes() {
@@ -489,7 +514,7 @@ function rajzolLobby(p) {
   $('lobbyBeallitas').innerHTML = szabalyok(p.beallitas).map((s) => `<li>${szoveg(s)}</li>`).join('');
   $('inditBtn').hidden = !asztalE();
   $('lobbyHint').textContent = asztalE()
-    ? 'Ezt a kódot írják be a többiek az alkalmazásban'
+    ? 'Ezt a kódot írják be a többiek az alkalmazásban vagy az asthetic.hu/bingo oldalon'
     : 'Várunk a szobavezetőre, hogy elindítsa a játékot';
 }
 
@@ -1166,11 +1191,8 @@ async function ebrenTart() {
 document.addEventListener('visibilitychange', () => { if (S) ebrenTart(); });
 
 (async function indulas() {
-  zarMutat(null);
-  $('zarSzoveg').textContent = 'Betöltés…';
-  $('zarBelepBtn').hidden = true;
+  menuMutat();
   await Fiok.kesz();
-  $('zarBelepBtn').hidden = false;
   Fiok.figyel(fiokValtozott);
-  fiokValtozott(Fiok.felhasznalo);
+  fiokValtozott();
 })();

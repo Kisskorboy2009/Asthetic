@@ -40,8 +40,26 @@
   --header-bg:rgba(247,245,241,.78);
   --header-bg-stuck:rgba(247,245,241,.94);
 
+  /* visszajelzés */
+  --good:#2E7D52;
+  --bad:#C0392B;
+  --bad-wash:#FDECEA;
+  --bad-ink:#8E2C22;
+  --accent-ink:#FFF;
+  --display-weight:600;
+
   --gutter:clamp(20px,5vw,56px);
   --container:1140px;
+}
+
+/* A [hidden] attribútum minden elemen elrejt – akkor is, ha a class display-t
+   állít (különben pl. a szobavezetőnek szánt gombok mindenkinél látszanának). */
+[hidden]{display:none!important}
+
+/* A témák háttérmintája (css/temak.css) – a tartalom mögött, rögzítve. */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:var(--bg-texture,none);
 }
 
 /* Sötét mód
@@ -73,6 +91,12 @@
     --shadow-sm:0 1px 2px rgba(0,0,0,.4), 0 4px 12px -6px rgba(0,0,0,.5);
     --shadow-md:0 2px 4px rgba(0,0,0,.4), 0 18px 40px -18px rgba(0,0,0,.7);
     --shadow-lg:0 30px 80px -34px rgba(0,0,0,.85);
+
+    --good:#3E9A67;
+    --bad:#D9534F;
+    --bad-wash:#3A1F1C;
+    --bad-ink:#F2B8B0;
+    --accent-ink:#1B1310;
   }
 }
 
@@ -99,6 +123,12 @@
   --shadow-sm:0 1px 2px rgba(0,0,0,.4), 0 4px 12px -6px rgba(0,0,0,.5);
   --shadow-md:0 2px 4px rgba(0,0,0,.4), 0 18px 40px -18px rgba(0,0,0,.7);
   --shadow-lg:0 30px 80px -34px rgba(0,0,0,.85);
+
+  --good:#3E9A67;
+  --bad:#D9534F;
+  --bad-wash:#3A1F1C;
+  --bad-ink:#F2B8B0;
+  --accent-ink:#1B1310;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -120,7 +150,7 @@ body{
 
 img{max-width:100%;height:auto;display:block}
 
-h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1.12;margin:0;letter-spacing:-.015em}
+h1,h2,h3,h4{font-family:var(--display);font-weight:var(--display-weight);text-transform:var(--display-transform,none);line-height:1.12;margin:0;letter-spacing:-.015em}
 
 a{color:inherit}
 
@@ -220,9 +250,9 @@ a{color:inherit}
 }
 
 /* A világosabb terrakottán a fehér felirat csak 3,3:1 lenne – sötét szöveg kell rá. */
-:root[data-theme="dark"] .btn--accent{--btn-fg:#1B1310}
+:root[data-theme="dark"] .btn--accent{--btn-fg:var(--accent-ink)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .btn--accent{--btn-fg:#1B1310}
+  :root:not([data-theme="light"]) .btn--accent{--btn-fg:var(--accent-ink)}
 }
 
 /* Gombok */
@@ -231,7 +261,7 @@ a{color:inherit}
   --btn-bg:var(--ink); --btn-fg:var(--paper);
   position:relative;overflow:hidden;isolation:isolate;
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  padding:14px 26px;border:1px solid transparent;border-radius:999px;
+  padding:14px 26px;border:1px solid transparent;border-radius:var(--btn-radius,999px);box-shadow:var(--btn-shadow,none);
   background:var(--btn-bg);color:var(--btn-fg);
   font-family:var(--body);font-size:15px;font-weight:600;line-height:1;
   text-decoration:none;cursor:pointer;white-space:nowrap;
@@ -242,7 +272,7 @@ a{color:inherit}
 .btn:active{transform:translateY(0) scale(.985)}
 .btn:hover svg.arrow{transform:translateX(3px)}
 
-.btn--accent{--btn-bg:var(--accent);--btn-fg:#FFF}
+.btn--accent{--btn-bg:var(--accent);--btn-fg:var(--accent-ink)}
 .btn--accent:hover{--btn-bg:var(--accent-deep)}
 
 .btn--outline{--btn-bg:transparent;--btn-fg:var(--ink);border-color:var(--line-2)}
@@ -307,7 +337,7 @@ a{color:inherit}
 @keyframes logo-in{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
 
-.hero h1{font-size:clamp(38px,6.4vw,68px);font-weight:500}
+.hero h1{font-size:clamp(38px,6.4vw,68px);font-weight:var(--display-weight)}
 .hero h1 .word{display:inline-block;overflow:hidden;vertical-align:bottom}
 .hero h1 .word > span{display:inline-block;animation:word-rise .95s var(--ease) both;animation-delay:calc(var(--w,0)*.075s + .15s)}
 @keyframes word-rise{from{transform:translateY(105%) rotate(3deg)}to{transform:none}}
@@ -601,6 +631,11 @@ a{color:inherit}
 .nav__links a{white-space:nowrap}
 .nav__app{display:inline-flex!important;align-items:center;gap:7px}
 .nav__app svg{width:16px;height:16px;flex:none;color:var(--accent)}
+.nav__beta{
+  display:inline-block;vertical-align:1px;margin-left:4px;padding:1px 6px;border-radius:999px;
+  background:var(--accent-wash);color:var(--accent-deep);
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+}
 
 /* A hosszabb menü szűkebb asztali szélességen is férjen ki. */
 @media (max-width:1240px) and (min-width:1101px){
@@ -938,3 +973,79 @@ a{color:inherit}
 .fiok__link:hover{background:var(--accent);color:#fff}
 .fiok__hiba{margin:0;color:#B3261E;font-size:13.5px;overflow-wrap:anywhere}
 .fiok__hiba[hidden]{display:none}
+
+/* Játékok (kezdőlap) */
+
+.jmodok{display:grid;gap:16px}
+@media (min-width:720px){.jmodok{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.jmodok{grid-template-columns:repeat(6,1fr)}.jmod{grid-column:span 2}.jmod--fo{grid-column:span 4}.jmod--bingo,.jmod--kartya{grid-column:span 3}}
+
+.jmod{
+  position:relative;overflow:hidden;isolation:isolate;
+  display:flex;flex-direction:column;gap:8px;
+  padding:clamp(22px,3vw,30px);border-radius:var(--r-xl);
+  background:var(--paper-2);border:var(--card-border,1px solid var(--line));
+  color:inherit;text-decoration:none;box-shadow:var(--shadow-card,none);
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s;
+}
+.jmod:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.jmod::before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.9;
+  background:radial-gradient(70% 70% at 100% 0%,color-mix(in srgb,var(--jm,var(--accent)) 18%,transparent),transparent 72%);
+}
+.jmod--fo{--jm:var(--q1);background:var(--night);color:var(--night-ink);border-color:transparent}
+.jmod--fo .jmod__le{color:color-mix(in srgb,var(--night-ink) 75%,transparent)}
+.jmod--szoveg{--jm:var(--q0)}
+.jmod--ido{--jm:var(--q3)}
+.jmod--bingo{--jm:var(--q2)}
+.jmod--kartya{--jm:var(--accent)}
+
+.jmod__art{display:grid;place-items:center;width:64px;height:64px;margin-bottom:10px;border-radius:var(--r-md);background:var(--jm);color:#fff}
+.jmod__art--negy{grid-template-columns:1fr 1fr;gap:5px;padding:12px;background:rgba(255,255,255,.1);place-items:stretch}
+.jmod__art--negy i{border-radius:5px}
+.jmod__art--negy i:nth-child(1){background:var(--q0)}
+.jmod__art--negy i:nth-child(2){background:var(--q1)}
+.jmod__art--negy i:nth-child(3){background:var(--q2)}
+.jmod__art--negy i:nth-child(4){background:var(--q3)}
+.jmod--fo .jmod__art--negy{width:96px;height:80px}
+.jmod__art--idezet{font:700 46px/1 Georgia,serif;padding-top:10px}
+.jmod__art--ev{width:auto;padding:0 14px;font:700 28px/64px var(--display);font-variant-numeric:tabular-nums}
+.jmod__art--ev b{opacity:.65;font-weight:700}
+.jmod__art--kerek{border-radius:50%;background:conic-gradient(#C62828 0 72deg,#1565C0 0 144deg,#2E7D32 0 216deg,#F2C318 0 288deg,#E8710A 0);animation:jmodForog 12s linear infinite}
+@keyframes jmodForog{to{transform:rotate(360deg)}}
+.jmod__art--kartya{position:relative;background:transparent}
+.jmod__art--kartya i{position:absolute;width:42px;height:56px;border-radius:8px;border:2px solid var(--line-2);background:var(--paper)}
+.jmod__art--kartya i:first-child{transform:rotate(-10deg) translateX(-8px)}
+.jmod__art--kartya i:last-child{transform:rotate(8deg) translateX(10px);background:var(--accent-wash)}
+.jmod__tag{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--jm)}
+.jmod--fo .jmod__tag{color:color-mix(in srgb,var(--q1) 55%,#fff)}
+.jmod__tag b{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--jm);color:#fff;letter-spacing:.06em}
+.jmod__cim{font-size:clamp(24px,2.8vw,30px)}
+.jmod__le{margin:0;color:var(--ink-2);font-size:15.5px;flex:1}
+.jmod__go{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;font-size:15px;color:var(--jm)}
+.jmod--fo .jmod__go{color:#fff}
+.jmod__go svg{width:17px;height:17px;transition:transform .35s var(--ease)}
+.jmod:hover .jmod__go svg{transform:translateX(4px)}
+@media (prefers-reduced-motion:reduce){.jmod__art--kerek{animation:none}}
+
+/* Témák (kezdőlap) */
+
+.temasav{
+  display:grid;gap:clamp(22px,4vw,40px);align-items:center;
+  padding:clamp(26px,4vw,48px);border-radius:var(--r-xl);
+  background:var(--paper-2);border:var(--card-border,1px solid var(--line));box-shadow:var(--shadow-card,none);
+}
+@media (min-width:900px){.temasav{grid-template-columns:.9fr 1.1fr}}
+.temasav .lead{margin-top:12px}
+.temasav__racs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:520px){.temasav__racs{grid-template-columns:repeat(2,1fr)}}
+.temasav__racs .tema-kartya{color:#23272C}
+
+/* Keskeny kijelzőn a fejlécben csak az ikonok férnek el – a "Játék indítása"
+   gomb a kezdőlap tetején úgyis ott van. */
+@media (max-width:560px){
+  .nav{gap:10px}
+  .nav__cta{gap:6px}
+  .nav__cta .btn{display:none}
+  .logo__text{letter-spacing:.16em}
+}

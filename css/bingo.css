@@ -133,7 +133,8 @@
 
 .is-app.is-jatekban .appFulek { display: none; }
 .is-app.is-jatekban body { padding-bottom: env(safe-area-inset-bottom); }
-.is-jatekban .site-footer, .is-jatekban .notice { display: none !important; }
+.is-jatekban .site-header, .is-jatekban .site-footer, .is-jatekban .notice { display: none !important; }
+html:not(.is-app).is-jatekban main.section { padding-block: 12px 0; }
 
 .bjatek {
   --bj-foglalt: 24px;

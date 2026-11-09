@@ -1,0 +1,358 @@
+Élő lista: 2045 dal, új: 94, összesen: 2139
+Következő azonosító: 2142
+
+Műfajok:
+  Pop: 1020
+  Rock: 280
+  Hip-hop / Rap: 211
+  Dance / Elektronikus: 156
+  Mulatós: 139
+  Alternatív / Indie: 91
+  R&B / Soul: 81
+  Filmzene: 48
+  Latin: 35
+  Folk / Country: 23
+  Jazz / Blues: 16
+  Reggae: 14
+  Musical: 8
+  Metal: 6
+  Gyerekdal: 4
+  Disco: 4
+  Karácsonyi: 3
+
+Kategóriák: magyar 996, külföldi 1004, mulatós 139
+
+Új dalok (94):
+#2048 Kovács Harmat · Márkus Luca · Liptai Claudia – A ma lesz a holnap tegnapja (2026, hu)
+#2049 Marics Peti · Márkus Luca – El kell, hogy engedj (2025, hu)
+#2050 Ember Márk · Marics Peti · Kirády Marcell – Gyere és szeress (2025, hu)
+#2051 Varga-Járó Sára, Bede, Fazekas Máté – Hiányzol (2025, hu)
+#2052 Ember Márk · Törőcsik Franciska – Hogyan tudnék élni nélküled (2025, hu)
+#2053 Marics Peti – Iskolatáska (2024, hu)
+#2054 Milo · Rózsa Sára – Jelszó: Love (2024, hu)
+#2055 Marics Peti · Ember Márk · Kirády Marcell – Jóbarátok vagyunk (2026, hu)
+#2056 Törőcsik Franciska – Jöjj vissza vándor (2026, hu)
+#2057 Kovács Harmat · Kirády Marcell – Kit az ég küld el hozzád (2026, hu)
+#2058 Marics Peti – Léggömb (2024, hu)
+#2059 Törőcsik Franciska – Legyen ünnep (2026, hu)
+#2060 Márkus Luca – Már sohasem kérlek (2026, hu)
+#2061 Ember Márk · Marics Peti · Kirády Marcell – Mikor elindul a vonat (2025, hu)
+#2062 Ember Márk · Törőcsik Franciska – Mindig ide tartozol (2026, hu)
+#2063 Marics Peti · Márkus Luca – Nem kell, hogy megbocsáss (2026, hu)
+#2064 Varga-Járó Sára – Sajtból van a hold (2025, hu)
+#2065 Ember Márk · Törőcsik Franciska – Szabadság vándorai (2025, hu)
+#2066 Ember Márk · Törőcsik Franciska – Szerelemvonat (2026, hu)
+#2067 Brasch Bence – Szeress úgy, ahogy én (2010, hu)
+#2068 Törőcsik Franciska – Úgy szeretném (2025, hu)
+#2069 Marics Peti · Kirády Marcell · Kovács Harmat · Márkus Luca – Várj, míg felkel majd a nap (2026, hu)
+#2070 Follow The Flow – A holnap küszöbén (2020, hu)
+#2071 Demjén Ferenc – A ma lesz a holnap tegnapja (1976, hu)
+#2072 Bagossy Brothers Company – Add Vissza (2015, hu)
+#2073 Ella Henderson – Alibi (2024, egyeb)
+#2074 Follow The Flow – Anyám mondta (2018, hu)
+#2075 Lil Frakk, DOÓR – Átbasztál (2023, hu)
+#2076 Filo – Aztakutyamindenit (2023, hu)
+#2077 Follow The Flow – Beszívom (2023, hu)
+#2078 Bagossy Brothers Company – Csendes Vizeken (2021, hu)
+#2079 Mehringer – ÉDEN (2023, hu)
+#2080 BOTTKA, M.K. – Essünk bele (2023, hu)
+#2081 Demjén Ferenc – Ezzel még tartozom (1994, hu)
+#2082 Demjén Ferenc – Fekszem az ágyon (1987, hu)
+#2083 Al Bano & Romina Power – Felicita (1982, egyeb)
+#2084 BALKAN VIP – FÉLISTENEK (2024, hu)
+#2085 Bagossy Brothers Company – Fujj meg szél (2019, hu)
+#2086 Demjén Ferenc – Gyere és szeress (1979, hu)
+#2087 Bagossy Brothers Company – Gyere Velem (2019, hu)
+#2088 Bagossy Brothers Company – Harmonikás (2016, hu)
+#2089 BALKAN VIP – HÁZIBULI (2024, hu)
+#2090 Margaret Island – Házszám (2018, hu)
+#2091 Martin Solveig & Dragonette – Hello (2010, egyeb)
+#2092 Demjén Ferenc – Hiányzol (1988, hu)
+#2093 Demjén Ferenc – Iskolatáska (1973, hu)
+#2094 Ember Márk – Jégszív (2025, hu)
+#2095 Demjén Ferenc – Jelszó: Love (1987, hu)
+#2096 Ivan Mládek – Jožin z bažin (1977, egyeb)
+#2097 Mehringer – Késő már (2023, hu)
+#2098 Ember Márk – Kihűlt üres kocsmák asztalán (2026, hu)
+#2099 Blues Company – Kispirics (2004, hu)
+#2100 Margaret Island – Legszebb szavak (2018, hu)
+#2101 Demjén Ferenc – Lepihenni melletted (1977, hu)
+#2102 Varga-Járó Sára – Lepihenni melletted (2025, hu)
+#2103 Ivan Mládek – Linda (1979, egyeb)
+#2104 BALKAN VIP – LOMBKORONÁK (2024, hu)
+#2105 Cassian, YOTTO, Da Hool – Love Parade (2024, egyeb)
+#2106 Blues Company – Lőre (2000, hu)
+#2107 Bagossy Brothers Company – Maradj Így (2020, hu)
+#2108 Follow The Flow – Maradok távol (2018, hu)
+#2109 FLM – Megdöglöm érted (1995, hu)
+#2110 FLM – Miért nincs nyáron hó (1996, hu)
+#2111 Demjén Ferenc – Mikor elindul a vonat (1977, hu)
+#2112 Demjén Ferenc – Mindig ugyanúgy (1977, hu)
+#2113 Ember Márk – Mindig ugyanúgy (2026, hu)
+#2114 BLR – Nagylány (2012, hu)
+#2115 Follow The Flow – Nem Fogadok Szót (2018, hu)
+#2116 FLM – Nem kell másik (1997, hu)
+#2117 Follow The Flow – Nem Láttam Eleget (2018, hu)
+#2118 Follow The Flow – Nem Tudja senki (2018, hu)
+#2119 BALKAN VIP – POGO (2023, hu)
+#2120 Follow The Flow – Porszem (2019, hu)
+#2121 FLM – Ráncok a szemem alatt (1997, hu)
+#2122 Follow The Flow – Régi mese (2021, hu)
+#2123 T. Danny, Follow The Flow – Rendben Lesz (2024, hu)
+#2124 Császár Előd – Rólad álmodom (1998, hu)
+#2125 Demjén Ferenc – Sajtból van a hold (1973, hu)
+#2126 BALKAN VIP – SZABADABB (2023, hu)
+#2127 Demjén Ferenc – Szabadság vándorai (1989, hu)
+#2128 Demjén Ferenc – Szerelem első vérig (1985, hu)
+#2129 Follow The Flow – Tőlem ne! (2021, hu)
+#2130 Demjén Ferenc – Úgy szeretném (1977, hu)
+#2131 Sisi, Fiúk – Vadnyugati (2024, hu)
+#2132 Margaret Island – Valahol (2018, hu)
+#2133 Bagossy Brothers Company – Valahol Itt (2017, hu)
+#2134 Bagossy Brothers Company – Van Egy Ház (2017, hu)
+#2135 Bagossy Brothers Company – Van Ez A Hely (2017, hu)
+#2136 Demjén Ferenc – Várj míg felkel majd a nap (1981, hu)
+#2137 FLM – Véget ért a nyár (1995, hu)
+#2138 Margaret Island – Veled minden (2016, hu)
+#2139 BALKAN VIP – VIGYEN EL A SZÉL (2024, hu)
+#2140 Follow The Flow – Világom (2021, hu)
+#2141 Bagossy Brothers Company – Visszajövök (2020, hu)
+
+Filmzenék (34):
+#1322 Csajozós Medley: Pappa Pia Stáb (2017) → Pappa Pia (film)
+#1323 Darabokra törted a szívem: Pappa Pia Stáb (2017) → Hogyan tudnék élni nélküled? (film) · Ember Márk, Törőcsik Franciska, Marics Peti, Márkus Luca, Kirády Marcell, Kovács Harmat
+#1331 Homok a szélben: Pappa Pia Stáb (2017) → Pappa Pia (film)
+#1338 Menj tovább!: Pappa Pia Stáb (2017) → Pappa Pia (film)
+#1340 Minden nap nyár: Pappa Pia Stáb (2017) → Pappa Pia (film)
+#1342 Most kéne abbahagyni: Pappa Pia Stáb (2017) → Pappa Pia (film)
+#1344 Nem leszek a játékszered: Pappa Pia Stáb (2017) → Pappa Pia (film)
+#1353 Táncolj még!: Pappa Pia Stáb (2017) → Pappa Pia (film)
+#1358 Zene nélkül mit érek én?: Pappa Pia Stáb (2017) → Pappa Pia (film)
+#2048 A ma lesz a holnap tegnapja: Kovács Harmat · Márkus Luca · Liptai Claudia (2026) → Hogyan tudnék élni nélküled? 2 (film) · Kovács Harmat, Márkus Luca, Liptai Claudia
+#2049 El kell, hogy engedj: Marics Peti · Márkus Luca (2025) → Hogyan tudnék élni nélküled? (film) · Marics Peti, Márkus Luca
+#2050 Gyere és szeress: Ember Márk · Marics Peti · Kirády Marcell (2025) → Hogyan tudnék élni nélküled? (film) · Ember Márk, Marics Peti, Kirády Marcell
+#2051 Hiányzol: Varga-Járó Sára, Bede, Fazekas Máté (2025) → Hogyan tudnék élni nélküled? (film) · Varga-Járó Sára, Bede, Fazekas Máté
+#2052 Hogyan tudnék élni nélküled: Ember Márk · Törőcsik Franciska (2025) → Hogyan tudnék élni nélküled? (film) · Ember Márk, Törőcsik Franciska
+#2053 Iskolatáska: Marics Peti (2024) → Hogyan tudnék élni nélküled? 2 (film) · Marics Peti
+#2054 Jelszó: Love: Milo · Rózsa Sára (2024) → Hogyan tudnék élni nélküled? 2 (film) · Milo, Rózsa Sára
+#2055 Jóbarátok vagyunk: Marics Peti · Ember Márk · Kirády Marcell (2026) → Hogyan tudnék élni nélküled? 2 (film) · Marics Peti, Ember Márk, Kirády Marcell
+#2056 Jöjj vissza vándor: Törőcsik Franciska (2026) → Hogyan tudnék élni nélküled? 2 (film) · Törőcsik Franciska
+#2057 Kit az ég küld el hozzád: Kovács Harmat · Kirády Marcell (2026) → Hogyan tudnék élni nélküled? 2 (film) · Kovács Harmat, Kirády Marcell
+#2058 Léggömb: Marics Peti (2024) → Hogyan tudnék élni nélküled? 2 (film) · Marics Peti
+#2059 Legyen ünnep: Törőcsik Franciska (2026) → Hogyan tudnék élni nélküled? 2 (film) · Törőcsik Franciska
+#2060 Már sohasem kérlek: Márkus Luca (2026) → Hogyan tudnék élni nélküled? 2 (film) · Márkus Luca
+#2061 Mikor elindul a vonat: Ember Márk · Marics Peti · Kirády Marcell (2025) → Hogyan tudnék élni nélküled? (film) · Ember Márk, Marics Peti, Kirády Marcell
+#2062 Mindig ide tartozol: Ember Márk · Törőcsik Franciska (2026) → Hogyan tudnék élni nélküled? 2 (film) · Ember Márk, Törőcsik Franciska
+#2063 Nem kell, hogy megbocsáss: Marics Peti · Márkus Luca (2026) → Hogyan tudnék élni nélküled? 2 (film) · Marics Peti, Márkus Luca
+#2064 Sajtból van a hold: Varga-Járó Sára (2025) → Hogyan tudnék élni nélküled? (film) · Varga-Járó Sára
+#2065 Szabadság vándorai: Ember Márk · Törőcsik Franciska (2025) → Hogyan tudnék élni nélküled? (film) · Ember Márk, Törőcsik Franciska
+#2066 Szerelemvonat: Ember Márk · Törőcsik Franciska (2026) → Hogyan tudnék élni nélküled? (film) · Ember Márk, Törőcsik Franciska
+#2068 Úgy szeretném: Törőcsik Franciska (2025) → Hogyan tudnék élni nélküled? (film) · Törőcsik Franciska
+#2069 Várj, míg felkel majd a nap: Marics Peti · Kirády Marcell · Kovács Harmat · Márkus Luca (2026) → Hogyan tudnék élni nélküled? 2 (film) · Marics Peti, Kirády Marcell, Kovács Harmat, Márkus Luca
+#2094 Jégszív: Ember Márk (2025) → Hogyan tudnék élni nélküled? (film) · Ember Márk
+#2098 Kihűlt üres kocsmák asztalán: Ember Márk (2026) → Hogyan tudnék élni nélküled? 2 (film) · Ember Márk
+#2102 Lepihenni melletted: Varga-Járó Sára (2025) → Hogyan tudnék élni nélküled? (film) · Varga-Járó Sára
+#2113 Mindig ugyanúgy: Ember Márk (2026) → Hogyan tudnék élni nélküled? 2 (film) · Ember Márk
+
+Nyelvi javítás (16):
+#963 L.L. Junior – Mr. Raggamuffin: egyéb → magyar
+#1515 Follow The Flow – Szélcsend: egyéb → magyar
+#1531 Beton.Hofi, Hundred Sins – BAGIRA: egyéb → magyar
+#1537 Ketioz – Einstein fodrásza: egyéb → magyar
+#1569 Follow The Flow – Tavasz: egyéb → magyar
+#1572 Manuel, Azahriah – Toxic: egyéb → magyar
+#1596 T. Danny, ByeAlex – Ezer Nap: egyéb → magyar
+#1617 ScarcityBp & Mikee Mykanic & Ketioz – NEHallgassRám: egyéb → magyar
+#1625 VINI – SHAKE DAT: egyéb → magyar
+#1632 Ketioz – Szokatlan Narratíva: egyéb → magyar
+#1641 VINI, T. Danny – 8: egyéb → magyar
+#1642 ScarcityBp & Mikee Mykanic & Ketioz – #SzuperCsillagParaszt: egyéb → magyar
+#1657 VINI – EX N GO: egyéb → magyar
+#1661 VINI – JÓZANOK: egyéb → magyar
+#1682 Pogány Induló, Parno Graszt – Székelykapu: egyéb → magyar
+#1709 Azahriah, DESH, Young Fly – PANNONIA: egyéb → magyar
+
+Kimaradt sorok (0):
+
+Évszám-eltérés – a lista évszáma maradt (181):
+#1583 Valmar – 100 lány: lista 2023, táblázat 2022
+#658 Ámokfutók – A Hold dala: lista 1996, táblázat 1994
+#568 Zorán – A szerelemnek múlnia kell: lista 1993, táblázat 1991
+#1390 Rúzsa Magdi – Aduász: lista 2019, táblázat 2018
+#1315 Blahalouisiana – Ahol összeér: lista 2017, táblázat 2016
+#660 3T – Anything: lista 1996, táblázat 1995
+#1023 Timbaland feat. OneRepublic – Apologize: lista 2007, táblázat 2006
+#701 Backstreet Boys – As Long as You Love Me: lista 1997, táblázat 1996
+#1689 Bruno x Spacc – Baby: lista 2025, táblázat 2023
+#625 Corona – Baby Baby: lista 1995, táblázat 1994
+#1651 Bruno x Spacc – BANNANI: lista 2024, táblázat 2023
+#209 Patti Smith – Because the Night: lista 1978, táblázat 1977
+#1025 Fergie – Big Girls Don't Cry (Personal): lista 2007, táblázat 2006
+#774 B*Witched – Blame It on the Weatherman: lista 1999, táblázat 1998
+#949 MC Hawer és Tekknő – Boldogság szerelem: lista 2004, táblázat 2002
+#909 Fiesta – Bonita: lista 2003, táblázat 2001
+#1425 AK26 – Bonnie & Clyde: lista 2020, táblázat 2018
+#191 Heatwave – Boogie Nights: lista 1977, táblázat 1976
+#630 Deep Blue Something – Breakfast At Tiffany's: lista 1995, táblázat 1993
+#1768 Peter Srámek – Búcsúdal: lista 2023, táblázat 2022
+#631 Ámokfutók – Bújj mellém: lista 1995, táblázat 1994
+#599 Sipos F. Tamás – Buli van a parton: lista 1994, táblázat 1993
+#508 PA-DÖ-DŐ – Bye-bye Szása: lista 1991, táblázat 1990
+#509 Bonanza Banzai – Calypso: lista 1991, táblázat 1989
+#441 Gloria Estefan – Can't Stay Away from You: lista 1988, táblázat 1987
+#664 Mr. President – Coco Jamboo: lista 1996, táblázat 1995
+#809 Christina Aguilera – Come On Over Baby (All I Want Is You): lista 2000, táblázat 1999
+#999 Gnarls Barkley – Crazy: lista 2006, táblázat 2005
+#1591 Wellhello – Csoda, hogy még élünk: lista 2023, táblázat 2021
+#1259 Kávészünet – Csonka vers: lista 2015, táblázat 2014
+#467 Roxette – Dangerous: lista 1989, táblázat 1988
+#1429 Sheppard – Die Young: lista 2020, táblázat 2019
+#181 Elton John, Kiki Dee – Don’t Go Breaking My Heart: lista 1976, táblázat 1975
+#229 Queen – Don’t Stop Me Now: lista 1979, táblázat 1978
+#602 Ace of Base – Don't Turn Around: lista 1994, táblázat 1993
+#1100 Taio Cruz – Dynamite: lista 2010, táblázat 2009
+#274 Máté Péter – Egy darabot a szívemből: lista 1981, táblázat 1979
+#1794 DESH – Egy éjszaka: lista 2025, táblázat 2024
+#1702 Valmar – Éjfél: lista 2026, táblázat 2024
+#810 V-Tech – Éjfél után: lista 2000, táblázat 1998
+#1157 Jolly & Suzy – Elmegyek az éjszakába mulatni: lista 2012, táblázat 2010
+#1158 Punnany Massif – Élvezd: lista 2012, táblázat 2011
+#1804 Zámbó Jimmy – Emlékezz rám: lista 1996, táblázat 1994
+#546 Boyz II Men – End Of The Road: lista 1992, táblázat 1991
+#1327 Margaret Island – Engedd, hogy szabad legyek: lista 2017, táblázat 2016
+#776 Bon-Bon – Érezd magad jól: lista 1999, táblázat 1995
+#1263 A jó LaciBetyár – Esik Eső: lista 2015, táblázat 2014
+#1811 Neoton Família – Eszterlánc: lista 1989, táblázat 1988
+#1812 Blue Lagoon – Everything I Own: lista 2008, táblázat 2007
+#1596 T. Danny, ByeAlex – Ezer Nap: lista 2023, táblázat 2021
+#1328 Calvin Harris feat. Pharrell, Katy Perry & Big Sean – Feels: lista 2017, táblázat 2015
+#1597 Martin Laurent – Fekete BMW-vel megyek hozzád: lista 2023, táblázat 2021
+#1816 Nagy Bogi – Félek: lista 2024, táblázat 2022
+#1048 Hooligans – Félember: lista 2008, táblázat 2006
+#1538 Analog Balaton – Fent: lista 2022, táblázat 2021
+#1329 Wellhello – Fiúk ölébe lányok: lista 2017, táblázat 2016
+#1477 Tones & I – Fly Away: lista 2021, táblázat 2020
+#636 DJ BoBo – Freedom: lista 1995, táblázat 1994
+#1837 L.L. Junior – GIN TONIC: lista 2026, táblázat 2025
+#1265 Henna – Gyere és érezd jól magad: lista 2015, táblázat 2014
+#1266 A jó LaciBetyár – Ha A Betyár Beüvölt A Csárdába: lista 2015, táblázat 2014
+#748 Orsi – Ha lemegy a Nap: lista 1998, táblázat 1997
+#1544 Burai – Háborgó mélység: lista 2022, táblázat 2020
+#364 Bryan Adams – Heaven: lista 1985, táblázat 1984
+#338 Lionel Richie – Hello: lista 1984, táblázat 1983
+#1002 Plain White T's – Hey There Delilah: lista 2006, táblázat 2005
+#1004 Shakira feat. Wyclef Jean – Hips Don't Lie: lista 2006, táblázat 2005
+#814 United – Hófehér Jaguar: lista 2000, táblázat 1999
+#919 Krisz Rudi – Homokba rajzolt szerelem: lista 2003, táblázat 2001
+#710 Babyface feat. Stevie Wonder – How Come, How Long: lista 1997, táblázat 1996
+#1858 DESH – How we do: lista 2025, táblázat 2023
+#64 James Brown – I Got You (I Feel Good): lista 1965, táblázat 1964
+#183 Bay City Rollers – I Only Wanna Be with You: lista 1976, táblázat 1974
+#492 Phil Collins – I Wish It Would Rain Down: lista 1990, táblázat 1989
+#1691 Desh – ICE SPICE: lista 2025, táblázat 2023
+#1484 ByeAlex és a Slepp – Így hagysz el: lista 2021, táblázat 2019
+#366 Bruce Springsteen – I'm On Fire: lista 1985, táblázat 1984
+#673 Alanis Morissette – Ironic: lista 1996, táblázat 1995
+#579 East 17 – It's Alright: lista 1993, táblázat 1992
+#41 Brian Hyland – Itsy Bitsy Teenie Weenie Yellow Polka Dot Bikini: lista 1960, táblázat 1959
+#1660 Paulina – Jajdogálni fogsz: lista 2024, táblázat 2022
+#552 Genesis – Jesus He Knows Me: lista 1992, táblázat 1991
+#1123 Ocho Macho – Jó nekem: lista 2011, táblázat 2009
+#553 Republic – Jó reggelt kívánok: lista 1992, táblázat 1991
+#128 Demjén Ferenc – Jöjj vissza, vándor: lista 1972, táblázat 1990
+#923 Fiesta – Jött veled a nyár: lista 2003, táblázat 2001
+#1692 BSW – Kamagra Gang: lista 2025, táblázat 2023
+#1080 Kredenc – Káposzta káposzta: lista 2009, táblázat 2007
+#1550 Carson Coma – Kék Hullám Kemping: lista 2022, táblázat 2021
+#1487 Hooligans – Kendőzetlen igazság: lista 2021, táblázat 2020
+#675 Happy Gang – Kérek egy kulcsot a szívedhez: lista 1996, táblázat 1995
+#1611 Sisi – Kezeket fel: lista 2023, táblázat 2022
+#1489 Manuel – Kicsi lány: lista 2021, táblázat 2019
+#1551 Paulina – Kik lehetnénk mi?: lista 2022, táblázat 2021
+#1164 Janicsák Veca – Labirintus: lista 2012, táblázat 2011
+#263 Korda György – Lady N: lista 1980, táblázat 1979
+#1194 Jolly – Loca Loca: lista 2013, táblázat 2011
+#452 Def Leppard – Love Bites: lista 1988, táblázat 1987
+#1297 A jó LaciBetyár – Lump Vagyok Én: lista 2016, táblázat 2014
+#960 MC Hawer és Tekknő – Macskajaj: lista 2004, táblázat 2002
+#453 Michael Jackson – Man in the Mirror: lista 1988, táblázat 1987
+#1903 Honeybeast – Maradok: lista 2014, táblázat 2013
+#1905 VALMAR – Marimba: lista 2026, táblázat 2025
+#644 Zámbó Jimmy – Még nem veszíthetek: lista 1995, táblázat 1994
+#715 Császár Előd – Megtalállak még: lista 1997, táblázat 1995
+#962 MC Hawer és Tekknő – Mikor a vodka a fejembe száll: lista 2004, táblázat 2002
+#1497 Azahriah – MIND1: lista 2022, táblázat 2021
+#1126 Fluor – Mizu: lista 2011, táblázat 2010
+#1695 Desh – MOKKA: lista 2025, táblázat 2024
+#1410 Rúzsa Magdi – Mona Lisa: lista 2019, táblázat 2018
+#526 Extreme – More Than Words: lista 1991, táblázat 1990
+#1501 Cassette – My Way: lista 2021, táblázat 2020
+#824 TNT – Nem jön álom a szememre: lista 2000, táblázat 1999
+#480 Exotic – Nézz rám, tizedes: lista 1989, táblázat 1988
+#1058 Jordin Sparks feat. Chris Brown – No Air: lista 2008, táblázat 2007
+#557 Metallica – Nothing Else Matters: lista 1992, táblázat 1991
+#1278 Kelemen Kabátban – Nyári dallam: lista 2015, táblázat 2013
+#1672 Paulina – Odaadom: lista 2024, táblázat 2023
+#1413 Lil Nas X – Old Town Road: lista 2019, táblázat 2018
+#1039 Magna Cum Laude – Pálinka dal: lista 2007, táblázat 2006
+#1943 Honeybeast – Pánik: lista 2024, táblázat 2022
+#1709 Azahriah, DESH, Young Fly – PANNONIA: lista 2026, táblázat 2024
+#1085 Lady Gaga – Paparazzi: lista 2009, táblázat 2008
+#1621 Bruno x Spacc – Paranoia: lista 2023, táblázat 2021
+#1673 K. Kevin – PATKÁNY: lista 2024, táblázat 2022
+#1951 SOFI – Pilóta: lista 2024, táblázat 2023
+#1303 A jó LaciBetyár – Piros Alma Szénásszekér: lista 2016, táblázat 2014
+#897 MC Hawer és Tekknő – Piros volt a paradicsom: lista 2002, táblázat 2000
+#1698 Valmar – PONT JÓ: lista 2025, táblázat 2024
+#456 Def Leppard – Pour Some Sugar on Me: lista 1988, táblázat 1987
+#1133 Nótár Mary – Rázd meg: lista 2011, táblázat 2010
+#199 Daryl Hall & John Oates – Rich Girl: lista 1977, táblázat 1976
+#1976 Filo – seholse: lista 2024, táblázat 2023
+#830 Solid Base – Sha La Long: lista 2000, táblázat 1999
+#1680 Sisi – SHEN GONG WU: lista 2024, táblázat 2023
+#588 Dr. Alban – Sing Hallelujah!: lista 1993, táblázat 1992
+#460 Michael Jackson – Smooth Criminal: lista 1988, táblázat 1987
+#1626 Blahalouisiana – Sokat bír: lista 2023, táblázat 2022
+#1447 Nea – Some Say: lista 2020, táblázat 2019
+#349 Rockwell – Somebody's Watching Me: lista 1984, táblázat 1983
+#220 Chris Norman & Suzi Quatro – Stumblin' In: lista 1978, táblázat 1977
+#1514 Giusepperino – Summer: lista 2021, táblázat 2020
+#350 Bryan Adams – Summer of '69: lista 1984, táblázat 1983
+#795 Solid Base – Sunny Holiday: lista 1999, táblázat 1998
+#1987 Mehringer – SZAR AZ ÉLET: lista 2025, táblázat 2024
+#1987 Mehringer – SZAR AZ ÉLET: lista 2025, táblázat 2023
+#534 Demjén Ferenc – Szerelemvonat: lista 1991, táblázat 1989
+#1090 Magna Cum Laude – Színezd újra: lista 2009, táblázat 2007
+#904 Zanzibar – Szólj már: lista 2002, táblázat 2001
+#650 Ámokfutók – Szomorú szamuráj: lista 1995, táblázat 1994
+#46 Bobby Vee – Take Good Care Of My Baby: lista 1961, táblázat 1960
+#352 a-ha – Take on Me: lista 1984, táblázat 1985
+#1710 K. Kevin – TAKE YOUR TIME: lista 2026, táblázat 2025
+#1569 Follow The Flow – Tavasz: lista 2022, táblázat 2020
+#1634 Paulina – Te meséd: lista 2023, táblázat 2021
+#834 Splash – Tedd fel a kezedet: lista 2000, táblázat 1999
+#2015 SOFI – Tequila: lista 2021, táblázat 2020
+#760 Shania Twain – That Don't Impress Me Much: lista 1998, táblázat 1997
+#1142 Ed Sheeran – The A Team: lista 2011, táblázat 2010
+#905 Las Ketchup – The Ketchup Song (Aserejé): lista 2002, táblázat 2000
+#354 Duran Duran – The Reflex: lista 1984, táblázat 1983
+#1355 Shawn Mendes – There’s Nothing Holdin’ Me Back: lista 2017, táblázat 2016
+#327 Michael Jackson – Thriller: lista 1983, táblázat 1982
+#2017 Zámbó Jimmy – Time to Say Goodbye: lista 2000, táblázat 1998
+#1711 Azahriah, Young FLY, DESH – TIP TIP: lista 2026, táblázat 2024
+#152 Carpenters – Top Of The World: lista 1973, táblázat 1972
+#566 Spin Doctors – Two Princes: lista 1992, táblázat 1991
+#1519 T. Danny – Uh: lista 2021, táblázat 2020
+#1684 Valmar – Valencia: lista 2024, táblázat 2023
+#654 Ámokfutók – Van valami: lista 1995, táblázat 1994
+#2034 Kelemen Kabátban – Végtelen: lista 2022, táblázat 2020
+#1045 Rúzsa Magdi – Vigyázz a madárra: lista 2007, táblázat 2006
+#1576 Valmar – Visz a vérem: lista 2022, táblázat 2020
+#1687 AWS – Viszlát nyár: lista 2018, táblázat 2017
+#801 Vengaboys – We’re Going to Ibiza!: lista 1999, táblázat 1998
+#763 The Corrs – What Can I Do: lista 1998, táblázat 1997
+#594 Haddaway – What Is Love: lista 1993, táblázat 1992
+#876 Atomic Kitten – Whole Again: lista 2001, táblázat 2000
+#1580 T. Danny – Yoga: lista 2022, táblázat 2020
+#154 Stevie Wonder – You Are The Sunshine Of My Life: lista 1973, táblázat 1972
+#730 Animal Cannibals – Yozsefváros: lista 1997, táblázat 1995

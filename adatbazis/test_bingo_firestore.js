@@ -80,13 +80,18 @@ function figyelj(b, kod, jatekosId) {
   const vezeto = await ujBongeszo('kisskorboy1990@gmail.com');
   const jatekos = await ujBongeszo('richardszenti@gmail.com');
 
-  ellenoriz(await tiltottE(idegen.db.collection('bingo').doc('ZZZZ').set({ hostUid: idegen.uid })), 'idegen Google-fiók nem nyithat szobát');
-  ellenoriz(await tiltottE(nevtelen.db.collection('bingo').doc('ZZZZ').set({ hostUid: nevtelen.uid })), 'névtelen felhasználó nem nyithat szobát');
+  // A bingó 2026 novembere óta mindenkinek nyitott: hozzáférési lista nélkül,
+  // névtelenül is lehet szobát nyitni és csatlakozni – de más nevében nem.
+  ellenoriz(await tiltottE(nevtelen.db.collection('bingo').doc('ZZZZ').set({ hostUid: idegen.uid })), 'más nevében nem lehet szobát nyitni');
+  const masik = await nevtelen.O.szobaLetrehoz('Névtelen', { valaszIdoMp: 12, lecsapIdoMp: 8 });
+  ellenoriz(/^[A-Z0-9]{4}$/.test(masik.kod), 'névtelen felhasználó is nyithat szobát: ' + masik.kod);
+  const be = await idegen.O.csatlakozas(masik.kod, 'Idegen').catch((e) => ({ hiba: e }));
+  ellenoriz(be && be.jatekosId, 'hozzáférési lista nélküli fiók is csatlakozhat' + (be && be.hiba ? ' – ' + be.hiba.message : ''));
+  ellenoriz(await tiltottE(idegen.db.collection('bingo').doc(masik.kod).update({ kor: 99 })), 'a csatlakozott játékos sem írhatja más szobáját');
+  nevtelen.O.vezetesLeallit();
 
   const { kod, jatekosId: vezetoId } = await vezeto.O.szobaLetrehoz('Kisskorboy', { valaszIdoMp: 12, lecsapIdoMp: 8 });
-  ellenoriz(/^[A-Z0-9]{4}$/.test(kod), 'a tesztelő szobát nyitott: ' + kod);
-  ellenoriz(await tiltottE(idegen.db.collection('bingo').doc(kod).get()), 'idegen fiók a szobát sem olvashatja');
-  ellenoriz(await tiltottE(idegen.O.csatlakozas(kod, 'Betolakodó')), 'idegen fiók nem tud csatlakozni');
+  ellenoriz(/^[A-Z0-9]{4}$/.test(kod), 'szoba nyitva: ' + kod);
 
   figyelj(vezeto, kod, vezetoId);
   const { jatekosId } = await jatekos.O.csatlakozas(kod, 'Richárd');

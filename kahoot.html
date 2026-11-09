@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kvízcsata – Asthetic Game</title>
-<meta name="description" content="Asthetic Kvízcsata: hozz létre szobát, hívd be a barátaidat, és tippeljetek zenékre – évszám, előadó vagy cím. A gyorsabb több pontot kap.">
+<meta name="description" content="Asthetic Kvízcsata: hozz létre szobát, hívd be a barátaidat, és tippeljetek zenékre – évszám, előadó, cím, dalszöveg vagy Időgép. A gyorsabb több pontot kap.">
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#F7F5F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15171B" media="(prefers-color-scheme: dark)">
@@ -13,12 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/temak.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/kahoot.css">
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
-<script>(function(){try{var t=localStorage.getItem("asthetic-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())document.documentElement.classList.add("is-app");}catch(e){}})();</script>
+<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light"},F={neon:"Orbitron:wght@500;700;800",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
 </head>
 <body>
 
@@ -31,18 +32,18 @@
       <span class="logo__text">Asthetic</span>
     </a>
     <ul class="nav__links" id="navLinks">
-      <li><a href="index.html#hogyan">Hogyan működik</a></li>
+      <li><a href="index.html#jatekok">Játékok</a></li>
       <li><a href="kahoot.html" aria-current="page">Kvízcsata</a></li>
       <li><a href="jatek.html">Kártyás játék</a></li>
+      <li><a href="bingo.html">Rubik-Bingó</a></li>
       <li><a href="szabalyok.html">Szabályok</a></li>
       <li><a class="nav__app" href="letoltes.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
         Android app</a></li>
     </ul>
     <div class="nav__cta">
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Sötét mód be- és kikapcsolása">
-        <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></svg>
-        <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z"/></svg>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Téma választása" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.2-1-1.6-1-2.8 0-1 .8-1.7 1.9-1.7h2.1a3.6 3.6 0 0 0 3.6-3.6C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg>
       </button>
       <button class="nav-toggle" id="navToggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="navLinks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -51,32 +52,49 @@
   </div>
 </header>
 
-<main id="main" class="section section--tight">
+<main id="main" class="section section--tight kmain">
   <div class="container">
 
     <!-- menü -->
     <section class="kview is-active" id="kv-menu">
       <div class="kwrap">
-        <div class="section-head section-head--center">
+        <div class="khero">
           <p class="kicker">Kvízcsata</p>
-          <h1 class="h2">Zenei kvíz, közösen</h1>
-          <p class="lead">Nyiss egy szobát, hívd be a többieket, és tippeljetek: melyik évben, ki adta elő, mi a címe. A gyorsabb több pontot kap.</p>
+          <h1 class="khero__cim">Zenei kvíz, közösen</h1>
+          <p class="lead">Nyiss egy szobát, hívd be a többieket a kóddal vagy QR-kóddal, és tippeljetek. A gyorsabb több pontot kap.</p>
         </div>
 
-        <div class="kcard">
+        <div class="kcard kcard--fo">
           <div class="kfield">
             <label for="nevInput">A neved</label>
             <input class="kinput" id="nevInput" type="text" maxlength="20" placeholder="pl. Kisskorboy" autocomplete="nickname">
           </div>
-          <div class="krow">
-            <button class="btn btn--accent btn--lg" id="ujSzobaBtn" type="button">Szoba létrehozása</button>
+          <p class="kalcim">Milyen játék legyen?</p>
+          <div class="kmodok" id="menuModok">
+            <button class="kmod kmod--klasszikus" type="button" data-mod="klasszikus">
+              <span class="kmod__ikon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="kmod__cim">Klasszikus</span>
+              <span class="kmod__le">Szól a dal – évszám, előadó vagy cím, négy válaszból.</span>
+            </button>
+            <button class="kmod kmod--dalszoveg" type="button" data-mod="dalszoveg">
+              <span class="kmod__ikon" aria-hidden="true">„”</span>
+              <span class="kmod__cim">Dalszöveg</span>
+              <span class="kmod__le">Csak pár sor látszik a szövegből – melyik dal az?</span>
+            </button>
+            <button class="kmod kmod--idogep" type="button" data-mod="idogep">
+              <span class="kmod__ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8M9.5 2.8h5M12 2.8v2.7"/></svg></span>
+              <span class="kmod__cim">Időgép</span>
+              <span class="kmod__le">Szól a dal – tekerd be az évet. Minél közelebb, annál több pont.</span>
+            </button>
+          </div>
+          <div class="krow krow--menu">
             <button class="btn btn--outline btn--lg" id="csatlakozNezetBtn" type="button">Csatlakozás kóddal</button>
           </div>
           <p class="khiba" id="menuHiba" role="alert"></p>
         </div>
 
         <div class="kcard">
-          <h2 class="h3" style="margin-bottom:14px">Nyilvános szobák</h2>
+          <h2 class="h3 kcard__cim">Nyilvános szobák</h2>
           <div class="kszobak" id="publikusLista"><p class="kures">Töltés…</p></div>
         </div>
       </div>
@@ -86,17 +104,69 @@
     <section class="kview" id="kv-letrehoz">
       <div class="kwrap">
         <div class="section-head">
-          <p class="kicker">Beállítások</p>
+          <p class="kicker">Új szoba</p>
           <h1 class="h2">Szoba beállításai</h1>
         </div>
 
         <div class="kcard">
           <div class="kfield">
+            <label>Játékmód</label>
+            <div class="kszegmens kszegmens--mod" role="radiogroup" aria-label="Játékmód">
+              <label><input type="radio" name="jatekmod" value="klasszikus" checked><span>Klasszikus</span></label>
+              <label><input type="radio" name="jatekmod" value="dalszoveg"><span>Dalszöveg</span></label>
+              <label><input type="radio" name="jatekmod" value="idogep"><span>Időgép</span></label>
+            </div>
+            <p class="khint" id="modLeiras"></p>
+          </div>
+
+          <div class="kfield">
+            <label>Milyen dalok jöjjenek?</label>
+            <div class="ktoggles ktoggles--kat">
+              <label class="ktoggle"><input type="checkbox" name="kategoria" value="magyar" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Magyar <small data-kat-db="magyar"></small></span></label>
+              <label class="ktoggle"><input type="checkbox" name="kategoria" value="kulfoldi" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Külföldi <small data-kat-db="kulfoldi"></small></span></label>
+              <label class="ktoggle"><input type="checkbox" name="kategoria" value="mulatos" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Mulatós <small data-kat-db="mulatos"></small></span></label>
+            </div>
+          </div>
+
+          <div class="kfield">
+            <label for="evTolInput">Melyik korszakból?</label>
+            <div class="kevsav" id="evSav">
+              <div class="kevsav__ertek">
+                <span id="evTolCimke">–</span><span class="kevsav__nyil" aria-hidden="true">→</span><span id="evIgCimke">–</span>
+              </div>
+              <div class="kevsav__csuszkak">
+                <div class="kevsav__vonal" aria-hidden="true"><div class="kevsav__kitolt" id="evKitolt"></div></div>
+                <input type="range" id="evTolInput" aria-label="Legkorábbi évszám">
+                <input type="range" id="evIgInput" aria-label="Legkésőbbi évszám">
+              </div>
+              <p class="kevsav__hint" id="evDarab"></p>
+            </div>
+          </div>
+
+          <div class="kfield" data-csak="klasszikus">
             <label>Miből lehessen tippelni?</label>
             <div class="ktoggles">
               <label class="ktoggle"><input type="checkbox" id="tipusYear" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Évszám</span></label>
               <label class="ktoggle"><input type="checkbox" id="tipusArtist" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Előadó</span></label>
               <label class="ktoggle"><input type="checkbox" id="tipusTitle" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Dal címe</span></label>
+            </div>
+          </div>
+
+          <div class="kfield" data-csak="klasszikus">
+            <label>Évszám-kérdésnél</label>
+            <div class="kszegmens" role="radiogroup" aria-label="Évszám-kérdés">
+              <label><input type="radio" name="evMod" value="sav" checked><span>Időszak (pl. 1985–1989)</span></label>
+              <label><input type="radio" name="evMod" value="pontos"><span>Pontos év</span></label>
+            </div>
+          </div>
+
+          <div class="kfield" data-csak="dalszoveg">
+            <label>Hány sor látszódjon a szövegből?</label>
+            <div class="kszegmens" role="radiogroup" aria-label="Sorok száma">
+              <label><input type="radio" name="sorok" value="1"><span>1</span></label>
+              <label><input type="radio" name="sorok" value="2" checked><span>2</span></label>
+              <label><input type="radio" name="sorok" value="3"><span>3</span></label>
+              <label><input type="radio" name="sorok" value="4"><span>4</span></label>
             </div>
           </div>
 
@@ -111,80 +181,57 @@
             </div>
           </div>
 
-          <div class="kfield">
-            <label for="evTolInput">Melyik korszakból jöjjenek a dalok?</label>
-            <div class="kevsav" id="evSav">
-              <div class="kevsav__ertek">
-                <span id="evTolCimke">–</span><span class="kevsav__nyil" aria-hidden="true">→</span><span id="evIgCimke">–</span>
+          <details class="ktovabbi">
+            <summary>További beállítások</summary>
+
+            <div class="krow">
+              <div class="kfield">
+                <label for="kezdesInput" id="kezdesCimke">A dal hányadik mp-től szóljon</label>
+                <input class="kinput" id="kezdesInput" type="number" min="0" max="300" value="45" inputmode="numeric">
               </div>
-              <div class="kevsav__csuszkak">
-                <div class="kevsav__vonal" aria-hidden="true"><div class="kevsav__kitolt" id="evKitolt"></div></div>
-                <input type="range" id="evTolInput" aria-label="Legkorábbi évszám">
-                <input type="range" id="evIgInput" aria-label="Legkésőbbi évszám">
+              <div class="kfield">
+                <label for="pontInput">Maximum pont körönként</label>
+                <input class="kinput" id="pontInput" type="number" min="100" max="5000" step="100" value="1000" inputmode="numeric">
               </div>
-              <p class="kevsav__hint" id="evDarab"></p>
             </div>
-          </div>
 
-          <div class="krow">
-            <div class="kfield">
-              <label for="kezdesInput">A dal hányadik mp-től szóljon</label>
-              <input class="kinput" id="kezdesInput" type="number" min="0" max="300" value="45" inputmode="numeric">
+            <div class="kfield" data-nem="dalszoveg">
+              <label for="elobbZeneInput">Előbb csak a dal szóljon (mp) – 0 = rögtön jöhetnek a válaszok</label>
+              <input class="kinput" id="elobbZeneInput" type="number" min="0" max="60" value="0" inputmode="numeric">
             </div>
-            <div class="kfield">
-              <label for="pontInput">Maximum pont körönként</label>
-              <input class="kinput" id="pontInput" type="number" min="100" max="5000" step="100" value="1000" inputmode="numeric">
+
+            <div class="kkapcsolok">
+              <label class="ktoggle">
+                <input type="checkbox" id="mindenkiHalljaInput">
+                <span class="ktoggle__box" aria-hidden="true"></span>
+                <span class="ktoggle__label">A játékosok telefonján is szólhat a dal – mindenki maga dönti el, kéri-e</span>
+              </label>
+              <label class="ktoggle">
+                <input type="checkbox" id="publikusInput">
+                <span class="ktoggle__box" aria-hidden="true"></span>
+                <span class="ktoggle__label">Nyilvános szoba – bárki láthatja és csatlakozhat</span>
+              </label>
+              <label class="ktoggle">
+                <input type="checkbox" id="mindenkiUtanInput" checked>
+                <span class="ktoggle__box" aria-hidden="true"></span>
+                <span class="ktoggle__label">Ha mindenki válaszolt, ugorjunk az eredményre</span>
+              </label>
+              <label class="ktoggle">
+                <input type="checkbox" id="vezetoJatszikInput" checked>
+                <span class="ktoggle__box" aria-hidden="true"></span>
+                <span class="ktoggle__label">A szobavezető is játszik – kikapcsolva csak levezeti (kivetítéshez)</span>
+              </label>
+              <label class="ktoggle" data-nem="idogep">
+                <input type="checkbox" id="csakSzinekInput">
+                <span class="ktoggle__box" aria-hidden="true"></span>
+                <span class="ktoggle__label">A kérdés csak a szobavezető képernyőjén – a többiek csak a négy színt látják</span>
+              </label>
             </div>
-          </div>
-
-          <div class="kfield" style="margin-bottom:6px">
-            <label class="ktoggle" style="flex:1 1 100%">
-              <input type="checkbox" id="publikusInput">
-              <span class="ktoggle__box" aria-hidden="true"></span>
-              <span class="ktoggle__label">Nyilvános szoba – bárki láthatja és csatlakozhat</span>
-            </label>
-          </div>
-
-          <div class="kfield" style="margin-bottom:6px">
-            <label class="ktoggle" style="flex:1 1 100%">
-              <input type="checkbox" id="mindenkiHalljaInput">
-              <span class="ktoggle__box" aria-hidden="true"></span>
-              <span class="ktoggle__label">Mindenki telefonján szóljon a dal – ne csak a szobavezetőnél</span>
-            </label>
-          </div>
-
-          <div class="kfield" style="margin-bottom:6px">
-            <label class="ktoggle" style="flex:1 1 100%">
-              <input type="checkbox" id="mindenkiUtanInput" checked>
-              <span class="ktoggle__box" aria-hidden="true"></span>
-              <span class="ktoggle__label">Ha mindenki válaszolt, ugorjunk az eredményre</span>
-            </label>
-          </div>
-
-          <div class="kfield" style="margin-bottom:6px">
-            <label class="ktoggle" style="flex:1 1 100%">
-              <input type="checkbox" id="vezetoJatszikInput" checked>
-              <span class="ktoggle__box" aria-hidden="true"></span>
-              <span class="ktoggle__label">A szobavezető is játszik – ha kikapcsolod, csak levezeti (kivetítéshez)</span>
-            </label>
-          </div>
-
-          <div class="kfield">
-            <label for="elobbZeneInput">Előbb csak a dal szóljon (mp) – 0 = rögtön jöhetnek a válaszok</label>
-            <input class="kinput" id="elobbZeneInput" type="number" min="0" max="60" value="0" inputmode="numeric">
-          </div>
-
-          <div class="kfield" style="margin-bottom:6px">
-            <label class="ktoggle" style="flex:1 1 100%">
-              <input type="checkbox" id="csakSzinekInput">
-              <span class="ktoggle__box" aria-hidden="true"></span>
-              <span class="ktoggle__label">A kérdés csak a szobavezető képernyőjén – a többiek csak a négy színt látják</span>
-            </label>
-          </div>
+          </details>
 
           <p class="khiba" id="letrehozHiba" role="alert"></p>
 
-          <div class="krow" style="margin-top:18px">
+          <div class="krow kakciok">
             <button class="btn btn--accent btn--lg" id="letrehozBtn" type="button">Szoba megnyitása</button>
             <button class="btn btn--ghost" id="letrehozVisszaBtn" type="button">Mégse</button>
           </div>
@@ -208,9 +255,9 @@
             <label for="kodInput">Szobakód</label>
             <input class="kinput kinput--code" id="kodInput" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
           </div>
-          <p class="kvarunk" id="csatlakozAllapot" role="status" style="margin-top:0"></p>
+          <p class="kvarunk" id="csatlakozAllapot" role="status"></p>
           <p class="khiba" id="csatlakozHiba" role="alert"></p>
-          <div class="krow">
+          <div class="krow kakciok">
             <button class="btn btn--accent btn--lg" id="csatlakozBtn" type="button">Belépés</button>
             <button class="btn btn--ghost" id="csatlakozVisszaBtn" type="button">Mégse</button>
           </div>
@@ -223,6 +270,7 @@
       <div class="kwrap">
         <div class="kcode">
           <div class="kcode__szoveg">
+            <div class="kcode__mod" id="lobbyMod"></div>
             <div class="kcode__label">Szobakód</div>
             <div class="kcode__value" id="lobbyKod">----</div>
             <div class="kcode__hint" id="lobbyHint">Ezt a kódot írják be a többiek</div>
@@ -231,12 +279,15 @@
           <div class="kcode__qr" id="lobbyQr" hidden aria-label="QR-kód a csatlakozáshoz"></div>
         </div>
 
-        <div class="kcard" style="margin-top:16px">
-          <h2 class="h3" style="margin-bottom:12px">Játékosok (<span id="lobbyLetszam">0</span>)</h2>
+        <div class="kcard">
+          <div class="kcard__fej">
+            <h2 class="h3">Játékosok <span class="kszamlalo" id="lobbyLetszam">0</span></h2>
+            <button class="kzene" id="lobbyZeneGomb" type="button" hidden></button>
+          </div>
           <div class="kplayers" id="lobbyJatekosok"></div>
-          <p class="kures" id="lobbyBeallitas" style="text-align:left;padding:18px 0 0"></p>
+          <p class="kbeallitasok" id="lobbyBeallitas"></p>
           <p class="khiba" id="lobbyHiba" role="alert"></p>
-          <div class="krow" style="margin-top:12px">
+          <div class="krow kakciok">
             <button class="btn btn--accent btn--lg" id="inditBtn" type="button" hidden>Játék indítása</button>
             <button class="btn btn--ghost" id="kilepBtn" type="button">Kilépés</button>
           </div>
@@ -250,7 +301,10 @@
         <div class="kq__fej">
           <span class="kq__kor" id="qKor">1. kör</span>
           <span class="kq__sajat" id="qSajat"></span>
-          <span class="kq__ido" id="qIdo">30</span>
+          <span class="kq__jobb">
+            <button class="kzene" id="qZeneGomb" type="button" hidden></button>
+            <span class="kq__ido" id="qIdo">30</span>
+          </span>
         </div>
         <div class="kq__sav"><div class="kq__savBelso" id="qSav"></div></div>
 
@@ -259,13 +313,24 @@
           <i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i>
         </div>
 
-        <button class="btn btn--accent kHangGomb" id="qHangGomb" type="button" hidden>
-          Koppints a hanghoz
-        </button>
+        <button class="btn btn--accent kHangGomb" id="qHangGomb" type="button" hidden>Koppints a hanghoz</button>
 
         <p class="kq__szoveg" id="qSzoveg">…</p>
 
+        <blockquote class="kdalszoveg" id="qDalszoveg" hidden></blockquote>
+
         <div class="kvalaszok" id="qValaszok"></div>
+
+        <div class="kidogep" id="qIdogep" hidden>
+          <div class="kidogep__ev" id="qIdogepEv">1990</div>
+          <div class="kidogep__sor">
+            <button class="kidogep__lep" type="button" data-lep="-1" aria-label="Egy évvel korábban">−</button>
+            <input class="kidogep__csuszka" id="qIdogepCsuszka" type="range" min="1900" max="2026" step="1" value="1990" aria-label="Évszám">
+            <button class="kidogep__lep" type="button" data-lep="1" aria-label="Egy évvel később">+</button>
+          </div>
+          <div class="kidogep__skala"><span id="qIdogepMin">1900</span><span id="qIdogepMax">2026</span></div>
+          <button class="btn btn--accent btn--lg kidogep__kuld" id="qIdogepKuld" type="button">Tipp leadása</button>
+        </div>
 
         <div class="kJelzes" id="qHallgatas" hidden>
           <strong>Figyelj a dalra!</strong>
@@ -279,9 +344,9 @@
 
         <p class="kvarunk" id="qStatusz"></p>
 
-        <div class="krow" style="justify-content:center;margin-top:18px">
-          <button class="btn btn--ghost" id="kihagyBtn" type="button" hidden>Ez a dal nem jó – kihagyom</button>
-          <button class="btn btn--ghost" id="kilepKerdesBtn" type="button">Kilépés</button>
+        <div class="krow kq__lab">
+          <button class="btn btn--ghost btn--sm" id="kihagyBtn" type="button" hidden>Ez a dal nem jó – kihagyom</button>
+          <button class="btn btn--ghost btn--sm" id="kilepKerdesBtn" type="button">Kilépés</button>
         </div>
 
         <div class="kvideo" aria-hidden="true"><div id="kYtFrame"></div></div>
@@ -291,24 +356,34 @@
     <!-- kör eredménye -->
     <section class="kview" id="kv-eredmeny">
       <div class="kwrap">
-        <div class="ksajat" id="eSajat" hidden></div>
-
-        <div class="keredmeny__dal">
-          <div class="keredmeny__cim" id="eDalCim">…</div>
-          <div class="keredmeny__meta" id="eDalMeta"></div>
+        <div class="kdal" id="eDal">
+          <div class="kdal__lemez" aria-hidden="true"></div>
+          <div class="kdal__szoveg">
+            <div class="kdal__cim" id="eDalCim">…</div>
+            <div class="kdal__eloado" id="eDalEloado"></div>
+            <div class="kdal__meta" id="eDalMeta"></div>
+          </div>
         </div>
 
-        <div class="kcard">
-          <h2 class="h3" id="eHelyes" style="margin-bottom:16px"></h2>
+        <blockquote class="kdalszoveg kdalszoveg--kicsi" id="eDalszoveg" hidden></blockquote>
+
+        <div class="ksajat" id="eSajat" hidden></div>
+
+        <div class="kidovonal" id="eIdovonal" hidden></div>
+
+        <div class="kcard kcard--tabla">
+          <p class="khelyes" id="eHelyes"></p>
           <table class="ktabla ktabla--kor">
-            <thead><tr><th>Játékos</th><th>Válasz</th><th class="szam">Kör</th><th class="szam">Összesen</th></tr></thead>
+            <thead><tr><th class="szam">#</th><th>Játékos</th><th class="szam">Kör</th><th class="szam">Össz.</th></tr></thead>
             <tbody id="eTabla"></tbody>
           </table>
-          <div class="krow" style="margin-top:18px">
-            <button class="btn btn--accent btn--lg" id="kovetkezoBtn" type="button" hidden>Következő kör</button>
-            <button class="btn btn--ghost" id="kilepEredmenyBtn" type="button">Kilépés</button>
-            <span class="kvarunk" id="eVarunk" style="align-self:center"></span>
-          </div>
+        </div>
+
+        <div class="kvezetosav" id="eVezetoSav">
+          <span class="kvarunk" id="eVarunk"></span>
+          <button class="btn btn--accent btn--lg" id="kovetkezoBtn" type="button" hidden>Következő kör</button>
+          <button class="kzene" id="eZeneGomb" type="button" hidden></button>
+          <button class="btn btn--ghost btn--sm" id="kilepEredmenyBtn" type="button">Kilépés</button>
         </div>
       </div>
     </section>
@@ -325,12 +400,12 @@
 
         <div class="kcard">
           <table class="ktabla ktabla--vege">
-            <thead><tr><th>#</th><th>Játékos</th><th class="szam">Pont</th></tr></thead>
+            <thead><tr><th class="szam">#</th><th>Játékos</th><th class="szam">Pont</th></tr></thead>
             <tbody id="vTabla"></tbody>
           </table>
           <p class="kvarunk" id="vVarunk"></p>
           <p class="khiba" id="vegeHiba" role="alert"></p>
-          <div class="krow" style="margin-top:18px">
+          <div class="krow kakciok">
             <button class="btn btn--accent btn--lg" id="ujraBtn" type="button" hidden>Még egy menet, ugyanígy</button>
             <button class="btn btn--outline btn--lg" id="ujJatekBtn" type="button">Kilépés</button>
           </div>
@@ -366,6 +441,7 @@
 <!-- A kérdésgenerátor és a pontozás – ugyanaz a kód fut itt, mint a kiszolgálón -->
 <script src="adatbazis/question_engine.js" defer></script>
 <script src="js/jatekmotor.js" defer></script>
+<script src="js/dalszoveg.js" defer></script>
 <script src="js/kahoot-firestore.js" defer></script>
 <script src="js/kahoot-vezeto.js" defer></script>
 

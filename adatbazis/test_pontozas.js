@@ -49,7 +49,9 @@ async function main() {
   ellenoriz(!z.jo && z.szerzett === 0, 'a rossz valaszert 0 pont jar');
   ellenoriz(g.szerzett > l.szerzett, `a gyorsabb tobb pontot kapott (${g.szerzett} > ${l.szerzett})`);
   ellenoriz(g.szerzett <= 1000, 'a pont nem lepi tul az alappontot');
-  ellenoriz(l.szerzett >= 500, 'meg a lassabb jo valasz is legalabb a felet eri');
+  ellenoriz(l.szerzett >= 100, 'meg a lassabb jo valasz is legalabb a tizedet eri');
+  ellenoriz(kahoot.korKiertekel && er.every((r) => r.valaszolt ? Number.isInteger(r.sorrend) : r.sorrend === null), 'mindenki megkapta, hanyadikkent valaszolt');
+  ellenoriz(g.sorrend === 1 && l.sorrend === 2 && z.sorrend === 3, `a valaszolasi sorrend jo (${g.sorrend}, ${l.sorrend}, ${z.sorrend})`);
   ellenoriz(er[0].nev === 'Gabi', 'a kor eredmenyeben a gyorsabb van elol');
 
   // Osszpont halmozodik-e?

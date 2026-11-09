@@ -128,6 +128,27 @@ body.is-lapnyitva { overflow: hidden; }
 
 .areszletek summary { cursor: pointer; color: var(--ink-2); font-size: 14px; font-weight: 600; }
 
+/* importálás */
+.aimp__le { color: var(--ink-2); font-size: 14.5px; line-height: 1.5; margin: 0 0 12px; }
+.aimp__szoveg { width: 100%; min-height: 140px; resize: vertical; font: 13px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
+.aimp__fajl { display: flex; align-items: center; gap: 10px; margin-top: -4px; }
+.aimp__fajl label { cursor: pointer; }
+.aimp__fajlnev { color: var(--ink-3); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aimp__eredmeny { margin-top: 16px; }
+.aimp__osszeg { font-weight: 600; margin: 0 0 8px; }
+.aimp__lista {
+  max-height: 240px; overflow: auto; margin-bottom: 10px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--paper-2);
+}
+.aimp__sor { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.aimp__sor:first-child { border-top: 0; }
+.aimp__nyelv { flex: none; border: 0; cursor: pointer; font-family: inherit; min-width: 40px; }
+.aimp__nyelv:hover { background: var(--accent-wash); color: var(--accent-deep); }
+.aimp__dal { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aimp__ev { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.aimp__kimaradt { margin: 8px 0 0; padding-left: 18px; max-height: 200px; overflow: auto; font-size: 13.5px; display: grid; gap: 6px; }
+.aimp__kimaradt small { color: var(--ink-3); }
+
 /* értesítések (ugyanaz, mint a bingónál) */
 .toasts {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 170;

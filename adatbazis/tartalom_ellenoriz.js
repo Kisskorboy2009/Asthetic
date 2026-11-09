@@ -16,7 +16,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const SONGS = path.join(__dirname, 'songs.json');
+const DALOK_KAPCSOLO = process.argv.find((a) => a.startsWith('--dalok='));
+const SONGS = DALOK_KAPCSOLO ? path.resolve(DALOK_KAPCSOLO.slice(8)) : path.join(__dirname, 'songs.json');
 const CIMEK = path.join(__dirname, 'video_cimek.json');
 const JELENTES = path.join(__dirname, 'tartalom_jelentes.json');
 

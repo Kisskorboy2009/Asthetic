@@ -440,3 +440,37 @@
   background: var(--accent-wash); color: var(--accent-deep);
   font-family: var(--body); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
 }
+
+/* kezdőlap: játékmód-rács */
+
+.appCsoport {
+  margin: 22px 2px 10px;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+.appHome__fej + .appCsoport { margin-top: 4px; }
+.appCsempek--racs { grid-template-columns: 1fr 1fr; gap: 12px; }
+.appCsempe--nagy {
+  flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 16px 15px 17px;
+  min-height: 150px;
+}
+.appCsempe--nagy .appCsempe__ikon { width: 48px; height: 48px; margin-bottom: 6px; color: #fff; }
+.appCsempe--nagy .appCsempe__cim { font-size: 18px; line-height: 1.15; }
+.appCsempe--nagy .appCsempe__alcim { font-size: 13px; margin-top: 0; }
+.appCsempe__ikon--negy {
+  display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; place-items: stretch; gap: 3px; padding: 10px;
+  background: var(--paper-3) !important;
+}
+.appCsempe__ikon--negy i { border-radius: 4px; }
+.appCsempe__ikon--negy i:nth-child(1) { background: var(--q0); }
+.appCsempe__ikon--negy i:nth-child(2) { background: var(--q1); }
+.appCsempe__ikon--negy i:nth-child(3) { background: var(--q2); }
+.appCsempe__ikon--negy i:nth-child(4) { background: var(--q3); }
+.appCsempe--szoveg .appCsempe__ikon { background: var(--q0); }
+.appCsempe--ido .appCsempe__ikon { background: var(--q3); }
+.appCsempe--tema .appCsempe__ikon {
+  background: conic-gradient(from 30deg, #FF2E9A, #E8692E, #F3A712, #2E7D32, #2F6BFF, #9C6BFF, #FF2E9A); color: #fff;
+}
+button.appCsempe { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.appCsempek--racs .appCsempe:nth-child(n) { animation-delay: calc(var(--i, 0) * 60ms); }

@@ -1,4 +1,5 @@
-// Végponttól végpontig teszt a Firestore-os Kvízcsatára – az ÉLES adatbázison.
+// Végponttól végpontig teszt a Firestore-os Kvízcsatára – az éles adatbázison,
+// vagy emulátoron: firebase emulators:exec --only auth,firestore --project asthetic-798d1 "node adatbazis/test_firestore.js"
 //
 // Ugyanazokat a böngészős fájlokat tölti be (js/kahoot-firestore.js,
 // js/kahoot-vezeto.js, js/jatekmotor.js), amiket a weboldal, csak Node-ban,
@@ -49,8 +50,17 @@ async function varakozas(felt, maxMs) {
 // egy "böngésző": saját Firebase-app, saját globális tér
 
 let kliensSzam = 0;
+// A firebase emulators:exec beállítja ezeket – ilyenkor az emulátorra megyünk,
+// nem az éles adatbázisra.
+const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST;
+
 function ujBongeszo(nev) {
   const app = firebase.initializeApp(BEALLITAS, 'teszt-' + (++kliensSzam) + '-' + nev);
+  if (EMULATOR) {
+    app.auth().useEmulator('http://' + (process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099'), { disableWarnings: true });
+    const [gep, port] = EMULATOR.split(':');
+    app.firestore().useEmulator(gep, Number(port));
+  }
   const fb = {
     apps: [app],
     initializeApp: () => app,
@@ -62,13 +72,14 @@ function ujBongeszo(nev) {
   // "idegen" objektumnak látná a bennük létrehozott adatokat), de mindegyik
   // böngésző saját window/globalThis/firebase/fetch változót kap paraméterként.
   const ctx = {};
-  const sajatFetch = async (url) => {
+  const sajatFetch = async (url, opciok) => {
+    if (/^https?:/.test(String(url))) return fetch(url, opciok);
     const fajl = path.join(GYOKER, String(url).split('?')[0]);
     const tartalom = fs.readFileSync(fajl, 'utf8');
     return { ok: true, json: async () => JSON.parse(tartalom) };
   };
 
-  for (const f of ['adatbazis/question_engine.js', 'js/jatekmotor.js', 'js/kahoot-firestore.js', 'js/kahoot-vezeto.js']) {
+  for (const f of ['adatbazis/question_engine.js', 'js/jatekmotor.js', 'js/dalszoveg.js', 'js/kahoot-firestore.js', 'js/kahoot-vezeto.js']) {
     const forras = fs.readFileSync(path.join(GYOKER, f), 'utf8');
     const burok = vm.runInThisContext(
       '(function (window, globalThis, firebase, fetch, module) {\n' + forras + '\n})',
@@ -284,6 +295,46 @@ async function tesztZeneKorhoz() {
   }
 }
 
+async function tesztUjModok() {
+  console.log('\n7) Dalszöveg-mód és Időgép a Firestore-os úton');
+  {
+    const { host, p1, p2, kod } = await szobaJatekosokkal({ jatekmod: 'dalszoveg', korokSzama: 1, valaszIdoMp: 30, dalszovegSorok: 2, mindenkiHallja: true });
+    await host.V.jatekIndit(kod);
+    const megj = await varakozas(() => [host, p1, p2].every((b) => b.allapot && b.allapot.allapot === 'kerdes'), 20000);
+    ellenoriz(megj !== null, 'dalszöveg: a letöltött szöveggel elindult a kör');
+    const k = p1.allapot.kerdes;
+    ellenoriz(k && k.dalszoveg && k.dalszoveg.length === 2 && k.valaszok.length === 4, 'dalszöveg: a játékos két sort és négy választ kap');
+    ellenoriz(k && k.videoId === null && host.allapot.kerdes.videoId === null, 'dalszöveg: a kérdés alatt senkinél nincs videó');
+    await Promise.all([host, p1, p2].map((b, i) => b.FS.valaszAd(kod, b.jatekosId, i, 1)));
+    await varakozas(() => p2.allapot.allapot === 'eredmeny', 15000);
+    const e = p2.allapot.eredmeny;
+    ellenoriz(e && e.mod === 'dalszoveg' && e.dal.videoId && e.dalszoveg.length === 2, 'dalszöveg: a megfejtésben ott a dal és a részlet');
+    ellenoriz(e && e.korEredmeny.every((r) => Number.isInteger(r.sorrend)), 'mindenki megkapta a válaszolási sorrendjét');
+    takarit(host, p1, p2);
+  }
+  {
+    const { host, p1, p2, kod } = await szobaJatekosokkal({ jatekmod: 'idogep', korokSzama: 1, valaszIdoMp: 30, evTol: 1980, evIg: 2010 });
+    await host.V.jatekIndit(kod);
+    await varakozas(() => [host, p1, p2].every((b) => b.allapot && b.allapot.allapot === 'kerdes'), 15000);
+    const k = p1.allapot.kerdes;
+    ellenoriz(k && k.mod === 'idogep' && k.evMin >= 1980 && k.evMax <= 2010, `időgép: a csúszka a szoba korszakát kapja (${k && k.evMin}–${k && k.evMax})`);
+    let tiltva = false;
+    try { await p1.FS.valaszAd(kod, p1.jatekosId, 2, 1, 'idogep'); } catch { tiltva = true; }
+    ellenoriz(tiltva, 'időgép: index helyett évszám kell');
+    await p1.FS.valaszAd(kod, p1.jatekosId, 1995, 1, 'idogep');
+    await p2.FS.valaszAd(kod, p2.jatekosId, 1981, 1, 'idogep');
+    await host.FS.valaszAd(kod, host.jatekosId, 2009, 1, 'idogep');
+    await varakozas(() => p1.allapot.allapot === 'eredmeny', 15000);
+    const e = p1.allapot.eredmeny;
+    const ev = e && e.dal.ev;
+    const anna = e && e.korEredmeny.find((r) => r.nev === 'Anna');
+    ellenoriz(anna && anna.elteres === Math.abs(1995 - ev), `időgép: az eltérés a dal évéhez mérve (${anna && anna.elteres}, dal: ${ev})`);
+    const sorrend = e ? e.korEredmeny.slice().sort((a, b) => a.elteres - b.elteres) : [];
+    ellenoriz(sorrend.length === 3 && sorrend[0].szerzett >= sorrend[2].szerzett, 'időgép: a közelebbi tipp nem ér kevesebbet');
+    takarit(host, p1, p2);
+  }
+}
+
 async function torlesMindent() {
   for (const { host, kod } of letrehozottSzobak) {
     try { await host.FS.kilep(kod); } catch { /* már nincs */ }
@@ -292,7 +343,16 @@ async function torlesMindent() {
 
 (async () => {
   const csak = process.argv[2];
-  const tesztek = { 1: tesztMindenkiValaszolt, 2: tesztKilepes, 3: tesztKikapcsolva, 4: tesztHallgatasUjratoltes, 5: tesztKesoValasz, 6: tesztZeneKorhoz };
+  if (EMULATOR) {
+    // A frissen indult emulátor első tranzakciói lassúak – egy bemelegítő kör, hogy
+    // a csatlakozás 15 mp-es várakozása ne emiatt járjon le.
+    const b = ujBongeszo('bemelegites');
+    await b.FS.init();
+    const ref = b.app.firestore().collection('szobak').doc('ZZZZ');
+    await b.app.firestore().runTransaction(async (tr) => { await tr.get(ref); tr.set(ref, { hostUid: b.FS.uid, allapot: 'vege' }); });
+    await ref.delete();
+  }
+  const tesztek = { 1: tesztMindenkiValaszolt, 2: tesztKilepes, 3: tesztKikapcsolva, 4: tesztHallgatasUjratoltes, 5: tesztKesoValasz, 6: tesztZeneKorhoz, 7: tesztUjModok };
   try {
     for (const [szam, teszt] of Object.entries(tesztek)) {
       if (!csak || csak === szam) await teszt();

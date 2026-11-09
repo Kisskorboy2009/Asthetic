@@ -20,7 +20,9 @@
     nyil: '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
     bingo: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',
     fiok: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.6 3.7-5.4 7-5.4s6.1 1.8 7 5.4"/>',
-    nap: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/>',
+    paletta: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.2-1-1.6-1-2.8 0-1 .8-1.7 1.9-1.7h2.1a3.6 3.6 0 0 0 3.6-3.6C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/>',
+    szoveg: '<path d="M6 7.5h12M6 12h12M6 16.5h7"/><path d="M17 15.2v5.3"/><circle cx="15.6" cy="20.5" r="1.6"/>',
+    ido: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8M9.5 2.8h5M12 2.8v2.7"/>',
   };
 
   function svg(tartalom, meret) {
@@ -53,7 +55,7 @@
     <button class="appSav__gomb" id="appVissza" type="button" aria-label="Vissza" ${oldal.gyoker ? 'hidden' : ''}>${svg(ikon.vissza)}</button>
     <span class="appSav__cim">${oldal.cim}</span>
     <button class="appSav__gomb appSav__fiok" id="appFiok" type="button" aria-label="Fiók">${svg(ikon.fiok)}</button>
-    <button class="appSav__gomb" id="appTema" type="button" aria-label="Sötét mód be- és kikapcsolása">${svg(ikon.nap)}</button>`;
+    <button class="appSav__gomb" id="appTema" type="button" aria-label="Téma választása">${svg(ikon.paletta)}</button>`;
   document.body.appendChild(sav);
 
   document.getElementById('appVissza').addEventListener('click', () => {
@@ -61,21 +63,14 @@
     else location.href = 'index.html';
   });
 
-  // A sötét mód ugyanazt a kapcsolót használja, mint a weboldal (js/site.js).
+  // A témaválasztó ugyanaz, mint a weboldalon (js/site.js).
   document.getElementById('appTema').addEventListener('click', () => {
-    const gomb = document.getElementById('themeToggle');
-    if (gomb) { gomb.click(); return; }
-    const most = document.documentElement.getAttribute('data-theme');
-    const uj = most === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', uj);
-    try { localStorage.setItem('asthetic-theme', uj); } catch { /* privát mód */ }
+    if (window.AstheticTema) window.AstheticTema.nyit();
   });
 
   // Google-fiók
 
   const Fiok = window.AstheticFiok;
-  // A Rubik-Bingó zárt teszt: csak a tesztelők látják a menüben.
-  const bingoLathato = () => Boolean(Fiok && Fiok.engedett);
 
   function fiokGombFrissit() {
     const f = Fiok && Fiok.felhasznalo;
@@ -138,10 +133,10 @@
 
   function fulekRajzol() {
     const fulek = [
-      { azon: 'kartya', cim: 'Kártya', hivatkozas: 'jatek.html', ikon: ikon.kartya },
-      { azon: 'kviz', cim: 'Kvízcsata', hivatkozas: 'kahoot.html', ikon: ikon.kviz },
-      ...(bingoLathato() ? [{ azon: 'bingo', cim: 'Bingó', hivatkozas: 'bingo.html', ikon: ikon.bingo }] : []),
       { azon: 'kezdo', cim: 'Kezdőlap', hivatkozas: 'index.html', ikon: ikon.otthon },
+      { azon: 'kviz', cim: 'Kvízcsata', hivatkozas: 'kahoot.html', ikon: ikon.kviz },
+      { azon: 'kartya', cim: 'Kártya', hivatkozas: 'jatek.html', ikon: ikon.kartya },
+      { azon: 'bingo', cim: 'Bingó', hivatkozas: 'bingo.html', ikon: ikon.bingo },
     ];
     fulSor.style.gridTemplateColumns = `repeat(${fulek.length}, 1fr)`;
     fulSor.innerHTML = fulek
@@ -179,6 +174,30 @@
           <div class="appHome__nev">Asthetic</div>
           <p class="appHome__alcim">Zenei társasjáték – kártyáról vagy közösen</p>
         </div>
+        <p class="appCsoport">Kvízcsata – közösen, telefonon</p>
+        <div class="appCsempek appCsempek--racs">
+          <a class="appCsempe appCsempe--nagy appCsempe--kviz" href="kahoot.html?mod=klasszikus">
+            <span class="appCsempe__ikon appCsempe__ikon--negy" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="appCsempe__cim">Klasszikus</span>
+            <span class="appCsempe__alcim">Évszám, előadó, cím – négy válaszból</span>
+          </a>
+          <a class="appCsempe appCsempe--nagy appCsempe--szoveg" href="kahoot.html?mod=dalszoveg">
+            <span class="appCsempe__ikon">${svg(ikon.szoveg)}</span>
+            <span class="appCsempe__cim">Dalszöveg</span>
+            <span class="appCsempe__alcim">Pár sorból találd ki a dalt</span>
+          </a>
+          <a class="appCsempe appCsempe--nagy appCsempe--ido" href="kahoot.html?mod=idogep">
+            <span class="appCsempe__ikon">${svg(ikon.ido)}</span>
+            <span class="appCsempe__cim">Időgép</span>
+            <span class="appCsempe__alcim">Tekerd be, melyik évben jelent meg</span>
+          </a>
+          <a class="appCsempe appCsempe--nagy appCsempe--bingo" href="bingo.html">
+            <span class="appCsempe__ikon">${svg(ikon.bingo)}</span>
+            <span class="appCsempe__cim">Rubik-Bingó</span>
+            <span class="appCsempe__alcim">Pörgess színt, rakj ki öt X-et</span>
+          </a>
+        </div>
+        <p class="appCsoport">Az asztalon</p>
         <div class="appCsempek">
           <a class="appCsempe" href="jatek.html">
             <span class="appCsempe__ikon">${svg(ikon.kartya)}</span>
@@ -188,36 +207,31 @@
             </span>
             <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
           </a>
-          <a class="appCsempe appCsempe--kviz" href="kahoot.html">
-            <span class="appCsempe__ikon">${svg(ikon.kviz)}</span>
-            <span>
-              <span class="appCsempe__cim">Kvízcsata</span>
-              <span class="appCsempe__alcim">Szoba a barátaidnak – aki gyorsabb, több pontot kap</span>
-            </span>
-            <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
-          </a>
-          <a class="appCsempe appCsempe--bingo" id="appBingoCsempe" href="bingo.html" hidden>
-            <span class="appCsempe__ikon">${svg(ikon.bingo)}</span>
-            <span>
-              <span class="appCsempe__cim">Rubik-Bingó <span class="appCimke">teszt</span></span>
-              <span class="appCsempe__alcim">Pörgess színt, találd el a dalt, rakj ki öt X-et</span>
-            </span>
-            <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
-          </a>
           <a class="appCsempe appCsempe--szabaly" href="szabalyok.html">
             <span class="appCsempe__ikon">${svg(ikon.szabaly)}</span>
             <span>
               <span class="appCsempe__cim">Szabályok</span>
-              <span class="appCsempe__alcim">Négy játékmód, lépésről lépésre</span>
+              <span class="appCsempe__alcim">Minden játékmód, lépésről lépésre</span>
             </span>
             <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
           </a>
+          <button class="appCsempe appCsempe--tema" type="button" id="appTemaCsempe">
+            <span class="appCsempe__ikon">${svg(ikon.paletta)}</span>
+            <span>
+              <span class="appCsempe__cim">Téma</span>
+              <span class="appCsempe__alcim">Neon, Bakelit, Lagzi, Pixel… – válassz kinézetet</span>
+            </span>
+            <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
+          </button>
         </div>
         <div class="appVerzio">
           <span id="appVerzioSzam">Asthetic</span>
           <button class="appVerzio__gomb" id="appFrissitesGomb" type="button">Frissítések keresése</button>
         </div>`;
       fo.appendChild(otthon);
+      document.getElementById('appTemaCsempe').addEventListener('click', () => {
+        if (window.AstheticTema) window.AstheticTema.nyit();
+      });
 
       // A telepített verzió és a kézi frissítéskeresés (js/frissites.js).
       const kiir = async () => {
@@ -245,9 +259,6 @@
 
   function fiokValtozott() {
     fiokGombFrissit();
-    fulekRajzol();
-    const csempe = document.getElementById('appBingoCsempe');
-    if (csempe) csempe.hidden = !bingoLathato();
   }
   if (Fiok) {
     Fiok.figyel(fiokValtozott);

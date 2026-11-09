@@ -79,7 +79,9 @@ fejlec('4) Szeles tartomanynal az evszam-valaszok is belul maradnak');
     if (!v) break;
     db++;
     for (const ev of v.kerdes.options) {
-      if (Number(ev) < 1970 || Number(ev) > 2010) kivul++;
+      // Időszak-módban "1985–1989" alakú a válasz: mindkét végének belül kell lennie.
+      const [a, b] = String(ev).split('–').map(Number);
+      if (!Number.isFinite(a) || a < 1970 || (b || a) > 2010) kivul++;
     }
   }
 
@@ -115,6 +117,67 @@ fejlec('6) Ures tartomany: nincs kerdes, nem omlik ossze');
   const beallitas = motor.tisztitBeallitas({ evTol: 1901, evIg: 1902 });
   const v = motor.kovetkezoKerdes(songs, beallitas, 'TEST5', 1, []);
   ok(v === null, 'ures tartomanybol null jon (a jatek szepen veget er)');
+}
+
+fejlec('6b) Szuk tartomany, pontos ev: a valaszok is a tartomanyon belul');
+{
+  const beallitas = motor.tisztitBeallitas({ evTol: 2015, evIg: 2026, tipusok: ['year'], evMod: 'pontos' });
+  let kivul = 0;
+  let db = 0;
+  for (let kor = 1; kor <= 100; kor++) {
+    const v = motor.kovetkezoKerdes(songs, beallitas, 'TEST7', kor, []);
+    if (!v) break;
+    if (v.kerdes.type !== 'year') continue;
+    db++;
+    for (const ev of v.kerdes.options) if (Number(ev) < 2015 || Number(ev) > 2026) kivul++;
+  }
+  ok(db > 0, `${db} evszam-kerdes keszult`);
+  ok(kivul === 0, `2015 elotti vagy 2026 utani evszam nem jott (${kivul})`);
+}
+
+fejlec('6c) Kategoriak: csak a kivalasztott fajta dalai jonnek');
+{
+  const K = require('./question_engine.js');
+  for (const kat of ['mulatos', 'magyar', 'kulfoldi']) {
+    const beallitas = motor.tisztitBeallitas({ kategoriak: [kat] });
+    let mas = 0;
+    let db = 0;
+    for (let kor = 1; kor <= 80; kor++) {
+      const v = motor.kovetkezoKerdes(songs, beallitas, 'KAT' + kat, kor, []);
+      if (!v) break;
+      db++;
+      if (K.kategoria(v.dal) !== kat) mas++;
+    }
+    ok(db === 80 && mas === 0, `${kat}: ${db} kor, mas fajta dal: ${mas}`);
+  }
+  const ures = motor.tisztitBeallitas({ kategoriak: [] });
+  ok(ures.kategoriak.length === 3, 'ures kategorialista helyett mind a harom marad');
+}
+
+fejlec('6d) Idogep: nincs valaszlehetoseg, a helyes valasz az ev');
+{
+  const beallitas = motor.tisztitBeallitas({ jatekmod: 'idogep', evTol: 1980, evIg: 2000 });
+  const v = motor.kovetkezoKerdes(songs, beallitas, 'IDO', 1, []);
+  ok(v && v.kerdes.type === 'idogep' && v.kerdes.options === null, 'idogep-kerdes keszult valaszok nelkul');
+  ok(v && v.kerdes.evMin === 1980 && v.kerdes.evMax === 2000, 'a csuszka a szoba tartomanyat kapja');
+  ok(motor.idogepPont(1990, 1990, 0, 30000, 1000) === 1000, 'pontos ev, azonnal: 1000 pont');
+  ok(motor.idogepPont(1993, 1990, 0, 30000, 1000) === 700, '3 ev elteres: 700 pont');
+  ok(motor.idogepPont(2001, 1990, 0, 30000, 1000) === 0, '11 ev elteres: 0 pont');
+  ok(motor.idogepPont(1990, 1990, 30000, 30000, 1000) === 700, 'pontos ev, az utolso pillanatban: 700 pont');
+  ok(motor.valaszErvenyes(1995, 'idogep') && !motor.valaszErvenyes(3, 'idogep'), 'idogepben evszam a valasz');
+  ok(motor.valaszErvenyes(3, 'klasszikus') && !motor.valaszErvenyes(1995, 'klasszikus'), 'klasszikusban 0-3 a valasz');
+}
+
+fejlec('6e) Dalszoveg: kivalasztott dal nelkul nincs kerdes, szoveggel van');
+{
+  const beallitas = motor.tisztitBeallitas({ jatekmod: 'dalszoveg', dalszovegSorok: 3 });
+  ok(motor.kovetkezoKerdes(songs, beallitas, 'DSZ', 1, []) === null, 'elore letoltott szoveg nelkul null');
+  const dal = songs.find((s) => s.nyelv === 'hu');
+  const szoveg = Array.from({ length: 12 }, (_, i) => `Ez a ${i + 1}. probasor egy kitalalt dalbol`).join(String.fromCharCode(10));
+  const v = motor.kovetkezoKerdes(songs, beallitas, 'DSZ', 1, [], { dal, szoveg });
+  ok(v && v.kerdes.type === 'dalszoveg' && v.kerdes.dalszoveg.length === 3, 'harom sor jott');
+  ok(v && v.kerdes.options.length === 4 && v.kerdes.options[v.kerdes.correctIndex].startsWith(dal.title), 'a helyes valasz a dal cime');
+  ok(beallitas.elobbZeneMp === 0, 'dalszoveg-modban nincs "elobb a zene"');
 }
 
 fejlec('7) A kizart dalok a tartomanyon belul is kizartak maradnak');

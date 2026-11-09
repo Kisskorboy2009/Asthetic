@@ -33,13 +33,32 @@
     return { lista: await v.json(), meta: { forras: 'beepitett' } };
   }
 
+  // Ezeket a mezőket a beépített listából pótoljuk, ha a szerkesztett listából
+  // hiányoznak (pl. egy régebbi mentésből): műfaj → kategória, dalszöveg-azonosító.
+  const POTOLHATO = ['mufaj', 'lrclib', 'film', 'szereplok'];
+
+  async function potol(lista) {
+    if (lista.every((d) => d.mufaj)) return lista;
+    try {
+      const { lista: beepitett } = await fajlbol();
+      const szerint = new Map(beepitett.map((d) => [d.videoId, d]));
+      return lista.map((d) => {
+        const b = szerint.get(d.videoId);
+        if (!b) return d;
+        const uj = { ...d };
+        for (const m of POTOLHATO) if (uj[m] === undefined && b[m] !== undefined) uj[m] = b[m];
+        return uj;
+      });
+    } catch { return lista; }
+  }
+
   /** @returns {Promise<{lista, meta}>} */
-  function betoltReszletesen({ friss = false } = {}) {
+  function betoltReszletesen({ friss = false, potlas = true } = {}) {
     if (!igeret || friss) {
       igeret = (async () => {
         try {
           const f = await firestorebol();
-          if (f) return f;
+          if (f) return potlas ? { ...f, lista: await potol(f.lista) } : f;
         } catch (e) {
           console.warn('A dallista a Firestore-ból nem töltődött be, marad a beépített:', e && e.message);
         }

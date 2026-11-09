@@ -55,10 +55,10 @@ service cloud.firestore {
       }
     }
 
-    // ───────────── Adminok és a Rubik-Bingó hozzáférése ─────────────
+    // ───────────── Adminok ─────────────
     // Az adminok fixek (ugyanez a lista van a js/fiok.js-ben is — egyezniük
-    // kell). Rajtuk kívül az játszhat a bingóval, akit az admin oldalon
-    // felvesznek: annak az e-mail-címe dokumentum a bingo_hozzaferes alatt.
+    // kell). A Rubik-Bingó a 2026. novemberi frissítés óta mindenkinek nyitott;
+    // a bingo_hozzaferes lista csak a régi alkalmazásverziók miatt maradt meg.
 
     function ellenorzottEmail() {
       return request.auth != null && request.auth.token.get('email_verified', false) == true;
@@ -69,12 +69,6 @@ service cloud.firestore {
         && request.auth.token.get('email', '') in ['kisskorboy1990@gmail.com', 'richardszenti@gmail.com'];
     }
 
-    function tesztelo() {
-      return adminE()
-        || (ellenorzottEmail()
-          && exists(/databases/$(database)/documents/bingo_hozzaferes/$(request.auth.token.email)));
-    }
-
     // A saját bejegyzését mindenki megnézheti (ebből tudja az app, hogy
     // játszhat-e); a listát csak az adminok látják és szerkesztik.
     match /bingo_hozzaferes/{email} {
@@ -83,7 +77,7 @@ service cloud.firestore {
     }
 
     function bingoVezetoE(kod) {
-      return tesztelo()
+      return bejelentkezett()
         && exists(/databases/$(database)/documents/bingo/$(kod))
         && get(/databases/$(database)/documents/bingo/$(kod)).data.hostUid == request.auth.uid;
     }
@@ -101,9 +95,9 @@ service cloud.firestore {
     }
 
     match /bingo/{kod} {
-      allow get, list: if tesztelo();
-      allow create: if tesztelo() && request.resource.data.hostUid == request.auth.uid;
-      allow update, delete: if tesztelo() && resource.data.hostUid == request.auth.uid;
+      allow get, list: if bejelentkezett();
+      allow create: if bejelentkezett() && request.resource.data.hostUid == request.auth.uid;
+      allow update, delete: if bejelentkezett() && resource.data.hostUid == request.auth.uid;
 
       // A dal adatai kör közben — csak a szobavezetőnek.
       match /titkos/{doc} {
@@ -111,15 +105,15 @@ service cloud.firestore {
       }
 
       match /jelentkezok/{jelentkezoUid} {
-        allow create: if tesztelo() && jelentkezoUid == request.auth.uid;
+        allow create: if bejelentkezett() && jelentkezoUid == request.auth.uid;
         allow read, delete: if bingoVezetoE(kod)
-          || (tesztelo() && jelentkezoUid == request.auth.uid);
+          || (bejelentkezett() && jelentkezoUid == request.auth.uid);
       }
 
       // Tipp, lecsapás, ikszelés: mindenki csak a sajátját írja, és a tippjét
       // rajta kívül csak a szobavezető látja.
       match /lepesek/{jatekosUid} {
-        allow read, write: if tesztelo() && jatekosUid == request.auth.uid;
+        allow read, write: if bejelentkezett() && jatekosUid == request.auth.uid;
         allow read, delete: if bingoVezetoE(kod);
       }
     }
