@@ -32,8 +32,9 @@
     <ul class="nav__links" id="navLinks">
       <li><a href="index.html#hogyan">Hogyan működik</a></li>
       <li><a href="kahoot.html">Kvízcsata</a></li>
-      <li><a href="jatek.html">Kártyás játék</a></li>
+      <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
       <li><a href="bingo.html" aria-current="page">Rubik-Bingó</a></li>
+      <li><a href="napi.html">Napi kihívás</a></li>
       <li><a href="szabalyok.html">Szabályok</a></li>
       <li><a class="nav__app" href="letoltes.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -76,7 +77,7 @@
           <div class="bzar__kerek bzar__kerek--kicsi" aria-hidden="true"></div>
           <p class="kicker">Rubik-Bingó</p>
           <h1 class="h2">Pörgess, hallgass, ikszelj</h1>
-          <p class="lead">A kerék kidob egy színt, szól egy dal. Aki eltalálja, ikszelhet egy ilyen színű mezőt a kártyáján. Aki elsőként kirakja a mintát, nyer.</p>
+          <p class="lead">A kerék kidob egy színt, szól egy dal, és jön egy feladvány: előadó, cím, évszám vagy dalszöveg. Aki eltalálja, ikszelhet egy ilyen színű mezőt a kártyáján. Aki elsőként kirakja a mintát, nyer.</p>
         </div>
         <div class="kcard">
           <div class="kfield" id="bNevMezo" hidden>
@@ -114,7 +115,7 @@
               <label class="bvalaszto">
                 <input type="radio" name="mod" value="helyi">
                 <span class="bvalaszto__cim">Egy telefon, körbeadva</span>
-                <span class="bvalaszto__le">A nevedre koppintva írod be a tippet, aztán adod tovább.</span>
+                <span class="bvalaszto__le">A nevedre koppintva válaszolsz, aztán adod tovább.</span>
               </label>
             </div>
           </div>
@@ -133,22 +134,14 @@
             </label>
           </div>
 
-          <h2 class="bcsoport">Tippelés</h2>
+          <h2 class="bcsoport">Feladványok</h2>
           <div class="kfield">
-            <label>Mit kell tippelni?</label>
+            <label>Mit kell kitalálni? <small class="bsugo-inline">körönként egy, véletlenszerűen – mint a Kvízcsatában</small></label>
             <div class="ktoggles">
-              <label class="ktoggle"><input type="checkbox" id="tEloado" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Előadó</span></label>
-              <label class="ktoggle"><input type="checkbox" id="tCim" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Cím</span></label>
-              <label class="ktoggle"><input type="checkbox" id="tEv" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Évszám</span></label>
-            </div>
-          </div>
-
-          <div class="kfield" id="mitKellMezo">
-            <label>Mikor jó a tipp?</label>
-            <div class="bszeg">
-              <label><input type="radio" name="mitKell" value="mindegyik" checked><span>Ha mind stimmel</span></label>
-              <label id="kettoOpcio"><input type="radio" name="mitKell" value="ketto"><span>Legalább kettő</span></label>
-              <label><input type="radio" name="mitKell" value="barmelyik"><span>Bármelyik elég</span></label>
+              <label class="ktoggle"><input type="checkbox" id="fArtist" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Előadó <small>4 válaszból</small></span></label>
+              <label class="ktoggle"><input type="checkbox" id="fTitle" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Cím <small>4 válaszból</small></span></label>
+              <label class="ktoggle"><input type="checkbox" id="fYear" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Évszám <small>csúszkával</small></span></label>
+              <label class="ktoggle"><input type="checkbox" id="fLyrics"><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Dalszöveg <small>pár sorból</small></span></label>
             </div>
           </div>
 
@@ -156,25 +149,26 @@
             <label>Évszám: mennyi eltérés fér bele?</label>
             <div class="bszeg">
               <label><input type="radio" name="evTures" value="0"><span>Pontosan</span></label>
-              <label><input type="radio" name="evTures" value="1" checked><span>±1 év</span></label>
-              <label><input type="radio" name="evTures" value="2"><span>±2 év</span></label>
+              <label><input type="radio" name="evTures" value="1"><span>±1 év</span></label>
+              <label><input type="radio" name="evTures" value="2" checked><span>±2 év</span></label>
               <label><input type="radio" name="evTures" value="5"><span>±5 év</span></label>
             </div>
           </div>
 
-          <div class="kfield">
-            <label>Mennyire szigorú a gép a nevekkel?</label>
+          <div class="kfield" id="sorokMezo" hidden>
+            <label>Dalszöveg: hány sor látszódjon?</label>
             <div class="bszeg">
-              <label><input type="radio" name="elfogadas" value="pontos"><span>Pontos</span></label>
-              <label><input type="radio" name="elfogadas" value="normal" checked><span>Kis elírás belefér</span></label>
-              <label><input type="radio" name="elfogadas" value="laza"><span>Laza</span></label>
+              <label><input type="radio" name="dalszovegSorok" value="1"><span>1</span></label>
+              <label><input type="radio" name="dalszovegSorok" value="2" checked><span>2</span></label>
+              <label><input type="radio" name="dalszovegSorok" value="3"><span>3</span></label>
+              <label><input type="radio" name="dalszovegSorok" value="4"><span>4</span></label>
             </div>
-            <p class="bsugo" id="elfogadasSugo"></p>
+            <p class="bsugo">Dalszövegnél a kérdés alatt nem szól zene – a megfejtésnél indul.</p>
           </div>
 
           <div class="krow">
             <div class="kfield">
-              <label for="idoInput">Tippelési idő (mp)</label>
+              <label for="idoInput">Válaszidő (mp)</label>
               <input class="kinput" id="idoInput" type="number" min="10" max="120" value="30" inputmode="numeric">
             </div>
             <div class="kfield">
@@ -183,23 +177,11 @@
             </div>
           </div>
 
-          <div class="kfield" style="margin-bottom:6px">
-            <label class="ktoggle" style="flex:1 1 100%">
-              <input type="checkbox" id="lecsapasInput" checked>
-              <span class="ktoggle__box" aria-hidden="true"></span>
-              <span class="ktoggle__label">Lecsapás: aki elsőként nyom, megállítja a dalt és elsőként tippel</span>
-            </label>
-          </div>
-          <div class="kfield" id="lecsapIdoSor">
-            <label for="lecsapIdoInput">Ennyi ideje van a lecsapónak (mp)</label>
-            <input class="kinput" id="lecsapIdoInput" type="number" min="5" max="60" value="15" inputmode="numeric">
-          </div>
-
           <div class="kfield" style="margin-bottom:0">
             <label class="ktoggle" style="flex:1 1 100%">
               <input type="checkbox" id="mindenkiUtanInput" checked>
               <span class="ktoggle__box" aria-hidden="true"></span>
-              <span class="ktoggle__label">Ha mindenki beküldte a tippjét, ne várjuk ki az időt</span>
+              <span class="ktoggle__label">Ha mindenki válaszolt, ne várjuk ki az időt</span>
             </label>
           </div>
 
@@ -237,11 +219,13 @@
           <h2 class="bcsoport">Dalok</h2>
           <div class="kfield">
             <label>Milyen dalok jöjjenek?</label>
-            <div class="bszeg">
-              <label><input type="radio" name="nyelv" value="mind" checked><span>Mind</span></label>
-              <label><input type="radio" name="nyelv" value="hu"><span>Csak magyar</span></label>
-              <label><input type="radio" name="nyelv" value="kulfoldi"><span>Csak külföldi</span></label>
+            <div class="ktoggles">
+              <label class="ktoggle"><input type="checkbox" name="kategoria" value="magyar" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Magyar <small data-kat-db="magyar"></small></span></label>
+              <label class="ktoggle"><input type="checkbox" name="kategoria" value="kulfoldi" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Külföldi <small data-kat-db="kulfoldi"></small></span></label>
+              <label class="ktoggle"><input type="checkbox" name="kategoria" value="mulatos" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Mulatós <small data-kat-db="mulatos"></small></span></label>
+              <label class="ktoggle"><input type="checkbox" name="kategoria" value="karacsonyi" checked><span class="ktoggle__box" aria-hidden="true"></span><span class="ktoggle__label">Karácsonyi <small data-kat-db="karacsonyi"></small></span></label>
             </div>
+            <p class="bsugo">Karácsonyi dalokra nem jön évszám-feladvány – ott az év nem számít.</p>
           </div>
           <div class="krow">
             <div class="kfield">
@@ -334,26 +318,8 @@
           <p class="bpanel__uzenet" id="jUzenet" role="status"></p>
           <button class="btn btn--accent kHangGomb" id="jHangGomb" type="button" hidden>Koppints a hanghoz</button>
 
-          <div class="bjatekos" id="jJatekos" hidden>
-            <form class="btipp" id="jTipp" novalidate>
-              <input class="kinput" id="jEloado" type="text" maxlength="80" placeholder="Előadó" aria-label="Előadó" autocomplete="off" autocapitalize="words" spellcheck="false">
-              <input class="kinput" id="jCim" type="text" maxlength="80" placeholder="Cím" aria-label="Cím" autocomplete="off" spellcheck="false">
-              <div class="btipp__sor">
-                <input class="kinput btipp__ev" id="jEv" type="text" maxlength="4" placeholder="Év" aria-label="Évszám" inputmode="numeric" autocomplete="off">
-                <button class="btn btn--accent" id="jKuldBtn" type="submit">Beküldöm</button>
-              </div>
-            </form>
-            <button class="blecsap" id="jLecsapBtn" type="button">
-              <span class="blecsap__kor" aria-hidden="true"></span>
-              <span class="blecsap__felirat">Lecsap</span>
-            </button>
-          </div>
+          <div class="bfeladvany" id="jFeladvany" hidden></div>
           <p class="bsugo btipp__allapot" id="jTippAllapot"></p>
-
-          <button class="blecsap blecsap--nagy" id="jLecsapHelyiBtn" type="button" hidden>
-            <span class="blecsap__kor" aria-hidden="true"></span>
-            <span class="blecsap__felirat">Lecsap</span>
-          </button>
 
           <div class="beredmeny" id="jEredmeny" hidden></div>
 
@@ -404,7 +370,7 @@
   </div>
 </footer>
 
-<!-- alsó lap: kártya, ikszelés, helyi tippelés, „ki csapott le?” -->
+<!-- alsó lap: kártya, ikszelés, helyi válaszadás -->
 <div class="blap" id="bLap" hidden>
   <div class="blap__doboz" role="dialog" aria-modal="true" aria-labelledby="bLapCim">
     <div class="blap__fej">
@@ -431,6 +397,9 @@
 <script src="js/app-shell.js" defer></script>
 <script src="js/site.js" defer></script>
 
+<script src="adatbazis/question_engine.js" defer></script>
+<script src="js/dalszoveg.js" defer></script>
+<script src="js/hibajelzes.js" defer></script>
 <script src="js/bingomotor.js" defer></script>
 <script src="js/bingo-asztal.js" defer></script>
 <script src="js/bingo-firestore.js" defer></script>

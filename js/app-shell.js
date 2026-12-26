@@ -23,6 +23,7 @@
     paletta: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.2-1-1.6-1-2.8 0-1 .8-1.7 1.9-1.7h2.1a3.6 3.6 0 0 0 3.6-3.6C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/>',
     szoveg: '<path d="M6 7.5h12M6 12h12M6 16.5h7"/><path d="M17 15.2v5.3"/><circle cx="15.6" cy="20.5" r="1.6"/>',
     ido: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8M9.5 2.8h5M12 2.8v2.7"/>',
+    naptar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.2 15 1.9 1.8 3.8-3.8"/>',
   };
 
   function svg(tartalom, meret) {
@@ -37,6 +38,8 @@
     'jatek.html': { cim: 'Kártyás játék', ful: 'kartya', gyoker: true },
     'kahoot.html': { cim: 'Kvízcsata', ful: 'kviz', gyoker: true },
     'bingo.html': { cim: 'Rubik-Bingó', ful: 'bingo', gyoker: true },
+    'napi.html': { cim: 'Napi kihívás', ful: 'napi', gyoker: true },
+    'admin.html': { cim: 'Admin', ful: null },
     'szabalyok.html': { cim: 'Szabályok', ful: null },
     'adatvedelem.html': { cim: 'Adatvédelem', ful: null },
     'feltetelek.html': { cim: 'Felhasználási feltételek', ful: null },
@@ -91,13 +94,17 @@
     const nev = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     lap.innerHTML = f
       ? `<div class="appFiokLap__nev">${nev(f.nev)}</div><div class="appFiokLap__email">${nev(f.email)}</div>
+         ${Fiok.becenevUrlap ? Fiok.becenevUrlap(f) : ''}
+         <a class="appFiokLap__link" href="napi.html">Napi kihívás és ranglista</a>
+         ${f.admin ? '<a class="appFiokLap__link" href="admin.html">Admin: dallista és hibajelzések</a>' : ''}
          <button class="btn btn--ghost" type="button" data-muvelet="ki">Kijelentkezés</button>`
       : `<div class="appFiokLap__nev">Nem vagy bejelentkezve</div>
          <button class="btn btn--accent" type="button" data-muvelet="be">Bejelentkezés Google-fiókkal</button>
          <p class="appFiokLap__allapot" hidden></p>
          <p class="appFiokLap__hiba" hidden></p>`;
     document.body.appendChild(lap);
-    lap.querySelector('button').addEventListener('click', async (e) => {
+    if (f && Fiok.becenevKot) Fiok.becenevKot(lap);
+    lap.querySelector('[data-muvelet]').addEventListener('click', async (e) => {
       const gomb = e.currentTarget;
       const allapot = lap.querySelector('.appFiokLap__allapot');
       const h = lap.querySelector('.appFiokLap__hiba');
@@ -135,9 +142,11 @@
     const fulek = [
       { azon: 'kezdo', cim: 'Kezdőlap', hivatkozas: 'index.html', ikon: ikon.otthon },
       { azon: 'kviz', cim: 'Kvízcsata', hivatkozas: 'kahoot.html', ikon: ikon.kviz },
-      { azon: 'kartya', cim: 'Kártya', hivatkozas: 'jatek.html', ikon: ikon.kartya },
+      { azon: 'napi', cim: 'Napi', hivatkozas: 'napi.html', ikon: ikon.naptar },
       { azon: 'bingo', cim: 'Bingó', hivatkozas: 'bingo.html', ikon: ikon.bingo },
     ];
+    // A kártyás játék csak nekünk (adminoknak) működik – a pakli is csak nálunk van.
+    if (Fiok && Fiok.admin) fulek.splice(3, 0, { azon: 'kartya', cim: 'Kártya', hivatkozas: 'jatek.html', ikon: ikon.kartya });
     fulSor.style.gridTemplateColumns = `repeat(${fulek.length}, 1fr)`;
     fulSor.innerHTML = fulek
       .map((f) => `<a class="appFul${oldal.ful === f.azon ? ' is-aktiv' : ''}" href="${f.hivatkozas}">
@@ -172,7 +181,7 @@
         <div class="appHome__fej">
           <img class="appHome__logo" src="assets/asthetic-logo.png" alt="">
           <div class="appHome__nev">Asthetic</div>
-          <p class="appHome__alcim">Zenei társasjáték – kártyáról vagy közösen</p>
+          <p class="appHome__alcim">Zenei társasjáték – közösen vagy egyedül</p>
         </div>
         <p class="appCsoport">Kvízcsata – közösen, telefonon</p>
         <div class="appCsempek appCsempek--racs">
@@ -197,9 +206,20 @@
             <span class="appCsempe__alcim">Pörgess színt, rakj ki öt X-et</span>
           </a>
         </div>
-        <p class="appCsoport">Az asztalon</p>
+        <p class="appCsoport">Egyedül is</p>
         <div class="appCsempek">
-          <a class="appCsempe" href="jatek.html">
+          <a class="appCsempe appCsempe--napi" href="napi.html">
+            <span class="appCsempe__ikon">${svg(ikon.naptar)}</span>
+            <span>
+              <span class="appCsempe__cim">Napi kihívás</span>
+              <span class="appCsempe__alcim">Minden nap új dalsor – ranglista bejelentkezve</span>
+            </span>
+            <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
+          </a>
+        </div>
+        <p class="appCsoport">Továbbiak</p>
+        <div class="appCsempek">
+          <a class="appCsempe" href="jatek.html" data-csak-admin>
             <span class="appCsempe__ikon">${svg(ikon.kartya)}</span>
             <span>
               <span class="appCsempe__cim">Kártyás játék</span>
@@ -259,6 +279,7 @@
 
   function fiokValtozott() {
     fiokGombFrissit();
+    fulekRajzol();
   }
   if (Fiok) {
     Fiok.figyel(fiokValtozott);

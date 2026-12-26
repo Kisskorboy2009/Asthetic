@@ -60,91 +60,37 @@ ellenoriz(talalt.size === 5 && !talalt.has(B.JOKER), 'joker nélkül mind az 5 s
 for (let i = 0; i < 400; i++) talalt.add(B.szinSorsol({ joker: true }));
 ellenoriz(talalt.has(B.JOKER), 'jokerrel a fehér is kijöhet');
 
-console.log('Tippek – normál elfogadás, előadó + cím');
-const b = B.tisztitBeallitas({ tippelheto: ['eloado', 'cim'] });
-const dal = (artist, title, titleOriginal) => ({ artist, title, titleOriginal: titleOriginal || title });
-const eset = (leiras, d, tipp, vart, beallitas = b) => {
-  const e = B.tippErtekel(tipp, d, beallitas);
-  ellenoriz(e.jo === vart, `${leiras} → ${vart ? 'elfogadva' : 'elutasítva'} (előadó ${e.eloadoJo ? '✓' : '✗'}, cím ${e.cimJo ? '✓' : '✗'})`);
-};
-const queen = dal('Queen', 'Bohemian Rhapsody');
-eset('pontos tipp', queen, { eloado: 'Queen', cim: 'Bohemian Rhapsody' }, true);
-eset('kisbetű, ékezet, írásjel mindegy', queen, { eloado: 'queen', cim: 'bohemian rhapsody!' }, true);
-eset('egy elírás', queen, { eloado: 'Queen', cim: 'Bohemian Rapsody' }, true);
-eset('két elírás egy rövid címben', dal('ABBA', 'Waterloo'), { eloado: 'Abba', cim: 'Waterlou' }, true);
-eset('hiányzó cím', queen, { eloado: 'Queen', cim: '' }, false);
-eset('más dal', queen, { eloado: 'Queen', cim: 'We Will Rock You' }, false);
-eset('rossz előadó', queen, { eloado: 'Beatles', cim: 'Bohemian Rhapsody' }, false);
-eset('ékezetek nélkül magyarul', dal('Peller Károly', 'Jaj, cica...'), { eloado: 'Peller Karoly', cim: 'jaj cica' }, true);
-eset('„feat.” nélkül a fő előadó', dal('Peller Károly feat. Szendy Szilvy', 'Te, rongyos élet...'), { eloado: 'Peller Károly', cim: 'Te rongyos élet' }, true);
-eset('duóból az egyik tag teljes neve', dal('Les Paul & Mary Ford', 'Vaya Con Dios'), { eloado: 'Mary Ford', cim: 'Vaya con Dios' }, true);
-eset('együttesnévből egy szó nem elég', dal('Mumford & Sons', 'Little Lion Man'), { eloado: 'Sons', cim: 'Little Lion Man' }, false);
-eset('„&” helyett „és”', dal('Simon & Garfunkel', 'The Boxer'), { eloado: 'Simon és Garfunkel', cim: 'Boxer' }, true);
-eset('zárójeles toldás elhagyható', dal('Toto', 'Africa (Remastered)'), { eloado: 'Toto', cim: 'Africa' }, true);
-eset('kötőjeles toldás elhagyható', dal('Toto', 'Hold the Line - 2008 Remaster'), { eloado: 'toto', cim: 'hold the line' }, true);
-eset('névelő elhagyható', dal('The Beatles', 'Yesterday'), { eloado: 'Beatles', cim: 'Yesterday' }, true);
+console.log('Válaszok');
+ellenoriz(B.valaszJo('artist', 2, 2) && !B.valaszJo('artist', 1, 2), 'négy válasznál csak a helyes sorszám jó');
+ellenoriz(!B.valaszJo('title', 4, 4) && !B.valaszJo('title', -1, -1) && !B.valaszJo('title', 1.5, 1.5), 'érvénytelen sorszám sosem jó');
+ellenoriz(B.valaszJo('year', 1977, 1975, 2) && !B.valaszJo('year', 1978, 1975, 2), 'évszám: a tűrésen belül jó, kívül nem');
+ellenoriz(B.valaszJo('year', 1975, 1975, 0) && !B.valaszJo('year', 1976, 1975, 0), '0 tűrésnél csak a pontos év jó');
+ellenoriz(!B.valaszJo('year', 1850, 1850, 2), 'a csúszka tartományán kívüli év érvénytelen');
+ellenoriz(B.valaszJo('lyrics', 0, 0), 'a dalszöveg is négy válaszból megy');
 
-console.log('Tippek – elfogadási szintek');
-const pontos = B.tisztitBeallitas({ elfogadas: 'pontos', tippelheto: ['eloado', 'cim'] });
-const laza = B.tisztitBeallitas({ elfogadas: 'laza', tippelheto: ['eloado', 'cim'] });
-eset('pontos módban az elírás nem jó', queen, { eloado: 'Queen', cim: 'Bohemian Rapsody' }, false, pontos);
-eset('pontos módban az ékezet és a kisbetű mindegy', dal('Zorán', 'Kell ott fenn egy ország'), { eloado: 'zoran', cim: 'kell ott fenn egy orszag' }, true, pontos);
-eset('pontos módban a duó egyik tagja nem elég', dal('Les Paul & Mary Ford', 'Vaya Con Dios'), { eloado: 'Mary Ford', cim: 'Vaya Con Dios' }, false, pontos);
-eset('normál módban a sok elírás nem jó', queen, { eloado: 'Queen', cim: 'Bohem Rapszodi' }, false);
-eset('laza módban a sok elírás is jó', queen, { eloado: 'Queen', cim: 'Bohemian Rapszodi' }, true, laza);
-eset('laza módban sem jó a teljesen más', queen, { eloado: 'Queen', cim: 'Radio Ga Ga' }, false, laza);
-
-console.log('Tippek – mit kell eltalálni');
-eset('„bármelyik”: csak az előadó elég', queen, { eloado: 'Queen', cim: 'valami' }, true, B.tisztitBeallitas({ mitKell: 'barmelyik' }));
-eset('„bármelyik”: egyik sem jó', queen, { eloado: 'ABBA', cim: 'valami' }, false, B.tisztitBeallitas({ mitKell: 'barmelyik' }));
-eset('„csak cím”: az előadó nem számít', queen, { eloado: '', cim: 'Bohemian Rhapsody' }, true, B.tisztitBeallitas({ mitKell: 'cim' }));
-eset('„csak előadó”: a cím nem számít', queen, { eloado: 'Queen', cim: '' }, true, B.tisztitBeallitas({ mitKell: 'eloado' }));
-
-console.log('Az adatbázis minden dala eltalálható a saját adataival');
-let rossz = 0;
-for (const s of songs) {
-  if (!B.tippErtekel({ eloado: s.artist, cim: s.title }, s, pontos).jo) {
-    rossz++;
-    if (rossz <= 5) console.log('       nem fogadja el: ' + s.artist + ' – ' + s.title);
-  }
-}
-ellenoriz(rossz === 0, `${songs.length} dal, ebből ${rossz} nem fogadná el a saját előadóját és címét`);
-const uresAlak = songs.filter((s) => !B.cimAlakok(s.title, s.titleOriginal).length || !B.eloadoAlakok(s.artist, 'normal').length);
-ellenoriz(uresAlak.length === 0, `nincs olyan dal, amelynek a címe vagy előadója üresre normalizálódna (${uresAlak.length})`);
-
-console.log('Dalválasztás');
-const b80 = B.tisztitBeallitas({ evTol: 1980, evIg: 1989 });
-const valasztott = Array.from({ length: 100 }, () => B.dalValaszt(songs, b80, []));
-ellenoriz(valasztott.every((s) => s && s.year >= 1980 && s.year <= 1989), 'csak a beállított korszakból választ');
-const mind = new Set(songs.map((s) => s.id));
-ellenoriz(B.dalValaszt(songs, b, mind) === null, 'ha minden dal elfogyott, null');
+console.log('Dalok és kategóriák');
+const kat = (d) => B.kategoria(d);
+ellenoriz(kat({ mufaj: 'Mulatós', nyelv: 'hu' }) === 'mulatos' && kat({ mufaj: 'Karácsonyi', nyelv: 'egyeb' }) === 'karacsonyi'
+  && kat({ mufaj: 'Pop', nyelv: 'hu' }) === 'magyar' && kat({ mufaj: 'Rock', nyelv: 'egyeb' }) === 'kulfoldi', 'négy dalfajta: magyar, külföldi, mulatós, karácsonyi');
+const csakMulatos = B.szobaDalai(songs, { kategoriak: ['mulatos'] });
+ellenoriz(csakMulatos.length > 0 && csakMulatos.every((d) => d.mufaj === 'Mulatós'), `csak mulatós: ${csakMulatos.length} dal, mind mulatós`);
+const b80 = B.szobaDalai(songs, { evTol: 1980, evIg: 1989 });
+ellenoriz(b80.every((d) => d.year >= 1980 && d.year <= 1989), 'az évtartomány szűr');
+const kar = songs.filter((d) => kat(d) === 'karacsonyi');
+ellenoriz(kar.every((d) => !B.evesE(d)), 'karácsonyi dalra nem jön évszám-feladvány');
+const ab = B.evAblak(b80, B.tisztitBeallitas({ evTol: 1980, evIg: 1989 }));
+ellenoriz(ab.min === 1980 && ab.max <= 1989, `a csúszka a szoba korszakát fogja át (${ab.min}–${ab.max})`);
 
 console.log('Beállítások');
-const t = B.tisztitBeallitas({ mod: 'semmi', valaszIdoMp: 999, elfogadas: 'x', evTol: 2000, evIg: 1990, lecsapas: false });
-ellenoriz(t.mod === 'online' && t.valaszIdoMp === 120 && t.elfogadas === 'normal', 'érvénytelen értékek helyett alapérték / korlát');
-ellenoriz(t.evTol === 1990 && t.evIg === 2000, 'felcserélt évtartomány megfordul');
-ellenoriz(t.lecsapas === false && B.tisztitBeallitas({}).lecsapas === true, 'a lecsapás kikapcsolható, alapból be van kapcsolva');
-const regi = B.tisztitBeallitas({ mitKell: 'mindketto' });
-ellenoriz(JSON.stringify(regi.tippelheto) === '["eloado","cim"]' && regi.mitKell === 'mindegyik', 'a régi „előadó + cím” szoba évszám nélkül, mindkettőt kérve értelmeződik');
-ellenoriz(JSON.stringify(B.tisztitBeallitas({}).tippelheto) === '["eloado","cim","ev"]', 'alapból az évszám is tippelhető');
-ellenoriz(B.tisztitBeallitas({ tippelheto: ['cim', 'ev'], mitKell: 'ketto' }).mitKell === 'mindegyik', 'két mezőnél a „legalább kettő” = mindegyik');
-ellenoriz(JSON.stringify(B.tisztitBeallitas({ tippelheto: [] }).tippelheto) === '["eloado","cim","ev"]', 'üres választásnál mindhárom marad');
-
-console.log('Évszám');
-const b3 = B.tisztitBeallitas({ evTures: 1 });
-const q = { artist: 'Queen', title: 'Bohemian Rhapsody', titleOriginal: 'Bohemian Rhapsody', year: 1975 };
-const e3 = (tipp, be = b3) => B.tippErtekel(tipp, q, be);
-ellenoriz(e3({ eloado: 'Queen', cim: 'Bohemian Rhapsody', ev: '1975' }).jo, 'mindhárom jó → elfogadva');
-ellenoriz(e3({ eloado: 'Queen', cim: 'Bohemian Rhapsody', ev: 1976 }).jo, '±1 év tűréssel egy év eltérés még jó');
-ellenoriz(!e3({ eloado: 'Queen', cim: 'Bohemian Rhapsody', ev: 1977 }).jo, 'két év eltérés már nem jó (±1-nél)');
-ellenoriz(!e3({ eloado: 'Queen', cim: 'Bohemian Rhapsody', ev: '' }).jo, 'évszám nélkül „mindegyik” módban nem jó');
-ellenoriz(!e3({ eloado: 'Queen', cim: 'Bohemian Rhapsody', ev: 1976 }, B.tisztitBeallitas({ evTures: 0 })).jo, '0 tűrésnél csak a pontos év jó');
-ellenoriz(e3({ eloado: 'x', cim: 'Bohemian Rhapsody', ev: '75' }).evJo === false, 'kétjegyű évszám nem számít évnek');
-const ketto = B.tisztitBeallitas({ mitKell: 'ketto' });
-ellenoriz(e3({ eloado: 'Queen', cim: 'rossz', ev: 1975 }, ketto).jo, '„legalább kettő”: előadó + év elég');
-ellenoriz(!e3({ eloado: 'Queen', cim: 'rossz', ev: 1990 }, ketto).jo, '„legalább kettő”: egy találat kevés');
-ellenoriz(e3({ eloado: '', cim: '', ev: 1975 }, B.tisztitBeallitas({ tippelheto: ['ev'] })).jo, 'csak évszám: elég az év');
-ellenoriz(e3({ eloado: 'rossz', cim: 'rossz', ev: 1975 }, B.tisztitBeallitas({ mitKell: 'barmelyik' })).jo, '„bármelyik”: az év egymagában is elég');
+const t = B.tisztitBeallitas({ mod: 'semmi', valaszIdoMp: 999, evTol: 2000, evIg: 1990, feladvanyok: ['x', 'lyrics'] });
+ellenoriz(t.mod === 'online' && t.valaszIdoMp === 120 && t.evTol === 1990 && t.evIg === 2000, 'hibás értékek kijavítva');
+ellenoriz(JSON.stringify(t.feladvanyok) === '["lyrics"]', 'ismeretlen feladványtípus kiesik');
+ellenoriz(JSON.stringify(B.tisztitBeallitas({}).feladvanyok) === '["artist","title","year"]', 'alapból előadó, cím és évszám');
+ellenoriz(JSON.stringify(B.tisztitBeallitas({ feladvanyok: [] }).feladvanyok) === '["artist","title","year"]', 'üres választásnál az alap marad');
+ellenoriz(B.tisztitBeallitas({}).kategoriak.length === 4, 'alapból mind a négy dalfajta');
+const regi = B.tisztitBeallitas({ tippelheto: ['eloado', 'ev'], nyelv: 'hu' });
+ellenoriz(JSON.stringify(regi.feladvanyok) === '["artist","year"]' && JSON.stringify(regi.kategoriak) === '["magyar","mulatos"]', 'a régi (gépelős) szobák beállítása is értelmezhető');
+ellenoriz(!('lecsapas' in B.tisztitBeallitas({ lecsapas: true })), 'nincs többé lecsapás');
 
 console.log('Nyerési módok');
 const j0 = Array(25).fill(0);
@@ -155,11 +101,6 @@ ellenoriz(B.nyertE(kitolt([0, 4, 20, 24]), 'sarkok') && !B.nyertE(kitolt([0, 4, 
 ellenoriz(B.nyertE(Array(25).fill(1), 'teli') && !B.nyertE(kitolt([...Array(24).keys()]), 'teli'), 'teli kártya: mind a 25 kell');
 ellenoriz(B.haladas(kitolt([0, 1, 2, 6]), 'vonal') === 3 && B.haladas(kitolt([0, 4]), 'sarkok') === 2, 'haladás: a legjobb vonal / a sarkok száma');
 ellenoriz(B.legjobbMezo(kartya, j0, 'joker', 0, 'sarkok') === 0, 'sarkok módban a gép sarkot ikszel, ha lehet');
-
-console.log('Nyelv');
-const huDalok = Array.from({ length: 50 }, () => B.dalValaszt(songs, B.tisztitBeallitas({ nyelv: 'hu' }), []));
-const kulfDalok = Array.from({ length: 50 }, () => B.dalValaszt(songs, B.tisztitBeallitas({ nyelv: 'kulfoldi' }), []));
-ellenoriz(huDalok.every((s) => s.nyelv === 'hu') && kulfDalok.every((s) => s.nyelv !== 'hu'), 'a nyelvszűrés csak magyar / csak külföldi dalt ad');
 
 console.log(hibak ? `\n${hibak} HIBA` : '\nMinden rendben.');
 process.exit(hibak ? 1 : 0);

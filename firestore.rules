@@ -94,6 +94,55 @@ service cloud.firestore {
       allow read, write: if adminE();
     }
 
+    // ───────────── Fiók: becenév ─────────────
+    // Mindenki csak a saját profilját olvassa és írja; most csak a becenév van benne.
+    function valodiFiokE() {
+      return bejelentkezett() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    match /profilok/{uid} {
+      allow read: if bejelentkezett() && request.auth.uid == uid;
+      allow create, update: if valodiFiokE() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['becenev'])
+        && request.resource.data.becenev is string
+        && request.resource.data.becenev.size() <= 20;
+      allow delete: if bejelentkezett() && request.auth.uid == uid;
+    }
+
+    // ───────────── Hibás dalok jelzése (js/hibajelzes.js) ─────────────
+    // Bárki jelezhet (névtelen belépéssel is), de csak az adminok látják és törlik.
+    match /hibajelzesek/{azon} {
+      allow create: if bejelentkezett()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['dalId', 'eloado', 'cim', 'ev', 'mufaj', 'jelenlegi', 'javaslat', 'hiba', 'nev', 'uid', 'mikor'])
+        && request.resource.data.dalId is int
+        && request.resource.data.eloado is string && request.resource.data.eloado.size() <= 200
+        && request.resource.data.cim is string && request.resource.data.cim.size() <= 200
+        && (request.resource.data.javaslat == null || request.resource.data.javaslat in ['magyar', 'kulfoldi', 'mulatos', 'karacsonyi'])
+        && (request.resource.data.hiba == null || request.resource.data.hiba in ['rosszDal', 'rosszEv', 'rosszNev'])
+        && (request.resource.data.nev == null || (request.resource.data.nev is string && request.resource.data.nev.size() <= 40))
+        && request.resource.data.mikor == request.time;
+      allow read, delete: if adminE();
+    }
+
+    // ───────────── Napi kihívás (napi.html) ─────────────
+    // napi/{nap}/eredmenyek/{uid}: a nap első játéka számít, ezért csak
+    // létrehozni lehet, felülírni nem. A ranglistát bárki láthatja.
+    match /napi/{nap}/eredmenyek/{uid} {
+      allow read: if true;
+      allow create: if valodiFiokE() && request.auth.uid == uid
+        && nap.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.keys().hasOnly(['nev', 'kep', 'pont', 'jo', 'osszes', 'idoMs', 'mikor'])
+        && request.resource.data.nev is string && request.resource.data.nev.size() > 0 && request.resource.data.nev.size() <= 40
+        && (request.resource.data.kep == null || (request.resource.data.kep is string && request.resource.data.kep.size() <= 500))
+        && request.resource.data.pont is int && request.resource.data.pont >= 0 && request.resource.data.pont <= 20000
+        && request.resource.data.jo is int && request.resource.data.jo >= 0 && request.resource.data.jo <= request.resource.data.osszes
+        && request.resource.data.osszes is int && request.resource.data.osszes <= 20
+        && request.resource.data.idoMs is int
+        && request.resource.data.mikor == request.time;
+      allow delete: if adminE();
+    }
+
     match /bingo/{kod} {
       allow get, list: if bejelentkezett();
       allow create: if bejelentkezett() && request.resource.data.hostUid == request.auth.uid;

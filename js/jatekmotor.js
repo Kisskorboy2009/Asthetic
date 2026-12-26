@@ -17,7 +17,9 @@
   const { generateQuestion, pickType, makeRng, shuffle, kategoria } = kerdesMotor;
 
   const JATEKMODOK = ['klasszikus', 'dalszoveg', 'idogep'];
-  const KATEGORIAK = ['magyar', 'kulfoldi', 'mulatos'];
+  // A karácsonyi dalok külön csoport: náluk az év nem számít, ezért évszám-
+  // kérdés nem jön hozzájuk (a korszak-szűrés viszont rájuk is vonatkozik).
+  const KATEGORIAK = ['magyar', 'kulfoldi', 'mulatos', 'karacsonyi'];
 
   const ALAP_BEALLITAS = {
     jatekmod: 'klasszikus',     // klasszikus | dalszoveg | idogep
@@ -35,6 +37,8 @@
     vezetoJatszik: true,        // a szobavezető játszik-e, vagy csak levezeti
     elobbZeneMp: 0,             // ennyi mp-ig csak szól a dal, aztán jönnek a válaszok
     alappont: 1000,             // helyes válaszért járó maximum
+    sorozatBonusz: true,        // egymás utáni találatokért plusz pont jár
+    autoTovabb: false,          // a szobavezetőnél magától indul a következő kör
     // Az alapérték szándékosan tágabb a valós adatbázisnál: így az évtartomány
     // nélkül létrehozott szobákban semmi nem szűkül.
     evTol: 1900,
@@ -140,6 +144,8 @@
     b.mindenkiHallja = Boolean(be.mindenkiHallja);
     // Ezek alapból BE vannak kapcsolva: csak a kifejezett hamis kapcsolja ki őket.
     b.mindenkiUtanTovabb = be.mindenkiUtanTovabb === undefined ? true : Boolean(be.mindenkiUtanTovabb);
+    b.sorozatBonusz = be.sorozatBonusz === undefined ? true : Boolean(be.sorozatBonusz);
+    b.autoTovabb = Boolean(be.autoTovabb);
     b.csakSzinek = Boolean(be.csakSzinek);
     b.vezetoJatszik = be.vezetoJatszik === undefined ? true : Boolean(be.vezetoJatszik);
 
@@ -159,6 +165,8 @@
 
     return b;
   }
+
+  const karacsonyiE = (dal) => kategoria(dal) === 'karacsonyi';
 
   function tartomanybanVan(dal, beallitas) {
     const tol = Number.isFinite(beallitas.evTol) ? beallitas.evTol : EV_MIN;
@@ -214,10 +222,10 @@
     // egy "csak a 80-as évek" szobában a kakukktojás elárulná a helyes választ.
     const elteritoKeszlet = szobabeli.length >= 20 ? szobabeli : songs;
     let evAblak = { min: beallitas.evTol, max: beallitas.evIg };
-    if (mod === 'idogep' && szobabeli.length) {
+    if (mod === 'idogep' && szobabeli.some((s) => !karacsonyiE(s))) {
       // Az Időgép csúszkája a szoba dalainak tényleges korszakát fogja át
       // (kerek évtizedtől), nem az 1900–2100-as elméleti határt.
-      const evek = szobabeli.map((s) => s.year);
+      const evek = szobabeli.filter((s) => !karacsonyiE(s)).map((s) => s.year);
       evAblak = {
         min: Math.max(beallitas.evTol, Math.floor(Math.min(...evek) / 10) * 10),
         max: Math.min(beallitas.evIg, Math.max(...evek)),
@@ -229,7 +237,12 @@
       if (!elore || !elore.dal) return null;
       dal = elore.dal;
     } else {
-      const jeloltek = szobabeli.filter((s) => !kizart.has(s.id));
+      // Az Időgépben – és ha csak évszám-kérdés van bekapcsolva – csak olyan
+      // dal jöhet, aminek az éve számít (karácsonyinál nem kérdezünk évet).
+      const csakEv = mod === 'idogep' || (mod === 'klasszikus' && Array.isArray(beallitas.tipusok)
+        && beallitas.tipusok.length > 0 && beallitas.tipusok.every((t) => t === 'year'));
+      let jeloltek = szobabeli.filter((s) => !kizart.has(s.id) && !(csakEv && karacsonyiE(s)));
+      if (jeloltek.length === 0 && mod !== 'idogep') jeloltek = szobabeli.filter((s) => !kizart.has(s.id));
       if (jeloltek.length === 0) return null;
       dal = jeloltek[veletlenEgesz(jeloltek.length)];
     }
@@ -244,10 +257,16 @@
     }
 
     const rng = makeRng(seed);
-    const tipus = pickType(beallitas.tipusok, rng);
+    // Karácsonyi dalra nem kérdezünk évszámot.
+    let tipusok = beallitas.tipusok;
+    if (karacsonyiE(dal)) {
+      tipusok = tipusok.filter((t) => t !== 'year');
+      if (!tipusok.length) tipusok = ['title', 'artist'];
+    }
+    const tipus = pickType(tipusok, rng);
     let kerdes = generateQuestion(dal, elteritoKeszlet, tipus, seed, evAblak, opciok);
     if (!kerdes) {
-      for (const t of beallitas.tipusok.concat(['title', 'artist', 'year'])) {
+      for (const t of tipusok.concat(karacsonyiE(dal) ? ['title', 'artist'] : ['title', 'artist', 'year'])) {
         kerdes = generateQuestion(dal, elteritoKeszlet, t, seed, evAblak, opciok);
         if (kerdes) break;
       }
@@ -256,7 +275,7 @@
     // adatbázisból próbáljuk – jobb egy vegyes elterelőkkel álló kérdés, mint
     // egy kimaradó kör.
     if (!kerdes && elteritoKeszlet !== songs) {
-      for (const t of [tipus, 'title', 'artist', 'year']) {
+      for (const t of karacsonyiE(dal) ? [tipus, 'title', 'artist'] : [tipus, 'title', 'artist', 'year']) {
         kerdes = generateQuestion(dal, songs, t, seed, evAblak, opciok);
         if (kerdes) break;
       }
@@ -286,6 +305,31 @@
     return Math.round(alappont * Math.max(0, 1 - elteres / 10) * (1 - 0.3 * arany));
   }
 
+  /**
+   * Sorozat-bónusz: a második egymás utáni találattól 5% jár minden újabb
+   * lépésért, legfeljebb 25% – érdemes kitartani, de a gyorsaság marad a fő.
+   */
+  function sorozatPont(sorozat, alappont) {
+    return Math.round(alappont * 0.05 * Math.min(5, Math.max(0, sorozat - 1)));
+  }
+
+  /** Új játék kezdete: a pontok és a menet közbeni számlálók nullázva. */
+  function nullaz(jatekos) {
+    return { ...jatekos, pont: 0, sorozat: 0, legSorozat: 0, joDb: 0, joIdoMs: 0 };
+  }
+
+  /** A végeredmény-tábla, a díjakhoz szükséges számokkal együtt. */
+  function vegeredmeny(jatekosok) {
+    return jatszok(jatekosok)
+      .map((j) => ({
+        id: j.id, nev: j.nev, kep: j.kep || null, pont: j.pont || 0,
+        joDb: j.joDb || 0,
+        legSorozat: j.legSorozat || 0,
+        atlagMs: j.joDb ? Math.round((j.joIdoMs || 0) / j.joDb) : null,
+      }))
+      .sort((a, b) => b.pont - a.pont);
+  }
+
   /** A ténylegesen játszók – a csak levezető szobavezető nem számít. */
   function jatszok(jatekosok) {
     return (jatekosok || []).filter((j) => !j.nezo);
@@ -297,9 +341,10 @@
    * @param valaszok   { [jatekosId]: {valasz, mikorMs} }
    * @param helyes     a helyes válasz indexe (Időgépben a dal éve)
    * @param mod        a szoba játékmódja
+   * @param sorozatBonusz  jár-e plusz pont az egymás utáni találatokért
    * @returns a kör eredménylistája pont, majd gyorsaság szerint rendezve
    */
-  function korKiertekel(jatekosok, valaszok, helyes, idoKeretMs, alappont, mod) {
+  function korKiertekel(jatekosok, valaszok, helyes, idoKeretMs, alappont, mod, sorozatBonusz) {
     const korEredmeny = [];
     const idogep = mod === 'idogep';
 
@@ -324,6 +369,16 @@
         szerzett = jo ? pontSzamit(v.mikorMs, idoKeretMs, alappont) : 0;
       }
 
+      // A sorozat akkor is számolódik, ha bónusz nem jár érte (a kijelzéshez).
+      j.sorozat = jo ? (j.sorozat || 0) + 1 : 0;
+      j.legSorozat = Math.max(j.legSorozat || 0, j.sorozat);
+      if (jo) {
+        j.joDb = (j.joDb || 0) + 1;
+        j.joIdoMs = (j.joIdoMs || 0) + Math.min(idoKeretMs, Math.max(0, v.mikorMs));
+      }
+      const bonusz = jo && sorozatBonusz ? sorozatPont(j.sorozat, alappont) : 0;
+      szerzett += bonusz;
+
       j.pont = (j.pont || 0) + szerzett;
       korEredmeny.push({
         id: j.id,
@@ -332,6 +387,8 @@
         valasz: v ? v.valasz : null,
         jo,
         szerzett,
+        bonusz,
+        sorozat: j.sorozat,
         elteres,
         sorrend: v ? sorrend.get(j.id) || null : null,
         idoMs: v ? v.mikorMs : null,
@@ -371,6 +428,9 @@
     kovetkezoKerdes,
     pontSzamit,
     idogepPont,
+    sorozatPont,
+    nullaz,
+    vegeredmeny,
     korKiertekel,
     valaszErvenyes,
     veletlenEgesz,

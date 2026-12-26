@@ -26,6 +26,7 @@ const MASOLANDO = [
   'letoltes.html',
   '404.html',
   'bingo.html',
+  'napi.html',
   'admin.html',
   'css',
   'js',
@@ -43,7 +44,7 @@ const MASOLANDO = [
 // Az admin oldal csak a weboldalon van.
 const CSAK_WEB = ['admin.html', 'js/admin.js', 'css/admin.css', 'adatbazis/nyelv_felismeres.js', 'adatbazis/mufajok.js'];
 
-const OLDALAK = ['admin', 'bingo', 'index', 'jatek', 'kahoot', 'szabalyok', 'adatvedelem', 'feltetelek', 'letoltes', '404'];
+const OLDALAK = ['admin', 'bingo', 'napi', 'index', 'jatek', 'kahoot', 'szabalyok', 'adatvedelem', 'feltetelek', 'letoltes', '404'];
 
 function masol(honnan, hova) {
   if (fs.statSync(honnan).isDirectory()) {

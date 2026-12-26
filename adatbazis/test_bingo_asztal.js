@@ -47,9 +47,12 @@ function ujAsztal(beallitas = {}) {
   return { asztal, ora, allapot: () => utolso };
 }
 
-/** A dal tényleges adataival tippel – ez biztosan jó. */
-const joTipp = (asztal) => ({ eloado: asztal.t.dal.eloado, cim: asztal.t.dal.cim, ev: asztal.t.dal.ev });
-const rosszTipp = { eloado: 'Senki Sem', cim: 'Nincs ilyen dal', ev: 1901 };
+/** A helyes válasz – ez biztosan jó. */
+const joTipp = (asztal) => ({ valasz: asztal.t.helyes });
+/** Biztosan rossz: másik gomb, vagy jóval a tűrésen kívüli év. */
+const rosszTipp = (asztal) => (asztal.p.feladvany.tipus === 'year'
+  ? { valasz: asztal.t.helyes > 1960 ? asztal.t.helyes - 20 : asztal.t.helyes + 20 }
+  : { valasz: (asztal.t.helyes + 1) % 4 });
 
 function mezoSzinnel(j, szin, jelolt = j.jelolt) {
   return j.kartya.findIndex((s, i) => s === szin && !jelolt[i]);
@@ -58,7 +61,7 @@ function mezoMasSzinnel(j, szin) {
   return j.kartya.findIndex((s, i) => s !== szin && !j.jelolt[i]);
 }
 
-console.log('Kör: pörgetés, dal, tippek');
+console.log('Kör: pörgetés, feladvány, válaszok');
 {
   const { asztal, ora, allapot } = ujAsztal();
   const a = asztal.jatekosFelvesz({ nev: 'Anna', host: true });
@@ -70,11 +73,15 @@ console.log('Kör: pörgetés, dal, tippek');
   ellenoriz(p.allapot === 'kor' && p.fazis === 'porget' && p.kor === 1, 'indítás után pörög a kerék');
   ellenoriz(p.szin >= 0 && p.szin < 5, 'a kerék egy színt dobott ki (joker nélkül)');
   ellenoriz(p.jatekosok.every((j) => j.kartya.length === 25 && j.jelolt.every((x) => x === 0)), 'mindenki kapott üres kártyát');
-  ellenoriz(!asztal.tipp(a, joTipp(asztal)), 'pörgetés közben még nem lehet tippelni');
+  ellenoriz(!asztal.tipp(a, joTipp(asztal)), 'pörgetés közben még nem lehet válaszolni');
+  ellenoriz(['artist', 'title', 'year'].includes(p.feladvany.tipus), `alapból előadó / cím / évszám feladvány jön (${p.feladvany.tipus})`);
+  ellenoriz(p.feladvany.tipus === 'year' ? p.feladvany.evMin < p.feladvany.evMax : p.feladvany.valaszok.length === 4, 'négy válasz, vagy a csúszka határai');
+  ellenoriz(!('helyes' in p.feladvany) && asztal.t.helyes !== undefined, 'a helyes válasz csak a titkos állapotban van');
 
   const nyilvanos = JSON.stringify(p);
-  ellenoriz(!nyilvanos.includes(asztal.t.videoId) && !nyilvanos.includes(JSON.stringify(asztal.t.dal.cim)),
-    'a nyilvános állapotban nincs benne a dal címe és videója');
+  // A cím lehet a négy válasz egyike (mint a Kvízcsatában), de a videó és a helyes sorszám nem.
+  ellenoriz(!nyilvanos.includes(asztal.t.videoId) && !nyilvanos.includes('"helyes"'),
+    'a nyilvános állapotban nincs benne a videó és a helyes válasz');
 
   ora.teker(PORGETES_MS);
   p = allapot().publikus;
@@ -83,16 +90,19 @@ console.log('Kör: pörgetés, dal, tippek');
 
   const szin = p.szin;
   asztal.tipp(a, joTipp(asztal));
-  asztal.tipp(b, rosszTipp);
+  asztal.tipp(b, rosszTipp(asztal));
+  ellenoriz(!asztal.tipp(b, joTipp(asztal)), 'egy körben csak egyszer lehet válaszolni');
+  ellenoriz(!asztal.tipp(c, { valasz: 7 }) || asztal.p.feladvany.tipus === 'year', 'érvénytelen válasz nem megy át');
   ora.teker(5000);
-  ellenoriz(allapot().publikus.bekuldtek.length === 2 && allapot().publikus.allapot === 'kor', 'két tipp után még szól a dal');
-  asztal.tipp(c, { eloado: asztal.t.dal.eloado.toLowerCase(), cim: asztal.t.dal.cim + '!', ev: String(asztal.t.dal.ev + 1) });
-  ellenoriz(allapot().publikus.hatralevoMs === MINDENKI_KESZ_MS, 'a harmadik tipp után már csak a rövid szünet van hátra');
+  ellenoriz(allapot().publikus.bekuldtek.length === 2 && allapot().publikus.allapot === 'kor', 'két válasz után még szól a dal');
+  asztal.tipp(c, joTipp(asztal));
+  ellenoriz(allapot().publikus.hatralevoMs === MINDENKI_KESZ_MS, 'a harmadik válasz után már csak a rövid szünet van hátra');
   ora.teker(MINDENKI_KESZ_MS);
   p = allapot().publikus;
   ellenoriz(p.allapot === 'eredmeny', 'ha mindenki beküldte, rögtön jön az eredmény');
-  ellenoriz(p.eredmeny.jogok[a] === 'szin' && p.eredmeny.jogok[c] === 'szin' && !p.eredmeny.jogok[b], 'a jó tippelők színjogot kapnak, a rossz nem');
-  ellenoriz(p.eredmeny.dal.cim === asztal.t.dal.cim, 'az eredményben már látszik a dal');
+  ellenoriz(p.eredmeny.jogok[a] === 'szin' && p.eredmeny.jogok[c] === 'szin' && !p.eredmeny.jogok[b], 'a jól válaszolók színjogot kapnak, a rossz nem');
+  ellenoriz(p.eredmeny.dal.cim === asztal.t.dal.cim && p.eredmeny.feladvany.helyesSzoveg, 'az eredményben már látszik a dal és a megfejtés');
+  ellenoriz(p.eredmeny.dal.kategoria && 'mufaj' in p.eredmeny.dal, 'az eredményben a dal csoportja is ott van (a hibajelzéshez)');
 
   const anna = asztal.jatekos(a);
   ellenoriz(!asztal.jelol(a, mezoMasSzinnel(anna, szin)), 'más színű mezőt nem ikszelhet');
@@ -114,81 +124,60 @@ console.log('Kör: pörgetés, dal, tippek');
   ellenoriz(new Set(hasznalt).size === hasznalt.length, 'egy dal sem jön kétszer');
 }
 
-console.log('Lecsapás');
+console.log('Feladványtípusok');
 {
-  const { asztal, ora, allapot } = ujAsztal({ lecsapIdoMp: 10 });
-  const a = asztal.jatekosFelvesz({ nev: 'Anna', host: true });
-  const b = asztal.jatekosFelvesz({ nev: 'Bence' });
-  const c = asztal.jatekosFelvesz({ nev: 'Csilla' });
+  const stat = {};
+  for (let i = 0; i < 40; i++) {
+    const { asztal, allapot } = ujAsztal({ feladvanyok: ['year'] });
+    asztal.jatekosFelvesz({ nev: 'Anna' });
+    asztal.indit();
+    stat[allapot().publikus.feladvany.tipus] = true;
+    if (B.kategoria(songs.find((d) => d.id === allapot().titkos.dal.id)) === 'karacsonyi') stat.karacsonyi = true;
+  }
+  ellenoriz(stat.year && !stat.artist && !stat.title, 'csak évszám bekapcsolva: mindig évszám jön');
+  ellenoriz(!stat.karacsonyi, 'évszám-feladványhoz nem jön karácsonyi dal');
+
+  const { asztal, allapot } = ujAsztal({ kategoriak: ['karacsonyi'], feladvanyok: ['year'] });
+  asztal.jatekosFelvesz({ nev: 'Anna' });
   asztal.indit();
-  ora.teker(PORGETES_MS);
-
-  asztal.tipp(c, joTipp(asztal));        // Csilla csendben, papíron beírta
-  ora.teker(8000);
-  ellenoriz(asztal.lecsap(a), 'Anna lecsap');
-  let p = allapot().publikus;
-  ellenoriz(p.fazis === 'lecsap' && p.lecsapas.jatekosId === a && p.hatralevoMs === 10000, 'megáll a dal, Annának 10 mp-e van');
-  ellenoriz(!asztal.lecsap(b), 'amíg Anna válaszol, más nem csaphat le');
-  ellenoriz(!asztal.tipp(b, joTipp(asztal)), 'amíg Anna válaszol, más nem küldhet tippet');
-
-  asztal.tipp(a, rosszTipp);
-  p = allapot().publikus;
-  ellenoriz(p.fazis === 'szol' && p.kiesettek.includes(a), 'Anna tévedett: kiesett, a dal szól tovább');
-  ellenoriz(p.hatralevoMs === 22000, 'a többieknek ott folytatódik az idő, ahol megállt (22 mp)');
-  ellenoriz(!asztal.lecsap(a), 'a kiesett játékos nem csaphat le újra');
-  ellenoriz(!asztal.tipp(a, joTipp(asztal)), 'a kiesett játékos tippje nem számít');
-
-  ora.teker(3000);
-  ellenoriz(asztal.lecsap(b), 'Bence lecsap');
-  asztal.tipp(b, joTipp(asztal));
-  p = allapot().publikus;
-  ellenoriz(p.allapot === 'eredmeny', 'Bence eltalálta: a kör rögtön véget ér');
-  ellenoriz(p.eredmeny.jogok[b] === 'joker', 'a helyes lecsapásért jokerjog jár (bármelyik mező)');
-  ellenoriz(p.eredmeny.jogok[c] === 'szin', 'aki előtte már beküldte a jó tippet, megkapja a színjogát');
-  ellenoriz(!p.eredmeny.jogok[a], 'a hibás lecsapó nem ikszelhet');
-
-  const bence = asztal.jatekos(b);
-  ellenoriz(asztal.jelol(b, mezoMasSzinnel(bence, p.szin)), 'jokerrel más színű mező is ikszelhető');
+  const t = allapot().publikus.feladvany.tipus;
+  ellenoriz(t === 'title' || t === 'artist', `csak karácsonyi dalokkal évszám helyett cím/előadó jön (${t})`);
 }
-
-console.log('Lecsapás: lejár az idő');
 {
-  const { asztal, ora, allapot } = ujAsztal({ lecsapIdoMp: 10 });
-  const a = asztal.jatekosFelvesz({ nev: 'Anna' });
-  const b = asztal.jatekosFelvesz({ nev: 'Bence' });
-  asztal.indit();
-  ora.teker(PORGETES_MS + 1000);
-  asztal.lecsap(a);
-  ora.teker(10000);
-  const p = allapot().publikus;
-  ellenoriz(p.fazis === 'szol' && p.kiesettek.includes(a), 'ha a lecsapó nem ír semmit, kiesik');
-  asztal.lecsap(b);
-  ora.teker(10000);
-  ellenoriz(allapot().publikus.allapot === 'eredmeny', 'ha mindenki kiesett, vége a körnek');
-  ellenoriz(!Object.keys(allapot().publikus.eredmeny.jogok).length, 'senki nem ikszelhet');
-}
-
-console.log('Lecsapás kikapcsolva');
-{
-  const { asztal, ora } = ujAsztal({ lecsapas: false });
+  // Dalszöveg: csak letöltött szövegű dalhoz jöhet, és nélküle sem áll meg a játék.
+  const szovegesDal = songs.find((d) => d.lrclib && B.kategoria(d) === 'kulfoldi');
+  const szoveg = 'Első sor ami elég hosszú itt\nMásodik sor ami szintén hosszú\nHarmadik sor, ez is jó hosszú\nNegyedik sor és még egy kicsit';
+  const ora = ujOra();
+  let utolso = null;
+  const asztal = new Asztal({
+    kod: 'SZOVEG', songs, ora, beallitas: { feladvanyok: ['lyrics'], dalszovegSorok: 2 },
+    valtozas: (x) => { utolso = x; }, dalszoveg: (d) => (d.id === szovegesDal.id ? szoveg : null),
+  });
   const a = asztal.jatekosFelvesz({ nev: 'Anna' });
   asztal.indit();
+  const f = utolso.publikus.feladvany;
+  ellenoriz(f.tipus === 'lyrics' && f.dalszoveg.length === 2 && f.valaszok.length === 4, 'dalszöveg-feladvány: két sor és négy dalcím');
+  ellenoriz(utolso.titkos.dal.id === szovegesDal.id, 'a letöltött szövegű dal jött');
   ora.teker(PORGETES_MS);
-  ellenoriz(!asztal.lecsap(a), 'a szobabeállítás szerint nem lehet lecsapni');
+  asztal.tipp(a, joTipp(asztal));
+  ora.teker(MINDENKI_KESZ_MS);
+  ellenoriz(utolso.publikus.eredmeny.jogok[a] === 'szin', 'a jó dalcím ikszelést ér');
+  asztal.kovetkezo();
+  ellenoriz(utolso.publikus.allapot === 'kor' && utolso.publikus.feladvany.tipus !== 'lyrics', 'ha nincs több letöltött szöveg, más feladvány jön');
 }
 
-console.log('Idő lejárta, elírás, felülbírálás');
+console.log('Idő lejárta és felülbírálás');
 {
-  const { asztal, ora, allapot } = ujAsztal({ elfogadas: 'pontos' });
+  const { asztal, ora, allapot } = ujAsztal();
   const a = asztal.jatekosFelvesz({ nev: 'Anna' });
   const b = asztal.jatekosFelvesz({ nev: 'Bence' });
   asztal.indit();
   ora.teker(PORGETES_MS);
-  asztal.tipp(a, { eloado: asztal.t.dal.eloado, cim: asztal.t.dal.cim + 'xx', ev: asztal.t.dal.ev });
+  asztal.tipp(a, rosszTipp(asztal));
   ora.teker(30000);
   let p = allapot().publikus;
-  ellenoriz(p.allapot === 'eredmeny' && !p.eredmeny.jogok[a], 'pontos módban az elírás nem ér – lejárt az idő');
-  ellenoriz(p.eredmeny.tippek.find((t) => t.jatekosId === b).kuldott === false, 'aki nem tippelt, annál „nem küldött” szerepel');
+  ellenoriz(p.allapot === 'eredmeny' && !p.eredmeny.jogok[a], 'rossz válasz: lejárt az idő, nincs ikszelés');
+  ellenoriz(p.eredmeny.tippek.find((t) => t.jatekosId === b).kuldott === false, 'aki nem válaszolt, annál „nem küldött” szerepel');
 
   asztal.felulbiral(a, true);
   p = allapot().publikus;
@@ -212,8 +201,10 @@ console.log('Bingó');
   [0, 1, 2, 3].forEach((i) => { anna.jelolt[i] = 1; });
   [0, 1, 2, 3].forEach((i) => { bence.jelolt[i] = 1; });
   ora.teker(PORGETES_MS);
-  asztal.lecsap(a);
+  asztal.p.szin = B.JOKER;
   asztal.tipp(a, joTipp(asztal));
+  asztal.tipp(b, rosszTipp(asztal));
+  ora.teker(MINDENKI_KESZ_MS);
   asztal.jelol(a, 4);
   let p = allapot().publikus;
   ellenoriz(p.allapot === 'vege' && p.nyertesek.length === 1 && p.nyertesek[0] === a, 'Anna kirakta a sort: BINGÓ, ő nyert');
@@ -288,8 +279,10 @@ console.log('Körkorlát és más nyerési mód');
   const anna = asztal.jatekos(a);
   [0, 1, 2, 3].forEach((i) => { anna.jelolt[i] = 1; });   // majdnem kész sor – sarkok módban nem nyer
   ora.teker(PORGETES_MS);
-  asztal.lecsap(a);
+  asztal.p.szin = B.JOKER;
   asztal.tipp(a, joTipp(asztal));
+  asztal.tipp(b, rosszTipp(asztal));
+  ora.teker(MINDENKI_KESZ_MS);
   asztal.jelol(a, 4);
   ellenoriz(allapot().publikus.allapot === 'eredmeny', 'sarkok módban a kirakott sor nem nyer');
   asztal.jatekos(b).jelolt[24] = 1;

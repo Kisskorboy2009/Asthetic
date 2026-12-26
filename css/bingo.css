@@ -533,3 +533,39 @@ html:not(.is-app).is-jatekban main.section { padding-block: 12px 0; }
   .bzar__kerek, .bmezo.is-x::after, .bkartya.is-valaszt .bmezo.is-jelolheto, .bvege__korona { animation: none; }
   .bkerek__lap { transition-duration: .01s; }
 }
+
+/* feladvány (mint a Kvízcsatában, csak tömörebben, hogy az asztal is kiférjen) */
+
+.bfeladvany { display: grid; gap: 8px; }
+.bfeladvany[hidden] { display: none; }
+.bfeladvany__kerdes {
+  margin: 0; text-align: center;
+  font-family: var(--display); font-size: clamp(16px, 4.2vw, 20px); font-weight: 600; line-height: 1.25;
+}
+.bfeladvany__tipp { margin: 0; text-align: center; color: var(--ink-2); font-size: 14px; }
+.bfeladvany__tipp b { font-family: var(--display); font-size: 20px; color: var(--ink); }
+.bfeladvany .kdalszoveg { margin: 0; padding: 10px 34px; font-size: clamp(14px, 3.8vw, 17px); }
+.bfeladvany .kdalszoveg::before, .bfeladvany .kdalszoveg::after { font-size: 34px; }
+.bfeladvany__valaszok { gap: 8px; }
+.bfeladvany .kvalasz { min-height: 0; padding: 10px 12px; font-size: 15px; border-radius: 12px; gap: 8px; }
+.bfeladvany .kvalasz__jel { width: 26px; height: 26px; border-radius: 8px; }
+.bfeladvany__ev { gap: 6px; padding: 10px 12px; }
+.bfeladvany__ev .kidogep__ev { font-size: clamp(40px, 11vw, 60px); }
+.bfeladvany__ev .kidogep__lep { width: 44px; height: 44px; font-size: 22px; }
+.bfeladvany__ev .kidogep__skala { padding: 0 54px; }
+.bfeladvany__ev .kidogep__kuld { padding-block: 11px; }
+.bfeladvany--lap .kvalasz { padding: 14px; font-size: 16px; }
+.bfeladvany--lap .kidogep__ev { font-size: 64px; }
+.kvalasz.is-helyes { outline: 4px solid #2E7D32; outline-offset: 3px; }
+
+.bdal__meta { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bdal__meta:empty { display: none; }
+.bmegfejtes { margin: 0; text-align: center; font-size: 14px; color: var(--ink-2); }
+.bmegfejtes b { color: #2E7D32; }
+.btippek__tipp em { font-style: normal; font-size: 12px; color: var(--ink-3); }
+.bsugo-inline { font-weight: 400; color: var(--ink-3); font-size: 13px; }
+
+@media (max-height: 680px) {
+  .bfeladvany .kvalasz { padding: 8px 10px; font-size: 14px; }
+  .bfeladvany .kdalszoveg { padding: 8px 30px; }
+}

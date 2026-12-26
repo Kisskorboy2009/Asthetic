@@ -151,7 +151,7 @@ fejlec('6c) Kategoriak: csak a kivalasztott fajta dalai jonnek');
     ok(db === 80 && mas === 0, `${kat}: ${db} kor, mas fajta dal: ${mas}`);
   }
   const ures = motor.tisztitBeallitas({ kategoriak: [] });
-  ok(ures.kategoriak.length === 3, 'ures kategorialista helyett mind a harom marad');
+  ok(ures.kategoriak.length === 4, 'ures kategorialista helyett mind a negy marad');
 }
 
 fejlec('6d) Idogep: nincs valaszlehetoseg, a helyes valasz az ev');

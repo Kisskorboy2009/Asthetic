@@ -59,6 +59,55 @@
     } catch { return korabbi; }
   }
 
+  const restAlap = () => {
+    const alap = window.ASTHETIC.emulator ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com';
+    return `${alap}/v1/projects/${window.ASTHETIC.firebaseBeallitas.projectId}/databases/(default)/documents`;
+  };
+
+  const BECENEV_MAX = 20;
+  const tisztitBecenev = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, BECENEV_MAX);
+
+  /**
+   * A becenév a profilok/{uid} dokumentumban van. A REST-felületen olvassuk,
+   * hogy ehhez se kelljen a teljes Firestore SDK. Hálózati hibánál az
+   * utolsó ismert érték marad.
+   */
+  async function becenevBetolt(u, korabbi) {
+    try {
+      const token = await u.getIdToken();
+      const v = await fetch(`${restAlap()}/profilok/${encodeURIComponent(u.uid)}`,
+        { headers: { Authorization: 'Bearer ' + token } });
+      if (v.status === 404) return '';
+      if (!v.ok) return korabbi;
+      const adat = await v.json();
+      return tisztitBecenev(adat.fields && adat.fields.becenev && adat.fields.becenev.stringValue);
+    } catch { return korabbi; }
+  }
+
+  let aktualisAuth = null;
+
+  /** Becenév mentése; üres szövegre visszaáll a Google-fiók nevére. */
+  async function becenevMent(nyers) {
+    const becenev = tisztitBecenev(nyers);
+    if (!aktualisAuth || !felhasznalo) throw new Error('Előbb jelentkezz be.');
+    const token = await aktualisAuth.getIdToken();
+    const v = await fetch(`${restAlap()}/profilok/${encodeURIComponent(aktualisAuth.uid)}?updateMask.fieldPaths=becenev`, {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { becenev: { stringValue: becenev } } }),
+    });
+    if (!v.ok) throw new Error('A becenevet nem sikerült elmenteni (' + v.status + ').');
+    felhasznalo = { ...felhasznalo, becenev, nev: becenev || felhasznalo.googleNev };
+    ment(felhasznalo);
+    ertesit();
+    return felhasznalo;
+  }
+
+  function ertesit() {
+    document.documentElement.classList.toggle('is-admin', Boolean(felhasznalo && felhasznalo.admin));
+    figyelok.forEach((f) => { try { f(felhasznalo); } catch { /* egy hibás figyelő ne állítsa meg a többit */ } });
+  }
+
   function szkript(src) {
     return new Promise((kesz, hiba) => {
       const s = document.createElement('script');
@@ -90,14 +139,23 @@
 
   async function allapotValtozott(u) {
     const sorszam = ++valtozasSorszam;
+    aktualisAuth = u && !u.isAnonymous ? u : null;
     if (u && !u.isAnonymous) {
-      const korabbi = Boolean(felhasznalo && felhasznalo.uid === u.uid && felhasznalo.engedett);
-      const engedett = await bingoHozzaferes(u, korabbi);
+      const ugyanaz = Boolean(felhasznalo && felhasznalo.uid === u.uid);
+      const korabbi = ugyanaz && Boolean(felhasznalo.engedett);
+      const [engedett, becenev] = await Promise.all([
+        bingoHozzaferes(u, korabbi),
+        becenevBetolt(u, ugyanaz ? felhasznalo.becenev || '' : ''),
+      ]);
       if (sorszam !== valtozasSorszam) return;   // közben újabb állapot jött
+      // Alapból a Google-fiók neve; ha az nincs, az e-mail-cím eleje.
+      const googleNev = u.displayName || String(u.email || '').split('@')[0] || 'Játékos';
       felhasznalo = {
         uid: u.uid,
         email: u.email,
-        nev: u.displayName || u.email,
+        googleNev,
+        becenev,
+        nev: becenev || googleNev,
         kep: u.photoURL || null,
         admin: adminE(u.email, u.emailVerified),
         engedett,
@@ -108,7 +166,7 @@
     ment(felhasznalo);
     elsoMegjott = true;
     if (elsoJelzes) { elsoJelzes(); elsoJelzes = null; }
-    figyelok.forEach((f) => { try { f(felhasznalo); } catch { /* egy hibás figyelő ne állítsa meg a többit */ } });
+    ertesit();
   }
 
   /** Megvárja, amíg a Firebase visszaállítja a mentett bejelentkezést (és a hozzáférést). */
@@ -232,6 +290,11 @@
     bejelentkezes,
     kijelentkezes,
     figyel,
+    becenevMent,
+    BECENEV_MAX,
+    /** Friss azonosító token a REST-hívásokhoz (napi kihívás, hibajelzés); kijelentkezve null. */
+    token: () => (aktualisAuth ? aktualisAuth.getIdToken() : Promise.resolve(null)),
+    restAlap,
     firebase: firebaseBetolt,
     /** Az utolsó ismert állapot – a Firebase betöltése előtt a mentett. */
     get felhasznalo() { return felhasznalo; },
@@ -245,6 +308,56 @@
 
   const szoveg = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const IKON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.6 3.7-5.4 7-5.4s6.1 1.8 7 5.4"/></svg>';
+
+  /** Becenév-szerkesztő – a weboldal fiókmenüje és az app fióklapja is ezt használja. */
+  function becenevUrlap(f) {
+    return `<form class="becenev" data-becenev novalidate>
+        <label class="becenev__cim" for="becenev-mezo">Becenév <small>– ezzel látnak a játékokban</small></label>
+        <div class="becenev__sor">
+          <input class="kinput becenev__mezo" id="becenev-mezo" type="text" maxlength="${BECENEV_MAX}"
+            value="${szoveg(f.becenev || '')}" placeholder="${szoveg(f.googleNev || '')}" autocomplete="nickname" spellcheck="false">
+          <button class="btn btn--outline btn--sm" type="submit">Mentés</button>
+        </div>
+        <p class="becenev__allapot" role="status"></p>
+      </form>`;
+  }
+
+  function becenevKot(hely) {
+    const urlap = hely.querySelector('[data-becenev]');
+    if (!urlap) return;
+    urlap.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const gomb = urlap.querySelector('button');
+      const allapot = urlap.querySelector('.becenev__allapot');
+      gomb.disabled = true;
+      allapot.textContent = 'Mentés…';
+      try {
+        const f = await becenevMent(urlap.querySelector('input').value);
+        allapot.textContent = f.becenev ? 'Elmentve.' : 'Visszaállítva a Google-fiók nevére.';
+      } catch (hiba) {
+        allapot.textContent = hibaSzoveg(hiba);
+      } finally { gomb.disabled = false; }
+    });
+  }
+
+  window.AstheticFiok.becenevUrlap = becenevUrlap;
+  window.AstheticFiok.becenevKot = becenevKot;
+
+  document.documentElement.classList.toggle('is-admin', Boolean(felhasznalo && felhasznalo.admin));
+
+  // Bármelyik [data-belepes] gomb Google-bejelentkezést indít (pl. a kártyás
+  // játék zára). Ha korábban be volt jelentkezve, ellenőrizzük, admin-e még.
+  document.addEventListener('click', async (e) => {
+    const gomb = e.target.closest && e.target.closest('[data-belepes]');
+    if (!gomb || gomb.disabled) return;
+    gomb.disabled = true;
+    try { await bejelentkezes(); } catch (hiba) { window.alert('Nem sikerült bejelentkezni: ' + hibaSzoveg(hiba)); } finally { gomb.disabled = false; }
+  });
+  if (document.querySelector && felhasznalo) {
+    const ellenoriz = () => { if (document.querySelector('[data-csak-admin],[data-csak-nem-admin]')) kesz(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ellenoriz);
+    else ellenoriz();
+  }
 
   function webesFiokgomb() {
     if (document.documentElement.classList.contains('is-app')) return;
@@ -268,12 +381,15 @@
       menu.innerHTML = f
         ? `<div class="fiok__nev">${szoveg(f.nev)}</div>
            <div class="fiok__email">${szoveg(f.email)}</div>
-           ${f.admin ? '<a class="fiok__link" href="admin.html">Admin: dallista és hozzáférés</a>' : ''}
+           ${becenevUrlap(f)}
+           <a class="fiok__link" href="napi.html">Napi kihívás és ranglista</a>
+           ${f.admin ? '<a class="fiok__link" href="admin.html">Admin: dallista és hibajelzések</a>' : ''}
            <button class="btn btn--ghost btn--sm" type="button" data-muvelet="ki">Kijelentkezés</button>`
         : `<div class="fiok__nev">Bejelentkezés</div>
            <p class="fiok__le">Google-fiókkal a neveddel és a profilképeddel játszhatsz.</p>
            <button class="btn btn--accent btn--sm" type="button" data-muvelet="be">Bejelentkezés Google-fiókkal</button>
            <p class="fiok__hiba" hidden></p>`;
+      becenevKot(menu);
       const muvelet = menu.querySelector('[data-muvelet]');
       muvelet.addEventListener('click', async () => {
         muvelet.disabled = true;

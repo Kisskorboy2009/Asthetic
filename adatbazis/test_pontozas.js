@@ -62,6 +62,27 @@ async function main() {
   kahoot.korKiertekel(szoba);
   ellenoriz(szoba.jatekosok.get(gabi).pont > gabiOssz1, 'a pontok korokon at halmozodnak');
 
+  // Sorozat-bonusz: a masodik egymas utani talalattol jar, rossz valasz nullazza
+  {
+    const m = require('../js/jatekmotor.js');
+    ellenoriz(m.sorozatPont(1, 1000) === 0 && m.sorozatPont(2, 1000) === 50, 'az elso talalatert nincs bonusz, a masodikert 5% jar');
+    ellenoriz(m.sorozatPont(6, 1000) === 250 && m.sorozatPont(20, 1000) === 250, 'a sorozat-bonusz legfeljebb 25%');
+    let jatekosok = [{ id: 'a', nev: 'A' }, { id: 'b', nev: 'B' }].map(m.nullaz);
+    const kor = (va, bonusz) => m.korKiertekel(jatekosok, { a: { valasz: va, mikorMs: 1000 }, b: { valasz: 1, mikorMs: 1000 } }, 1, 10000, 1000, 'klasszikus', bonusz);
+    const sorA = (e) => (Array.isArray(e) ? e : e.eredmeny).find((r) => r.id === 'a');
+    let e1; let e2; let e3; let e4;
+    try {
+      e1 = sorA(kor(1, true)); e2 = sorA(kor(1, true)); e3 = sorA(kor(0, true)); e4 = sorA(kor(1, true));
+    } catch (e) { ellenoriz(false, 'korKiertekel hivhato: ' + e.message); }
+    ellenoriz(e1.bonusz === 0 && e2.bonusz === 50 && e2.szerzett === e1.szerzett + 50, 'a masodik talalat 50 ponttal tobbet er');
+    ellenoriz(e3.szerzett === 0 && e3.sorozat === 0 && e4.bonusz === 0, 'a rossz valasz megszakitja a sorozatot');
+    const nelkul = sorA(kor(1, false));
+    ellenoriz(nelkul.sorozat === 2 && nelkul.bonusz === 0, 'kikapcsolt bonusznal csak szamol, pontot nem ad');
+    const vege = m.vegeredmeny(jatekosok);
+    ellenoriz(vege[0].id === 'b' && vege[0].legSorozat === 5 && vege[0].joDb === 5 && vege[0].atlagMs === 1000, 'a vegeredmeny a dijak szamait is adja');
+    ellenoriz(jatekosok.map(m.nullaz).every((j) => !j.pont && !j.sorozat && !j.legSorozat && !j.joDb), 'uj jateknal minden szamlalo nullazodik');
+  }
+
   // Idotullepes: aki nem valaszol, ne kapjon pontot
   kahoot.kovetkezoKor(szoba);
   kahoot.korKiertekel(szoba);

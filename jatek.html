@@ -50,8 +50,9 @@
     <ul class="nav__links" id="navLinks">
       <li><a href="index.html#hogyan">Hogyan működik</a></li>
       <li><a href="kahoot.html">Kvízcsata</a></li>
-      <li><a href="jatek.html" aria-current="page">Kártyás játék</a></li>
+      <li data-csak-admin><a href="jatek.html" aria-current="page">Kártyás játék</a></li>
       <li><a href="bingo.html">Rubik-Bingó</a></li>
+      <li><a href="napi.html">Napi kihívás</a></li>
       <li><a href="szabalyok.html">Szabályok</a></li>
       <li><a class="nav__app" href="letoltes.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -74,14 +75,26 @@
 
     <h1 class="sr-only">Asthetic Game – játék</h1>
 
-    <div class="status">
+    <!-- A kártyás játék csak nekünk működik: a pakli csak nálunk van. -->
+    <div class="kartyazar" data-csak-nem-admin>
+      <p class="kicker">Kártyás játék</p>
+      <h2 class="h2">Ez a mód csak a saját paklinkkal működik</h2>
+      <p class="lead">A QR-kódos kártyák csak nálunk vannak, ezért ez a játék csak az adminoknak érhető el. Addig is: nyiss egy Kvízcsata-szobát, vagy próbáld ki a napi kihívást.</p>
+      <div class="kartyazar__gombok">
+        <a class="btn btn--accent btn--lg" href="kahoot.html">Kvízcsata</a>
+        <a class="btn btn--outline btn--lg" href="napi.html">Napi kihívás</a>
+        <button class="btn btn--ghost" type="button" data-belepes>Admin vagyok – bejelentkezés</button>
+      </div>
+    </div>
+
+    <div class="status" data-csak-admin>
       <button class="status__pill" id="btConnect" type="button">
         <span class="status__dot" id="btDot" data-state="off" aria-hidden="true"></span>
         <span id="btLabel">Gomb csatlakoztatása</span>
       </button>
     </div>
 
-    <div class="stage">
+    <div class="stage" data-csak-admin>
 
       <!-- kezdés -->
       <section class="gview is-active" id="gv-home" aria-label="Kezdés">
@@ -156,7 +169,7 @@
       </section>
     </div>
 
-    <p class="tips">
+    <p class="tips" data-csak-admin>
       <span><kbd>Szóköz</kbd> szünet / folytatás</span>
       <span><kbd>Esc</kbd> vissza</span>
       <span>A fizikai gomb ugyanezt csinálja</span>

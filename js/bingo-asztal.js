@@ -2,18 +2,26 @@
 //
 // Egyetlen készüléken fut, az „asztalon”: helyi játéknál ez az egyetlen
 // telefon, online játéknál a szobavezetőé. Minden döntés itt születik: a kerék
-// színe, a dal, a lecsapás, a tippek értékelése, az ikszelés és a győzelem.
+// színe, a dal és a feladvány, a válaszok értékelése, az ikszelés és a győzelem.
 // Kifelé csak két dolgot ad: a nyilvános állapotot (ezt mindenki látja) és a
-// titkos állapotot (a dal adatai – kör közben csak az asztal ismeri).
+// titkos állapotot (a dal adatai és a helyes válasz – kör közben csak az asztal
+// ismeri).
+//
+// A feladványok ugyanazok, mint a Kvízcsatában (adatbazis/question_engine.js):
+// előadó vagy cím négy válaszból, évszám csúszkával, vagy dalszöveg. Gépelni
+// nem kell, és nincs lecsapás.
 //
 // A tárolásról nem tud: helyi játéknál a képernyő közvetlenül rajzol belőle,
 // online a js/bingo-firestore.js írja ki. Az időt és az időzítőt kívülről
 // kapja, így Node-ban gyorsított órával is tesztelhető.
 
 (function (globalis, keszit) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = keszit(require('./bingomotor.js'));
-  else globalis.AstheticBingoAsztal = keszit(globalis.AstheticBingo);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (B) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = keszit(require('./bingomotor.js'), require('../adatbazis/question_engine.js'));
+  } else {
+    globalis.AstheticBingoAsztal = keszit(globalis.AstheticBingo, globalis.AstheticKerdesek);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (B, K) {
   'use strict';
 
   const PORGETES_MS = 4200;
@@ -28,23 +36,26 @@
   };
 
   const masol = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
+  const EVES_KERDES = 'Melyik évben jelent meg ez a dal?';
 
   class Asztal {
     /**
      * @param opts.songs      a daladatbázis
      * @param opts.valtozas   ({ publikus, titkos }) => void – minden változás után
      * @param opts.ora        { most, utemez, torol } – alapból a valódi óra
+     * @param opts.dalszoveg  (dal) => a már letöltött dalszöveg vagy null; a
+     *                        dalszöveg-feladványhoz a hívó tölti le előre
      */
-    constructor({ kod, hostUid = null, beallitas, songs, valtozas, ora = valosOra, azonosito }) {
+    constructor({ kod, hostUid = null, beallitas, songs, valtozas, ora = valosOra, azonosito, dalszoveg, kerdesMotor }) {
       this.songs = songs;
       this.valtozas = valtozas || (() => {});
       this.ora = ora;
       this.ujAzon = azonosito || (() => Math.random().toString(36).slice(2, 10));
+      this.dalszoveg = dalszoveg || (() => null);
+      this.K = kerdesMotor || K;
       this.idozito = null;
       this.vegIdo = null;
-      this.maradtMs = null;
       this.tippek = {};
-      this.lecsaptak = [];
 
       this.p = {
         kod,
@@ -55,12 +66,11 @@
         jatekosok: [],
         fazis: null,
         szin: null,
+        feladvany: null,
         idoAzon: 0,
         hatralevoMs: null,
         teljesMs: null,
-        lecsapas: null,
         bekuldtek: [],
-        kiesettek: [],
         eredmeny: null,
         nyertesek: [],
         hasznaltDalok: [],
@@ -104,11 +114,6 @@
       return this.p.jatekosok.find((j) => j.id === id) || null;
     }
 
-    /** Akik ebben a körben még tippelhetnek: játszanak, és nem buktak el lecsapással. */
-    aktivak() {
-      return this.jatszok().filter((j) => !this.p.kiesettek.includes(j.id));
-    }
-
     // játékosok
 
     jatekosFelvesz({ uid = null, nev, kep = null, host = false, nezo = false }) {
@@ -140,6 +145,84 @@
       j.jelolt = Array(25).fill(0);
     }
 
+    // feladvány
+
+    /**
+     * A következő kör dala és feladványa. A bekapcsolt feladványtípusokat
+     * véletlen sorrendben próbálja: a dalszöveghez csak olyan dal jöhet,
+     * aminek a szövege már le van töltve, évszámhoz csak olyan, aminek az éve
+     * számít (a karácsonyi dalnál nem).
+     */
+    feladvanyKeszit() {
+      const b = this.p.beallitas;
+      const szobaDalai = B.szobaDalai(this.songs, b);
+      const kizart = new Set(this.p.hasznaltDalok);
+      const jeloltek = szobaDalai.filter((d) => !kizart.has(d.id));
+      if (!jeloltek.length) return null;
+      // Az elterelők is a szoba dalaiból jöjjenek, ha van belőlük elég.
+      const elterito = szobaDalai.length >= 20 ? szobaDalai : this.songs;
+
+      const tipusok = B.kever(b.feladvanyok.slice());
+      for (const tipus of [...tipusok, 'title', 'artist']) {
+        const f = this.feladvanyTipussal(tipus, jeloltek, elterito, szobaDalai);
+        if (f) return f;
+      }
+      return null;
+    }
+
+    feladvanyTipussal(tipus, jeloltek, elterito, szobaDalai) {
+      const b = this.p.beallitas;
+      const seed = (dal) => B.hashSeed(`${this.p.kod}:${this.p.kor}:${dal.id}:${tipus}`);
+
+      if (tipus === 'lyrics') {
+        const lista = B.kever(jeloltek.filter((d) => d.lrclib && this.dalszoveg(d)));
+        for (const dal of lista.slice(0, 8)) {
+          const opciok = { szoveg: this.dalszoveg(dal), darab: b.dalszovegSorok };
+          const q = this.K.generateQuestion(dal, elterito, 'dalszoveg', seed(dal), null, opciok)
+            || (elterito !== this.songs ? this.K.generateQuestion(dal, this.songs, 'dalszoveg', seed(dal), null, opciok) : null);
+          if (q) {
+            return {
+              dal,
+              feladvany: { tipus: 'lyrics', kerdes: q.kerdes, valaszok: q.options, dalszoveg: q.dalszoveg },
+              helyes: q.correctIndex,
+              helyesSzoveg: q.correctAnswer,
+            };
+          }
+        }
+        return null;
+      }
+
+      if (tipus === 'year') {
+        const lista = jeloltek.filter(B.evesE);
+        if (!lista.length) return null;
+        const ablak = B.evAblak(szobaDalai, b);
+        if (ablak.max - ablak.min < 2) return null;
+        const dal = lista[B.veletlenEgesz(lista.length)];
+        return {
+          dal,
+          feladvany: { tipus: 'year', kerdes: EVES_KERDES, evMin: ablak.min, evMax: ablak.max },
+          helyes: dal.year,
+          helyesSzoveg: String(dal.year),
+        };
+      }
+
+      // előadó vagy cím, négy válaszból
+      for (let proba = 0; proba < 6; proba++) {
+        const dal = jeloltek[B.veletlenEgesz(jeloltek.length)];
+        const q = this.K.generateQuestion(dal, elterito, tipus, seed(dal))
+          || (elterito !== this.songs ? this.K.generateQuestion(dal, this.songs, tipus, seed(dal)) : null);
+        if (!q) continue;
+        // Filmzenénél az „előadó” maga a film – ott a motor címet kérdez.
+        return {
+          dal,
+          feladvany: { tipus: q.type === 'artist' ? 'artist' : 'title', kerdes: q.kerdes, valaszok: q.options },
+          helyes: q.correctIndex,
+          helyesSzoveg: q.correctAnswer,
+        };
+      }
+      return null;
+    }
+
     // menet
 
     indit() {
@@ -152,33 +235,44 @@
     }
 
     /**
-     * Új kör: pörög a kerék, aztán szól a dal. Kihagyásnál (rossz videó) a kör
-     * száma és a szín marad, csak másik dal jön, és nincs újabb pörgetés.
+     * Új kör: pörög a kerék, aztán jön a feladvány és szól a dal. Kihagyásnál
+     * (rossz videó) a kör száma és a szín marad, csak másik dal jön, és nincs
+     * újabb pörgetés.
      */
     ujKor({ kihagyas = false } = {}) {
-      const dal = B.dalValaszt(this.songs, this.p.beallitas, this.p.hasznaltDalok);
-      if (!dal) { this.vege('Elfogytak a dalok ebből a korszakból.'); return; }
+      if (!kihagyas) this.p.kor += 1;
+      const uj = this.feladvanyKeszit();
+      if (!uj) {
+        if (!kihagyas) this.p.kor -= 1;
+        this.vege('Elfogytak a dalok ezekkel a beállításokkal.');
+        return;
+      }
+      const { dal } = uj;
 
       this.p.hasznaltDalok.push(dal.id);
-      if (!kihagyas) {
-        this.p.kor += 1;
-        this.p.szin = B.szinSorsol(this.p.beallitas);
-      }
+      if (!kihagyas) this.p.szin = B.szinSorsol(this.p.beallitas);
       this.t = {
         kor: this.p.kor,
-        dal: { id: dal.id, eloado: dal.artist, cim: dal.title, cimEredeti: dal.titleOriginal || dal.title, ev: dal.year },
+        dal: {
+          id: dal.id,
+          eloado: dal.artist,
+          cim: dal.title,
+          ev: dal.year,
+          mufaj: dal.mufaj || null,
+          nyelv: dal.nyelv || null,
+          kategoria: B.kategoria(dal),
+        },
         videoId: dal.videoId,
         kezdesMp: this.p.beallitas.kezdesMp,
         zeneAzon: this.p.kor + ':' + dal.id,
+        helyes: uj.helyes,
+        helyesSzoveg: uj.helyesSzoveg,
       };
       this.tippek = {};
-      this.lecsaptak = [];
-      this.maradtMs = null;
       Object.assign(this.p, {
         allapot: 'kor',
-        lecsapas: null,
+        feladvany: uj.feladvany,
         bekuldtek: [],
-        kiesettek: [],
         eredmeny: null,
         uzenet: null,
       });
@@ -191,6 +285,7 @@
 
     szolIndit() {
       this.p.fazis = 'szol';
+      this.kezdetMs = this.ora.most();
       this.idozit(this.p.beallitas.valaszIdoMp * 1000, () => this.korVege());
       this.kuld();
     }
@@ -200,24 +295,16 @@
       this.ujKor({ kihagyas: true });
     }
 
-    // tippek és lecsapás
+    // válaszok
 
-    tipp(jatekosId, { eloado, cim, ev } = {}) {
-      if (this.p.allapot !== 'kor') return false;
+    /** Egy válasz körönként – ahogy a Kvízcsatában, utólag nem módosítható. */
+    tipp(jatekosId, { valasz } = {}) {
+      if (this.p.allapot !== 'kor' || this.p.fazis !== 'szol' || !this.p.feladvany) return false;
       const j = this.jatekos(jatekosId);
-      if (!j || j.nezo || this.p.kiesettek.includes(jatekosId)) return false;
+      if (!j || j.nezo || this.tippek[jatekosId]) return false;
+      if (!B.valaszErvenyes(this.p.feladvany.tipus, valasz)) return false;
 
-      const tipp = { eloado: B.tisztitTipp(eloado), cim: B.tisztitTipp(cim), ev: B.evSzam(ev) };
-
-      // Lecsapás alatt csak a lecsapó írhat – a többieknek megáll az idő.
-      if (this.p.fazis === 'lecsap') {
-        if (!this.p.lecsapas || this.p.lecsapas.jatekosId !== jatekosId) return false;
-        this.lecsapErtekel(tipp);
-        return true;
-      }
-      if (this.p.fazis !== 'szol') return false;
-
-      this.tippek[jatekosId] = { ...tipp, lecsap: false };
+      this.tippek[jatekosId] = { valasz: Number(valasz), mikorMs: Math.max(0, this.ora.most() - (this.kezdetMs || this.ora.most())) };
       if (!this.p.bekuldtek.includes(jatekosId)) this.p.bekuldtek.push(jatekosId);
       this.mindenkiKeszE();
       this.kuld();
@@ -225,93 +312,43 @@
     }
 
     mindenkiKeszE() {
-      const aktivak = this.aktivak();
-      if (!this.p.beallitas.mindenkiUtanTovabb || !aktivak.length) return;
-      if (aktivak.every((j) => this.p.bekuldtek.includes(j.id))) {
+      const jatszok = this.jatszok();
+      if (!this.p.beallitas.mindenkiUtanTovabb || !jatszok.length) return;
+      if (jatszok.every((j) => this.p.bekuldtek.includes(j.id))) {
         this.idozit(MINDENKI_KESZ_MS, () => this.korVege());
       }
-    }
-
-    lecsap(jatekosId) {
-      const b = this.p.beallitas;
-      if (this.p.allapot !== 'kor' || this.p.fazis !== 'szol' || !b.lecsapas) return false;
-      const j = this.jatekos(jatekosId);
-      if (!j || j.nezo) return false;
-      if (this.p.kiesettek.includes(jatekosId) || this.lecsaptak.includes(jatekosId)) return false;
-
-      this.maradtMs = Math.max(1000, this.vegIdo - this.ora.most());
-      this.lecsaptak.push(jatekosId);
-      this.p.fazis = 'lecsap';
-      this.p.lecsapas = { jatekosId, nev: j.nev };
-      this.idozit(b.lecsapIdoMp * 1000, () => this.lecsapErtekel(null));
-      this.kuld();
-      return true;
-    }
-
-    lecsapErtekel(tipp) {
-      const lecsapo = this.p.lecsapas && this.p.lecsapas.jatekosId;
-      if (this.p.fazis !== 'lecsap' || !lecsapo) return;
-
-      const t = tipp || { eloado: '', cim: '', ev: null };
-      this.tippek[lecsapo] = { ...t, lecsap: true };
-      if (!this.p.bekuldtek.includes(lecsapo)) this.p.bekuldtek.push(lecsapo);
-
-      if (B.tippErtekel(t, this.dalAdat(), this.p.beallitas).jo) {
-        this.korVege();
-        return;
-      }
-
-      // Rossz tipp: a lecsapó ebből a körből kiesik, a többieknek szól tovább a dal.
-      this.p.kiesettek.push(lecsapo);
-      this.p.lecsapas = null;
-      this.p.fazis = 'szol';
-      if (!this.aktivak().length) { this.korVege(); return; }
-      this.idozit(this.maradtMs, () => this.korVege());
-      this.mindenkiKeszE();
-      this.kuld();
-    }
-
-    dalAdat() {
-      const d = this.t.dal;
-      return { artist: d.eloado, title: d.cim, titleOriginal: d.cimEredeti, year: d.ev };
     }
 
     // kiértékelés és ikszelés
 
     korVege() {
       if (this.p.allapot !== 'kor') return;
-      const dal = this.dalAdat();
-      const lecsapo = this.p.lecsapas && this.p.lecsapas.jatekosId;
+      const f = this.p.feladvany;
+      const { helyes, helyesSzoveg } = this.t;
 
       const tippek = [];
       const jogok = {};
       for (const j of this.jatszok()) {
         const t = this.tippek[j.id] || null;
-        const kiesett = this.p.kiesettek.includes(j.id);
-        const e = t ? B.tippErtekel(t, dal, this.p.beallitas) : { eloadoJo: false, cimJo: false, evJo: false, jo: false };
-        const jo = e.jo && !kiesett;
+        const jo = Boolean(t) && B.valaszJo(f.tipus, t.valasz, helyes, this.p.beallitas.evTures);
         tippek.push({
           jatekosId: j.id,
           nev: j.nev,
-          eloado: t ? t.eloado : '',
-          cim: t ? t.cim : '',
-          ev: t ? t.ev : null,
-          eloadoJo: e.eloadoJo,
-          cimJo: e.cimJo,
-          evJo: e.evJo,
+          valasz: t ? t.valasz : null,
+          valaszSzoveg: t ? (f.tipus === 'year' ? String(t.valasz) : (f.valaszok || [])[t.valasz] || '') : '',
+          elteres: t && f.tipus === 'year' ? Math.abs(t.valasz - helyes) : null,
           jo,
-          lecsap: Boolean(t && t.lecsap),
-          kiesett,
           kuldott: Boolean(t),
+          idoMs: t ? t.mikorMs : null,
         });
-        if (jo) jogok[j.id] = j.id === lecsapo ? 'joker' : 'szin';
+        if (jo) jogok[j.id] = 'szin';
       }
 
       this.p.allapot = 'eredmeny';
       this.p.fazis = null;
-      this.p.lecsapas = null;
       this.p.eredmeny = {
-        dal: { eloado: this.t.dal.eloado, cim: this.t.dal.cim, ev: this.t.dal.ev, videoId: this.t.videoId },
+        dal: { ...this.t.dal, videoId: this.t.videoId },
+        feladvany: { ...f, helyes, helyesSzoveg },
         szin: this.p.szin,
         tippek,
         jogok,
@@ -367,8 +404,8 @@
     }
 
     /**
-     * A szobavezető felülbírálhatja a gép döntését – pl. elfogad egy olyan
-     * elírást, amit a gép már nem ismert fel. Ha már ikszelt, visszavesszük.
+     * A szobavezető felülbírálhatja a gép döntését – pl. ha egy dal adata
+     * hibás volt. Ha a játékos már ikszelt, visszavesszük.
      */
     felulbiral(jatekosId, jo) {
       const e = this.p.eredmeny;
@@ -380,7 +417,7 @@
       sor.jo = Boolean(jo);
       sor.felulbiralva = true;
       if (jo && !e.jogok[jatekosId]) {
-        e.jogok[jatekosId] = sor.lecsap ? 'joker' : 'szin';
+        e.jogok[jatekosId] = 'szin';
         if (this.vegIdo === null) this.idozit(JELOLES_MS, () => this.jelolesLezar());
       }
       if (!jo && e.jogok[jatekosId]) {
@@ -423,7 +460,6 @@
       this.idozit(null);
       this.p.allapot = 'vege';
       this.p.fazis = null;
-      this.p.lecsapas = null;
       this.p.nyertesek = nyertesek;
       this.p.uzenet = uzenet || null;
       this.kuld();
@@ -434,8 +470,8 @@
       this.idozit(null);
       this.p.jatekosok.forEach((j) => { j.kartya = null; j.jelolt = null; });
       Object.assign(this.p, {
-        allapot: 'lobby', kor: 0, fazis: null, szin: null, eredmeny: null,
-        nyertesek: [], bekuldtek: [], kiesettek: [], lecsapas: null, uzenet: null,
+        allapot: 'lobby', kor: 0, fazis: null, szin: null, feladvany: null, eredmeny: null,
+        nyertesek: [], bekuldtek: [], uzenet: null,
       });
       this.kuld();
     }
@@ -449,20 +485,23 @@
      */
     visszaallit(publikus, titkos, tippek) {
       this.p = masol(publikus);
+      this.p.beallitas = B.tisztitBeallitas(this.p.beallitas);
+      this.p.bekuldtek = this.p.bekuldtek || [];
       this.t = masol(titkos) || { kor: 0, dal: null };
       this.tippek = masol(tippek) || {};
-      this.lecsaptak = [];
       const eltelt = Math.max(0, this.ora.most() - (publikus.iroMs || this.ora.most()));
       const maradt = Math.max(1000, (publikus.hatralevoMs || 0) - eltelt);
 
       if (this.p.allapot === 'kor') {
-        if (!this.t.dal || this.t.kor !== this.p.kor) { this.ujKor(); return; }
-        if (this.p.fazis === 'porget') { this.szolIndit(); return; }
-        if (this.p.fazis === 'lecsap') {
-          // A lecsapás félbeszakadt: a lecsapó nem veszít, szól tovább a dal.
-          this.p.fazis = 'szol';
-          this.p.lecsapas = null;
+        // Régi (gépelős) kör vagy elveszett titok: új dallal folytatjuk.
+        if (!this.t.dal || this.t.kor !== this.p.kor || !this.p.feladvany || this.t.helyes === undefined) {
+          this.p.kor = Math.max(0, this.p.kor - 1);
+          this.ujKor();
+          return;
         }
+        if (this.p.fazis === 'porget') { this.szolIndit(); return; }
+        this.p.fazis = 'szol';
+        this.kezdetMs = this.ora.most() - Math.max(0, this.p.beallitas.valaszIdoMp * 1000 - maradt);
         this.idozit(maradt, () => this.korVege());
         this.kuld();
         return;

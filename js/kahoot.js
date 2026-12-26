@@ -31,7 +31,8 @@ const MOD_LEIRAS = {
   idogep: 'Szól a dal, és egy csúszkán kell beállítani, melyik évben jelent meg. A pontos év teljes pontot ér, minden év eltérés 10%-ot von le.',
 };
 const TIPUS_NEV = { year: 'évszám', artist: 'előadó', title: 'cím' };
-const KAT_NEV = { magyar: 'magyar', kulfoldi: 'külföldi', mulatos: 'mulatós' };
+const FX = window.AstheticEffektek || { hang() {}, kapcsol() {}, konfetti() {}, porget(e, _, h) { if (e) e.textContent = h; }, be: false };
+const KAT_NEV = { magyar: 'magyar', kulfoldi: 'külföldi', mulatos: 'mulatós', karacsonyi: 'karácsonyi' };
 
 // kommunikáció
 
@@ -156,6 +157,15 @@ function zeneGombok() {
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg><span>Némítva</span>';
   }
 }
+
+function effektGomb() {
+  const g = $('effektGomb');
+  g.classList.toggle('is-ki', !FX.be);
+  g.setAttribute('aria-pressed', String(FX.be));
+  g.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 1.500H5zM10 20.500h4"/>${FX.be ? '' : '<path d="M4 4l16 16"/>'}</svg><span>${FX.be ? 'Effektek' : 'Effektek ki'}</span>`;
+}
+$('effektGomb').addEventListener('click', () => { FX.kapcsol(); effektGomb(); });
+effektGomb();
 
 function zeneValt() {
   zeneNalam = !zeneNalam;
@@ -301,9 +311,14 @@ function szobaMod() {
 }
 
 // --- váró ---
+let lobbyLetszamElozo = 0;
 function rajzolLobby() {
   nezet('lobby');
   zeneElfelejt();
+
+  const letszam = (allapot.jatekosok || []).length;
+  if (elozoAllapotNev === 'lobby' && letszam > lobbyLetszamElozo) FX.hang('belepes');
+  lobbyLetszamElozo = letszam;
 
   $('lobbyKod').textContent = allapot.kod;
   $('lobbyLetszam').textContent = (allapot.jatekosok || []).filter((j) => !j.nezo).length;
@@ -335,9 +350,10 @@ function beallitasOsszegzes(b) {
     if (b.tipusok.includes('year')) r.push(b.evMod === 'pontos' ? 'pontos év' : 'évszám: időszak');
   }
   if (m === 'dalszoveg') r.push(`${b.dalszovegSorok || 2} sor szöveg`);
-  if (Array.isArray(b.kategoriak) && b.kategoriak.length && b.kategoriak.length < 3) {
+  if (Array.isArray(b.kategoriak) && b.kategoriak.length && b.kategoriak.length < 4) {
     r.push(b.kategoriak.map((k) => KAT_NEV[k]).join(' + '));
   }
+  if (b.sorozatBonusz) r.push('sorozat-bónusz');
   if (b.evTol > 1900 || b.evIg < 2100) r.push(`${b.evTol}–${b.evIg}`);
   if (b.mindenkiHallja) r.push('zene mindenkinél');
   if (b.publikus) r.push('nyilvános');
@@ -484,7 +500,7 @@ function sajatHelyezes() {
   const jatszok = (allapot.jatekosok || []).filter((j) => !j.nezo);
   const i = jatszok.findIndex((j) => j.id === allapot.jatekosId);
   if (i < 0) return '';
-  return `<b>${jatszok[i].pont}</b> pont · <b>${i + 1}.</b>/${jatszok.length}`;
+  return `<b>${jatszok[i].pont}</b> pont${jatszok.length > 1 ? ` · <b>${i + 1}.</b>/${jatszok.length}` : ''}`;
 }
 
 async function valaszKuld(ertek) {
@@ -503,6 +519,7 @@ async function valaszKuld(ertek) {
     });
   }
   if (navigator.vibrate) { try { navigator.vibrate(30); } catch { /* nem baj */ } }
+  FX.hang('katt');
   try {
     await hivas('valasz', {
       kod: munkamenet.kod, jatekosId: munkamenet.jatekosId, valasz: ertek, kor: allapot.kor, mod: idogep ? 'idogep' : 'klasszikus',
@@ -564,15 +581,23 @@ function visszaszamlalIndit(hatralevoMs, hallgatasE) {
     ? Math.max(1, (allapot.beallitas.elobbZeneMp || 1) * 1000)
     : (allapot.beallitas.valaszIdoMp || 30) * 1000;
   const vege = Date.now() + hatralevoMs;
+  const idoEl = $('qIdo');
+  const sav = $('qSav');
+  let elozoMp = null;
 
+  // Csak akkor írunk a DOM-ba, ha változott valami (iPhone-on minden írás drága).
   const frissit = () => {
     const maradt = Math.max(0, vege - Date.now());
     const mp = Math.ceil(maradt / 1000);
-    const idoEl = $('qIdo');
-    idoEl.textContent = mp;
-    idoEl.classList.toggle('is-keves', mp <= 10 && mp > 5);
-    idoEl.classList.toggle('is-veszely', mp <= 5);
-    $('qSav').style.width = Math.max(0, (maradt / teljes) * 100) + '%';
+    if (mp !== elozoMp) {
+      elozoMp = mp;
+      idoEl.textContent = mp;
+      idoEl.classList.toggle('is-keves', mp <= 10 && mp > 5);
+      idoEl.classList.toggle('is-veszely', mp <= 5);
+      const valaszoltam = allapot && allapot.sajatValasz !== null && allapot.sajatValasz !== undefined;
+      if (mp <= 5 && mp > 0 && !hallgatasE && !valaszoltam) FX.hang('tik');
+    }
+    sav.style.transform = `scaleX(${Math.max(0, Math.min(1, maradt / teljes)).toFixed(3)})`;
     if (maradt <= 0) {
       clearInterval(visszaszamlaloId);
       if (!hallgatasE && allapot && allapot.allapot === 'kerdes' && !idoLejart) {
@@ -609,7 +634,19 @@ function rajzolEredmeny() {
   // 1) a dal
   $('eDalCim').textContent = e.dal.cim;
   $('eDalEloado').textContent = e.dal.eloado + (e.dal.szereplok ? ' · ' + e.dal.szereplok : '');
-  $('eDalMeta').innerHTML = [e.dal.ev, e.dal.mufaj].filter(Boolean).map((x) => `<span>${szoveg(x)}</span>`).join('');
+  // A karácsonyi daloknál az év nem számít (sokszor csak a kiadásé ismert).
+  $('eDalMeta').innerHTML = [e.dal.mufaj === 'Karácsonyi' ? null : e.dal.ev, e.dal.mufaj].filter(Boolean).map((x) => `<span>${szoveg(x)}</span>`).join('');
+
+  // A dal csoportja és a „Hibás?” gomb – körönként egyszer rajzoljuk.
+  if (ujEredmeny) {
+    $('eLemez').innerHTML = e.dal.videoId
+      ? `<img src="https://i.ytimg.com/vi/${szoveg(e.dal.videoId)}/mqdefault.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  }
+  if (ujEredmeny && window.AstheticHibajelzes) {
+    const hj = $('eHibajelzes');
+    hj.innerHTML = window.AstheticHibajelzes.gombHtml(e.dal);
+    window.AstheticHibajelzes.kot(hj, e.dal);
+  }
 
   const dsz = $('eDalszoveg');
   if (e.dalszoveg && e.dalszoveg.length) {
@@ -623,6 +660,7 @@ function rajzolEredmeny() {
   if (sajat && !allapot.nezo) {
     const jatszok = (allapot.jatekosok || []).filter((j) => !j.nezo);
     const helyezes = jatszok.findIndex((j) => j.id === allapot.jatekosId) + 1;
+    if (ujEredmeny) FX.hang(!sajat.jo ? (sajat.szerzett > 0 ? 'katt' : 'rossz') : sajat.sorozat >= 3 ? 'sorozat' : 'jo');
     let cim;
     let fajta;
     if (!sajat.valaszolt) { cim = 'Kimaradt ez a kör'; fajta = 'semmi'; }
@@ -632,9 +670,10 @@ function rajzolEredmeny() {
     } else if (sajat.jo) { cim = 'Eltaláltad!'; fajta = 'jo'; } else { cim = 'Most nem talált'; fajta = 'rossz'; }
 
     const reszletek = [];
-    if (sajat.sorrend) reszletek.push(`Válaszolási sorrend: <b>${sajat.sorrend}/${jatszok.length}</b>`);
+    if (sajat.sorozat >= 2) reszletek.push(`<b>${sajat.sorozat}</b> találat sorozatban${sajat.bonusz ? ` (+${sajat.bonusz})` : ''}`);
+    if (sajat.sorrend && jatszok.length > 1) reszletek.push(`<b>${sajat.sorrend}.</b> válaszoló`);
     reszletek.push(`<b>${sajat.osszpont}</b> pont`);
-    reszletek.push(`<b>${helyezes}.</b> hely`);
+    if (jatszok.length > 1) reszletek.push(`<b>${helyezes}.</b> hely`);
 
     sajatEl.hidden = false;
     sajatEl.className = 'ksajat ksajat--' + fajta;
@@ -652,32 +691,87 @@ function rajzolEredmeny() {
     vonal.innerHTML = idovonalRajz(e, allapot);
   } else vonal.hidden = true;
 
-  $('eHelyes').innerHTML = idogep
-    ? `A dal éve: <b>${szoveg(e.dal.ev)}</b>`
-    : `${szoveg(e.szoveg || 'Helyes válasz')} <b>${szoveg(e.helyesValasz)}</b>`;
+  // 4) ki mit választott – a helyes válasz kiemelve
+  $('eEloszlas').hidden = idogep;
+  if (!idogep) $('eEloszlas').innerHTML = eloszlasRajz(e);
 
-  // 4) a kör táblázata
-  $('eTabla').innerHTML = (e.korEredmeny || [])
-    .map((r, i) => {
-      const valasz = !r.valaszolt ? '<em>nem válaszolt</em>'
-        : idogep ? `${szoveg(r.valasz)} <small>(${r.elteres === 0 ? 'pontos' : '±' + r.elteres})</small>`
-          : szoveg((e.valaszok || [])[r.valasz]);
-      const j = (allapot.jatekosok || []).find((x) => x.id === r.id) || r;
-      return `
-      <tr class="${r.id === allapot.jatekosId ? 'is-en' : ''}">
-        <td class="szam ktabla__hely">${i + 1}.</td>
-        <td><span class="knevcella">${avatar(j, 'kavatar kavatar--kicsi')}<span><span class="knevcella__nev">${szoveg(r.nev)}</span><span class="knevcella__valasz ${r.jo ? 'jo' : r.valaszolt ? 'rossz' : ''}">${valasz}</span></span></span></td>
-        <td class="szam ${r.szerzett > 0 ? 'jo' : ''}">${r.szerzett > 0 ? '+' + r.szerzett : '0'}</td>
-        <td class="szam"><b>${r.osszpont}</b></td>
-      </tr>`;
-    })
-    .join('');
+  // 5) az összesített állás, a kör előttihez képesti elmozdulással
+  $('eTabla').innerHTML = allasRajz(e.korEredmeny || [], idogep);
+  if (ujEredmeny) {
+    $('eTabla').querySelectorAll('[data-pont]').forEach((el) => FX.porget(el, Number(el.dataset.elotte), Number(el.dataset.pont), 900));
+  }
 
   $('kovetkezoBtn').hidden = !allapot.host;
-  $('kovetkezoBtn').textContent = e.utolsoKor ? 'Végeredmény' : 'Következő kör';
+  if (ujEredmeny || !autoIdozito) $('kovetkezoBtn').textContent = e.utolsoKor ? 'Végeredmény' : 'Következő kör';
   $('kilepEredmenyBtn').textContent = allapot.host ? 'Szoba bezárása' : 'Kilépés';
   $('eVarunk').textContent = allapot.host ? '' : 'Várunk a szobavezetőre…';
   $('eVezetoSav').classList.toggle('kvezetosav--host', Boolean(allapot.host));
+  if (ujEredmeny) { window.scrollTo(0, 0); autoTovabbIndit(e.utolsoKor); }
+}
+
+/** A négy válasz, mellettük azok, akik rá szavaztak. */
+function eloszlasRajz(e) {
+  const jatekosok = allapot.jatekosok || [];
+  const sajat = (e.korEredmeny || []).find((r) => r.id === allapot.jatekosId);
+  return (e.valaszok || []).map((v, i) => {
+    const kik = (e.korEredmeny || []).filter((r) => r.valaszolt && r.valasz === i);
+    const helyes = i === e.helyesIndex;
+    const enyem = Boolean(sajat && sajat.valaszolt && sajat.valasz === i);
+    const kepek = kik.slice(0, 6).map((r) => avatar(jatekosok.find((x) => x.id === r.id) || r, 'kavatar kavatar--mini')).join('');
+    return `<div class="kelosz kvalasz--${i} ${helyes ? 'is-helyes' : ''} ${enyem ? 'is-enyem' : ''}">
+        <span class="kvalasz__jel" aria-hidden="true"></span>
+        <span class="kelosz__szoveg">${szoveg(v)}${enyem ? '<small>a te válaszod</small>' : ''}</span>
+        <span class="kelosz__kik" title="${szoveg(kik.map((r) => r.nev).join(', '))}">${kepek}${kik.length > 6 ? `<b>+${kik.length - 6}</b>` : ''}</span>
+        ${helyes ? '<svg class="kelosz__pipa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Helyes válasz"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>' : ''}
+      </div>`;
+  }).join('');
+}
+
+function allasRajz(korEredmeny, idogep) {
+  // Pontegyenlőségnél a belépés sorrendje dönt – ugyanúgy, mint a végeredményben.
+  const belepes = new Map((allapot.jatekosok || []).map((j, i) => [j.id, i]));
+  const holtverseny = (a, b) => (belepes.get(a.id) ?? 999) - (belepes.get(b.id) ?? 999);
+  const elotte = korEredmeny.slice().sort((a, b) => (b.osszpont - b.szerzett) - (a.osszpont - a.szerzett) || holtverseny(a, b));
+  const elozoHely = new Map(elotte.map((r, i) => [r.id, i]));
+  const volt = elotte.some((r) => r.osszpont - r.szerzett > 0);
+  return korEredmeny.slice().sort((a, b) => b.osszpont - a.osszpont || holtverseny(a, b)).map((r, i) => {
+    const mozgas = volt ? elozoHely.get(r.id) - i : 0;
+    const j = (allapot.jatekosok || []).find((x) => x.id === r.id) || r;
+    const le = !r.valaszolt ? 'nem válaszolt'
+      : idogep ? `${szoveg(r.valasz)} · ${r.elteres === 0 ? 'pontos' : r.elteres + ' év eltérés'}`
+        : r.sorozat >= 2 ? `${r.sorozat} találat sorozatban` : r.jo ? 'eltalálta' : 'nem talált';
+    return `<li class="kallas__sor ${r.id === allapot.jatekosId ? 'is-en' : ''}">
+        <span class="kallas__hely">${i + 1}.</span>
+        <span class="kallas__mozgas ${mozgas > 0 ? 'fel' : mozgas < 0 ? 'le' : ''}" ${mozgas ? `aria-label="${Math.abs(mozgas)} hellyel ${mozgas > 0 ? 'előrébb' : 'hátrébb'}"` : 'aria-hidden="true"'}>${mozgas ? Math.abs(mozgas) : ''}</span>
+        ${avatar(j, 'kavatar')}
+        <span class="kallas__nev"><b>${szoveg(r.nev)}</b><small class="${r.jo ? 'jo' : ''}">${le}</small></span>
+        <span class="kallas__pont"><b data-pont="${r.osszpont}" data-elotte="${r.osszpont - r.szerzett}">${r.osszpont}</b><small class="${r.szerzett > 0 ? 'jo' : ''}">${r.szerzett > 0 ? '+' + r.szerzett : '0'}</small></span>
+      </li>`;
+  }).join('');
+}
+
+// Automatikus továbblépés: a szobavezetőnél fut. Ha épp egy hibás dalt jelez,
+// vagy a háttérben van az oldal, megáll az óra.
+const AUTO_TOVABB_MP = 10;
+let autoIdozito = null;
+
+function autoTovabbLeallit() { clearInterval(autoIdozito); autoIdozito = null; }
+
+function autoTovabbIndit(utolsoKor) {
+  autoTovabbLeallit();
+  if (!allapot.host || !allapot.beallitas.autoTovabb) return;
+  let maradt = AUTO_TOVABB_MP;
+  const gomb = $('kovetkezoBtn');
+  const kiir = () => { gomb.textContent = `${utolsoKor ? 'Végeredmény' : 'Következő kör'} (${maradt})`; };
+  kiir();
+  autoIdozito = setInterval(() => {
+    if (!allapot || allapot.allapot !== 'eredmeny') { autoTovabbLeallit(); return; }
+    if (document.hidden || document.querySelector('#eHibajelzes .hjelzes__panel:not([hidden])')) return;
+    maradt--;
+    if (maradt > 0) { kiir(); return; }
+    autoTovabbLeallit();
+    gomb.click();
+  }, 1000);
 }
 
 /** Időgép: a tippek egy idővonalon, a valódi év kiemelve. */
@@ -708,6 +802,13 @@ function rajzolVege() {
   zeneElfelejt();
 
   const v = allapot.vegeredmeny || [];
+  const most = elozoAllapotNev !== 'vege';
+  if (most) {
+    window.scrollTo(0, 0);
+    if (v.length && v[0].pont > 0) FX.konfetti();
+    FX.hang('vege');
+  }
+  dijakRajzol(v);
   const dobogoSorrend = [1, 0, 2];
   $('vDobogo').innerHTML = dobogoSorrend
     .filter((i) => v[i])
@@ -738,6 +839,27 @@ function rajzolVege() {
         <td class="szam"><b>${j.pont}</b></td>
       </tr>`)
     .join('');
+}
+
+/** Kis díjak a végén: találatok, leghosszabb sorozat, leggyorsabb jó válaszok. */
+function dijakRajzol(v) {
+  const doboz = $('vDijak');
+  const legjobb = (kulcs, kisebb) => v.filter((j) => Number.isFinite(j[kulcs]) && j[kulcs] !== null)
+    .sort((a, b) => (kisebb ? a[kulcs] - b[kulcs] : b[kulcs] - a[kulcs]))[0];
+  const dijak = [];
+  const talalat = legjobb('joDb');
+  if (talalat && talalat.joDb > 0) dijak.push(['Legtöbb találat', talalat, `${talalat.joDb} / ${allapot.korokSzama}`]);
+  const sorozat = legjobb('legSorozat');
+  if (sorozat && sorozat.legSorozat >= 2) dijak.push(['Leghosszabb sorozat', sorozat, `${sorozat.legSorozat} egymás után`]);
+  const gyors = legjobb('atlagMs', true);
+  if (gyors) dijak.push(['Leggyorsabb ujj', gyors, `átlag ${(gyors.atlagMs / 1000).toFixed(1).replace('.', ',')} mp`]);
+  doboz.hidden = !dijak.length;
+  doboz.innerHTML = dijak.map(([nev, j, ertek]) => `<div class="kdij">
+      <span class="kdij__nev">${nev}</span>
+      ${avatar(j, 'kavatar')}
+      <b>${szoveg(j.nev)}</b>
+      <span class="kdij__ertek">${ertek}</span>
+    </div>`).join('');
 }
 
 function sajatProfil() {
@@ -849,6 +971,10 @@ function evSavKirajzol() {
   if (!ertek) return;
 
   const szelesseg = Math.max(1, tartomanyMax - tartomanyMin);
+  document.querySelectorAll('#korszakok button').forEach((g) => {
+    const [tol, ig] = g.dataset.korszak === '-' ? [tartomanyMin, tartomanyMax] : g.dataset.korszak.split('-').map(Number);
+    g.setAttribute('aria-pressed', String(ertek.tol === Math.max(tartomanyMin, tol) && ertek.ig === Math.min(tartomanyMax, ig)));
+  });
   $('evTolCimke').textContent = ertek.tol;
   $('evIgCimke').textContent = ertek.ig;
   const bal = ((ertek.tol - tartomanyMin) / szelesseg) * 100;
@@ -857,14 +983,16 @@ function evSavKirajzol() {
   $('evKitolt').style.width = Math.max(0, jobb - bal) + '%';
 
   const K = window.AstheticKerdesek;
-  const tartomanyban = dalok.filter((d) => d.year >= ertek.tol && d.year <= ertek.ig
+  // Az Időgépben karácsonyi dal nem jön (ott csak az év a kérdés).
+  const evbenVan = (d) => d.year >= ertek.tol && d.year <= ertek.ig && !(valasztottMod() === 'idogep' && K.kategoria(d) === 'karacsonyi');
+  const tartomanyban = dalok.filter((d) => evbenVan(d)
     && (valasztottMod() !== 'dalszoveg' || d.lrclib));
-  for (const kat of ['magyar', 'kulfoldi', 'mulatos']) {
+  for (const kat of ['magyar', 'kulfoldi', 'mulatos', 'karacsonyi']) {
     const el = document.querySelector(`[data-kat-db="${kat}"]`);
     if (el) el.textContent = tartomanyban.filter((d) => K.kategoria(d) === kat).length;
   }
 
-  const db = szurtDalok().filter((d) => d.year >= ertek.tol && d.year <= ertek.ig).length;
+  const db = szurtDalok().filter(evbenVan).length;
   const korok = Number($('korokInput').value) || 0;
   const hint = $('evDarab');
   hint.textContent = `${db} dal játszható${valasztottMod() === 'dalszoveg' ? ' (amelyikhez van dalszöveg)' : ''}.`;
@@ -897,13 +1025,80 @@ function letrehozNyit(m) {
 
 document.querySelectorAll('#menuModok .kmod').forEach((g) => g.addEventListener('click', () => letrehozNyit(g.dataset.mod)));
 
-$('csatlakozNezetBtn').addEventListener('click', () => {
+// Belépés kóddal rögtön a menüből
+function menuBelep() {
+  const kod = $('menuKodInput').value.trim().toUpperCase();
   if (!nevErteke()) { hibaKiir('menuHiba', 'Előbb írd be a neved.'); $('nevInput').focus(); return; }
+  if (kod.length !== 4) { hibaKiir('menuHiba', 'A szobakód 4 karakter hosszú.'); $('menuKodInput').focus(); return; }
   hibaKiir('menuHiba', '');
-  $('csatlakozNevMezo').hidden = true;
-  nezet('csatlakoz');
-  $('kodInput').focus();
+  gombbal($('menuBelepBtn'), () => csatlakozas(kod));
+}
+$('menuBelepBtn').addEventListener('click', menuBelep);
+$('menuKodInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') menuBelep(); });
+
+// Számmezők − / + gombokkal: telefonon ne kelljen billentyűzet hozzájuk.
+document.querySelectorAll('input[data-lepes]').forEach((mezo) => {
+  const doboz = document.createElement('div');
+  doboz.className = 'klepteto';
+  mezo.before(doboz);
+  const gomb = (irany, jel, nev) => {
+    const g = document.createElement('button');
+    g.type = 'button';
+    g.textContent = jel;
+    g.setAttribute('aria-label', nev);
+    g.addEventListener('click', () => {
+      const lepes = Number(mezo.dataset.lepes);
+      const most = Number(mezo.value) || 0;
+      // Kerek értékekre ugrik: 1 → 5 → 10, visszafelé 5 → 1.
+      const uj = irany > 0 ? (Math.floor(most / lepes) + 1) * lepes : (Math.ceil(most / lepes) - 1) * lepes;
+      mezo.value = String(Math.min(Number(mezo.max), Math.max(Number(mezo.min), uj)));
+      mezo.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    return g;
+  };
+  doboz.append(gomb(-1, '−', 'Kevesebb'), mezo, gomb(1, '+', 'Több'));
 });
+
+document.querySelectorAll('#korszakok button').forEach((g) => g.addEventListener('click', () => {
+  if (!dalok) return;
+  const [tol, ig] = g.dataset.korszak === '-' ? [tartomanyMin, tartomanyMax] : g.dataset.korszak.split('-').map(Number);
+  $('evTolInput').value = String(Math.max(tartomanyMin, tol));
+  $('evIgInput').value = String(Math.min(tartomanyMax, ig));
+  evSavKirajzol();
+}));
+
+// Karácsonyi dalok csak szezonban (november 20. – január 6.) vannak alapból bekapcsolva.
+function karacsonyiSzezon(d = new Date()) {
+  const mn = (d.getMonth() + 1) * 100 + d.getDate();
+  return mn >= 1120 || mn <= 106;
+}
+
+// A legutóbbi szobabeállítások megmaradnak (a karácsonyi kapcsolót a naptár dönti el).
+const BEALLITAS_KULCS = 'asthetic-kviz-beallitas';
+const JEGYZETT = ['tipusYear', 'tipusArtist', 'tipusTitle', 'korokInput', 'idoInput', 'kezdesInput', 'pontInput', 'elobbZeneInput',
+  'sorozatInput', 'autoTovabbInput', 'mindenkiHalljaInput', 'publikusInput', 'mindenkiUtanInput', 'vezetoJatszikInput', 'csakSzinekInput'];
+
+function beallitasMegjegyez() {
+  const adat = { mezok: {}, kat: valasztottKategoriak().filter((k) => k !== 'karacsonyi') };
+  for (const id of JEGYZETT) { const el = $(id); adat.mezok[id] = el.type === 'checkbox' ? el.checked : el.value; }
+  for (const n of ['evMod', 'sorok']) { const r = document.querySelector(`input[name="${n}"]:checked`); if (r) adat[n] = r.value; }
+  try { localStorage.setItem(BEALLITAS_KULCS, JSON.stringify(adat)); } catch { /* privát mód */ }
+}
+
+(function beallitasVisszatolt() {
+  document.querySelector('input[name="kategoria"][value="karacsonyi"]').checked = karacsonyiSzezon();
+  let adat = null;
+  try { adat = JSON.parse(localStorage.getItem(BEALLITAS_KULCS) || 'null'); } catch { /* sérült adat */ }
+  if (!adat || !adat.mezok) return;
+  for (const id of JEGYZETT) {
+    if (adat.mezok[id] === undefined) continue;
+    if ($(id).type === 'checkbox') $(id).checked = Boolean(adat.mezok[id]); else $(id).value = adat.mezok[id];
+  }
+  if (Array.isArray(adat.kat) && adat.kat.length) {
+    document.querySelectorAll('input[name="kategoria"]').forEach((c) => { if (c.value !== 'karacsonyi') c.checked = adat.kat.includes(c.value); });
+  }
+  for (const n of ['evMod', 'sorok']) { const r = document.querySelector(`input[name="${n}"][value="${adat[n]}"]`); if (r) r.checked = true; }
+})();
 
 $('letrehozVisszaBtn').addEventListener('click', () => nezet('menu'));
 $('csatlakozVisszaBtn').addEventListener('click', () => nezet('menu'));
@@ -921,7 +1116,7 @@ $('letrehozBtn').addEventListener('click', async () => {
   }
   const kategoriak = valasztottKategoriak();
   if (!kategoriak.length) {
-    hibaKiir('letrehozHiba', 'Legalább egy dalfajtát (magyar, külföldi, mulatós) válassz ki.');
+    hibaKiir('letrehozHiba', 'Legalább egy dalfajtát (magyar, külföldi, mulatós, karácsonyi) válassz ki.');
     return;
   }
 
@@ -937,6 +1132,7 @@ $('letrehozBtn').addEventListener('click', async () => {
 
   const gomb = $('letrehozBtn');
   if (gomb.disabled) return;
+  beallitasMegjegyez();
   gomb.disabled = true;
   try { localStorage.setItem(NEV_KULCS, nevErteke()); } catch { /* privát mód */ }
   try {
@@ -961,6 +1157,8 @@ $('letrehozBtn').addEventListener('click', async () => {
         mindenkiHallja: $('mindenkiHalljaInput').checked,
         mindenkiUtanTovabb: $('mindenkiUtanInput').checked,
         csakSzinek: $('csakSzinekInput').checked,
+        sorozatBonusz: $('sorozatInput').checked,
+        autoTovabb: $('autoTovabbInput').checked,
         vezetoJatszik: $('vezetoJatszikInput').checked,
         elobbZeneMp: Number($('elobbZeneInput').value),
         tipusok: tipusok.length ? tipusok : undefined,
@@ -1041,6 +1239,7 @@ $('inditBtn').addEventListener('click', () => gombbal($('inditBtn'), async () =>
   catch (e) { hibaKiir('lobbyHiba', e.message); }
 }));
 
+$('kovetkezoBtn').addEventListener('click', () => autoTovabbLeallit());
 $('kovetkezoBtn').addEventListener('click', () => gombbal($('kovetkezoBtn'), async () => {
   try { await hivas('kovetkezo', { kod: munkamenet.kod, jatekosId: munkamenet.jatekosId }); }
   catch (e) { $('eVarunk').textContent = e.message; }
@@ -1115,6 +1314,7 @@ async function kilepes() {
   munkamenet = null;
   allapot = null;
   zeneElfelejt();
+  autoTovabbLeallit();
   nezet('menu');
   publikusFrissit();
 }

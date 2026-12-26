@@ -94,7 +94,7 @@ function szobaCsatlakozas(kod, nev) {
 function jatekIndit(szoba) {
   if (szoba.allapot !== 'lobby') return { hiba: 'A játék már elindult.' };
   szoba.kor = 0;
-  for (const j of szoba.jatekosok.values()) j.pont = 0;
+  for (const j of szoba.jatekosok.values()) Object.assign(j, motor.nullaz(j));
   kovetkezoKor(szoba);
   return {};
 }
@@ -218,6 +218,7 @@ function korKiertekel(szoba) {
     szoba.beallitas.valaszIdoMp * 1000,
     szoba.beallitas.alappont,
     szoba.beallitas.jatekmod,
+    szoba.beallitas.sorozatBonusz,
   );
   szoba.allapot = 'eredmeny';
   kikuld(szoba);
@@ -273,7 +274,7 @@ function ujraJatszas(szoba) {
   szoba.aktualisKerdes = null;
   szoba.korEredmeny = null;
   szoba.valaszok.clear();
-  for (const j of szoba.jatekosok.values()) j.pont = 0;
+  for (const j of szoba.jatekosok.values()) Object.assign(j, motor.nullaz(j));
   // A hasznaltDalok megmarad: az uj menetben friss dalok jonnek.
   kikuld(szoba);
   return {};
@@ -344,8 +345,8 @@ function allapotNezet(szoba, jatekosId) {
       valaszok: k.options,
       szoveg: k.kerdes,
       dal: {
-        eloado: k.dal.artist, cim: k.dal.title, ev: k.dal.year, videoId: k.dal.videoId,
-        mufaj: k.dal.mufaj || null, szereplok: k.dal.szereplok || null,
+        id: k.dal.id, eloado: k.dal.artist, cim: k.dal.title, ev: k.dal.year, videoId: k.dal.videoId,
+        mufaj: k.dal.mufaj || null, nyelv: k.dal.nyelv || null, szereplok: k.dal.szereplok || null,
       },
       korEredmeny: szoba.korEredmeny || [],
       utolsoKor: szoba.kor >= szoba.beallitas.korokSzama,
@@ -353,9 +354,7 @@ function allapotNezet(szoba, jatekosId) {
   }
 
   if (szoba.allapot === 'vege') {
-    nezet.vegeredmeny = motor.jatszok([...szoba.jatekosok.values()])
-      .map((j) => ({ id: j.id, nev: j.nev, pont: j.pont }))
-      .sort((a, b) => b.pont - a.pont);
+    nezet.vegeredmeny = motor.vegeredmeny([...szoba.jatekosok.values()]);
   }
 
   return nezet;

@@ -6,7 +6,7 @@
 //   bingo/{kod}                   nyilvános állapot – csak a szobavezető írja
 //   bingo/{kod}/titkos/host       a dal adatai – csak a szobavezető olvassa
 //   bingo/{kod}/jelentkezok/{uid} belépési kérés / kilépés
-//   bingo/{kod}/lepesek/{uid}     egy játékos lépései: tipp, lecsapás, ikszelés
+//   bingo/{kod}/lepesek/{uid}     egy játékos lépései: válasz, ikszelés
 //
 // A lépéseket a játékos a saját dokumentumába írja, mindegyiket egyedi
 // azonosítóval. A szobavezető mindet egyszer dolgozza fel, és a játékost a
@@ -46,6 +46,29 @@
     if (!valasz.ok) throw new Error('A dalok adatbázisa nem érhető el.');
     songs = await valasz.json();
     return songs;
+  }
+
+  // Dalszöveg-feladványhoz a szövegeket előre letöltjük, mert a játékvezetés
+  // (js/bingo-asztal.js) szinkron: kör elején már készen kell lenniük.
+  const szovegTar = new Map();   // dal id → szöveg (vagy null, ha nincs)
+  let szovegFut = false;
+  const dalszoveg = (dal) => szovegTar.get(dal.id) || null;
+
+  async function szovegElotolt(beallitas, hasznalt = [], tartalek = 4) {
+    const b = B().tisztitBeallitas(beallitas);
+    if (!b.feladvanyok.includes('lyrics') || szovegFut || !window.AstheticDalszoveg) return;
+    szovegFut = true;
+    try {
+      const dalok = await dalokBetolt();
+      const kizart = new Set(hasznalt);
+      const jeloltek = B().szobaDalai(dalok, b).filter((d) => d.lrclib && !kizart.has(d.id));
+      const kesz = () => jeloltek.filter((d) => szovegTar.get(d.id)).length;
+      const varo = B().kever(jeloltek.filter((d) => !szovegTar.has(d.id)));
+      for (const dal of varo) {
+        if (kesz() >= tartalek) break;
+        szovegTar.set(dal.id, await window.AstheticDalszoveg.letolt(dal.lrclib));
+      }
+    } catch { /* a dalszöveg nélkül is megy a játék, csak más feladvány jön */ } finally { szovegFut = false; }
   }
 
   const most = () => window.firebase.firestore.FieldValue.serverTimestamp();
@@ -129,15 +152,9 @@
     const kor = asztal.p.kor;
     const uj = (lepes) => lepes && lepes.kor === kor && lepes.azon && !feldolgozott.has(lepes.azon);
 
-    // A lecsapást a tipp előtt: aki lecsap, rögtön utána küldi a tippjét.
-    if (uj(adat.lecsap)) {
-      feldolgozott.add(adat.lecsap.azon);
-      asztal.lecsap(j.id);
-    }
     if (uj(adat.tipp)) {
-      // Az elutasított tippet (pl. más lecsapása alatt érkezett) nem jelöljük
-      // feldolgozottnak: a játékos a saját felületén látja, hogy nem ment át.
-      if (asztal.tipp(j.id, adat.tipp)) feldolgozott.add(adat.tipp.azon);
+      feldolgozott.add(adat.tipp.azon);
+      asztal.tipp(j.id, adat.tipp);
     }
     if (uj(adat.jeloles)) {
       feldolgozott.add(adat.jeloles.azon);
@@ -163,7 +180,7 @@
       if (foglalt) continue;
 
       const asztal = new window.AstheticBingoAsztal.Asztal({
-        kod, hostUid: uid, beallitas, songs: dalok, valtozas: () => {},
+        kod, hostUid: uid, beallitas, songs: dalok, valtozas: () => {}, dalszoveg,
       });
       const jatekosId = asztal.jatekosFelvesz({ uid, nev, kep, host: true, nezo: !beallitas.vezetoJatszik });
       // Az első kiírás létrehozza a szobát – utána kapcsoljuk be a folyamatos írást.
@@ -192,14 +209,16 @@
     delete publikus.frissitve;
     delete publikus.letrejott;
 
-    const asztal = new window.AstheticBingoAsztal.Asztal({ kod, hostUid: uid, songs: dalok, valtozas: iro(kod) });
+    const asztal = new window.AstheticBingoAsztal.Asztal({ kod, hostUid: uid, songs: dalok, valtozas: iro(kod), dalszoveg });
     const tippek = {};
     const feldolgozott = new Set();
     lepesek.forEach((d) => {
       const adat = d.data() || {};
       const j = (publikus.jatekosok || []).find((x) => x.uid === d.id);
-      for (const lepes of [adat.tipp, adat.lecsap, adat.jeloles]) if (lepes && lepes.azon) feldolgozott.add(lepes.azon);
-      if (j && adat.tipp && adat.tipp.kor === publikus.kor) tippek[j.id] = { eloado: adat.tipp.eloado, cim: adat.tipp.cim, ev: adat.tipp.ev ?? null, lecsap: false };
+      for (const lepes of [adat.tipp, adat.jeloles]) if (lepes && lepes.azon) feldolgozott.add(lepes.azon);
+      if (j && adat.tipp && adat.tipp.kor === publikus.kor && Number.isInteger(adat.tipp.valasz)) {
+        tippek[j.id] = { valasz: adat.tipp.valasz, mikorMs: adat.tipp.mikorMs || 0 };
+      }
     });
     asztal.visszaallit(publikus, titkos.exists ? titkos.data() : null, tippek);
     vezetesIndit(kod, asztal);
@@ -294,9 +313,7 @@
     }, { merge: true });
   }
 
-  const tipp = (kod, jatekosId, kor, { eloado, cim, ev }) =>
-    lep(kod, jatekosId, 'tipp', { kor, eloado: B().tisztitTipp(eloado), cim: B().tisztitTipp(cim), ev: B().evSzam(ev) });
-  const lecsap = (kod, jatekosId, kor) => lep(kod, jatekosId, 'lecsap', { kor });
+  const tipp = (kod, jatekosId, kor, { valasz }) => lep(kod, jatekosId, 'tipp', { kor, valasz: Math.round(Number(valasz)) });
   const jelol = (kod, jatekosId, kor, mezo) => lep(kod, jatekosId, 'jeloles', { kor, mezo: Number(mezo) });
 
   async function kilep(kod) {
@@ -331,8 +348,9 @@
     csatlakozas,
     figyel,
     tipp,
-    lecsap,
     jelol,
+    dalszoveg,
+    szovegElotolt,
     kilep,
     get vezetettAsztal() { return vezetes ? vezetes.asztal : null; },
     get uid() { return uid; },

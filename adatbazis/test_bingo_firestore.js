@@ -1,5 +1,5 @@
 // A Rubik-Bingó online útjának tesztje a Firebase-emulátoron (auth + firestore):
-// jogosultsági szabályok, szobanyitás, csatlakozás, tipp, lecsapás, ikszelés,
+// jogosultsági szabályok, szobanyitás, csatlakozás, válasz, ikszelés,
 // és a szobavezető újratöltése. Az éles adatbázishoz nem nyúl.
 //
 //     npm i --no-save --legacy-peer-deps firebase@12.4.0
@@ -61,7 +61,7 @@ async function ujBongeszo(email) {
     const tartalom = fs.readFileSync(path.join(GYOKER, String(url)), 'utf8');
     return { ok: true, json: async () => JSON.parse(tartalom) };
   };
-  for (const f of ['js/bingomotor.js', 'js/bingo-asztal.js', 'js/bingo-firestore.js']) {
+  for (const f of ['adatbazis/question_engine.js', 'js/bingomotor.js', 'js/bingo-asztal.js', 'js/bingo-firestore.js']) {
     const forras = fs.readFileSync(path.join(GYOKER, f), 'utf8');
     vm.runInThisContext('(function (window, globalThis, fetch, module) {\n' + forras + '\n})', { filename: f })
       .call(ctx, ctx, ctx, sajatFetch, undefined);
@@ -83,14 +83,14 @@ function figyelj(b, kod, jatekosId) {
   // A bingó 2026 novembere óta mindenkinek nyitott: hozzáférési lista nélkül,
   // névtelenül is lehet szobát nyitni és csatlakozni – de más nevében nem.
   ellenoriz(await tiltottE(nevtelen.db.collection('bingo').doc('ZZZZ').set({ hostUid: idegen.uid })), 'más nevében nem lehet szobát nyitni');
-  const masik = await nevtelen.O.szobaLetrehoz('Névtelen', { valaszIdoMp: 12, lecsapIdoMp: 8 });
+  const masik = await nevtelen.O.szobaLetrehoz('Névtelen', { valaszIdoMp: 12 });
   ellenoriz(/^[A-Z0-9]{4}$/.test(masik.kod), 'névtelen felhasználó is nyithat szobát: ' + masik.kod);
   const be = await idegen.O.csatlakozas(masik.kod, 'Idegen').catch((e) => ({ hiba: e }));
   ellenoriz(be && be.jatekosId, 'hozzáférési lista nélküli fiók is csatlakozhat' + (be && be.hiba ? ' – ' + be.hiba.message : ''));
   ellenoriz(await tiltottE(idegen.db.collection('bingo').doc(masik.kod).update({ kor: 99 })), 'a csatlakozott játékos sem írhatja más szobáját');
   nevtelen.O.vezetesLeallit();
 
-  const { kod, jatekosId: vezetoId } = await vezeto.O.szobaLetrehoz('Kisskorboy', { valaszIdoMp: 12, lecsapIdoMp: 8 });
+  const { kod, jatekosId: vezetoId } = await vezeto.O.szobaLetrehoz('Kisskorboy', { valaszIdoMp: 12 });
   ellenoriz(/^[A-Z0-9]{4}$/.test(kod), 'szoba nyitva: ' + kod);
 
   figyelj(vezeto, kod, vezetoId);
@@ -100,7 +100,7 @@ function figyelj(b, kod, jatekosId) {
 
   ellenoriz(await tiltottE(jatekos.db.collection('bingo').doc(kod).update({ kor: 99 })), 'játékos nem írhatja a szobát');
 
-  console.log('Kör: tippek és ikszelés');
+  console.log('Kör: válaszok és ikszelés');
   const asztal = vezeto.O.vezetettAsztal;
   asztal.indit();
   ellenoriz(await varakozas(() => jatekos.allapot.p.fazis === 'porget'), 'a játékosnál is pörög a kerék');
@@ -110,14 +110,15 @@ function figyelj(b, kod, jatekosId) {
   ellenoriz(await varakozas(() => vezeto.allapot.titkos && vezeto.allapot.titkos.videoId === asztal.t.videoId), 'a szobavezető megkapja a dalt');
 
   const dal = asztal.t.dal;
-  await jatekos.O.tipp(kod, jatekosId, jatekos.allapot.p.kor, { eloado: dal.eloado, cim: dal.cim, ev: dal.ev });
-  ellenoriz(await varakozas(() => vezeto.allapot.p.bekuldtek.includes(jatekosId)), 'a játékos tippje beérkezett');
+  ellenoriz(jatekos.allapot.p.feladvany && !('helyes' in jatekos.allapot.p.feladvany), 'a játékos látja a feladványt, a megfejtést nem');
+  await jatekos.O.tipp(kod, jatekosId, jatekos.allapot.p.kor, { valasz: asztal.t.helyes });
+  ellenoriz(await varakozas(() => vezeto.allapot.p.bekuldtek.includes(jatekosId)), 'a játékos válasza beérkezett');
   ellenoriz(await tiltottE(vezeto.db.collection('bingo').doc(kod).collection('lepesek').doc(jatekos.uid).set({ tipp: { kor: 1 } })),
     'más nevében nem lehet tippelni (a szobavezető sem írhatja a játékos lépéseit)');
-  asztal.tipp(vezetoId, { eloado: 'Senki', cim: 'Semmi' });
-  ellenoriz(await varakozas(() => jatekos.allapot.p.allapot === 'eredmeny', MINDENKI_KESZ_MS + 4000), 'mindenki tippelt → eredmény');
+  asztal.tipp(vezetoId, { valasz: asztal.p.feladvany.tipus === 'year' ? asztal.t.helyes - 30 : (asztal.t.helyes + 1) % 4 });
+  ellenoriz(await varakozas(() => jatekos.allapot.p.allapot === 'eredmeny', MINDENKI_KESZ_MS + 4000), 'mindenki válaszolt → eredmény');
   const e = jatekos.allapot.p.eredmeny;
-  ellenoriz(e.jogok[jatekosId] === 'szin' && !e.jogok[vezetoId], 'a jó tipp színjogot ad, a rossz nem');
+  ellenoriz(e.jogok[jatekosId] === 'szin' && !e.jogok[vezetoId], 'a jó válasz színjogot ad, a rossz nem');
   ellenoriz(e.dal.cim === dal.cim, 'az eredményben már látszik a dal');
 
   const en = jatekos.allapot.p.jatekosok.find((j) => j.id === jatekosId);
@@ -128,16 +129,13 @@ function figyelj(b, kod, jatekosId) {
     return j.jelolt[mezo] === 1;
   }), 'a játékos ikszelése megjelent a kártyáján');
 
-  console.log('Lecsapás');
+  console.log('Második kör');
   asztal.kovetkezo();
   ellenoriz(await varakozas(() => jatekos.allapot.p.kor === 2 && jatekos.allapot.p.fazis === 'szol', PORGETES_MS + 4000), '2. kör: szól a dal');
-  await jatekos.O.lecsap(kod, jatekosId, 2);
-  ellenoriz(await varakozas(() => jatekos.allapot.p.fazis === 'lecsap' && jatekos.allapot.p.lecsapas.jatekosId === jatekosId), 'a lecsapás beérkezett, megállt a dal');
-  ellenoriz(await varakozas(() => vezeto.allapot.p.fazis === 'lecsap'), 'a szobavezetőnél is lecsapás látszik');
-  const dal2 = asztal.t.dal;
-  await jatekos.O.tipp(kod, jatekosId, 2, { eloado: dal2.eloado, cim: dal2.cim, ev: dal2.ev });
-  ellenoriz(await varakozas(() => jatekos.allapot.p.allapot === 'eredmeny'), 'helyes lecsapás → a kör véget ér');
-  ellenoriz(jatekos.allapot.p.eredmeny.jogok[jatekosId] === 'joker', 'a lecsapó jokerjogot kap');
+  asztal.p.szin = 5;   // a teszthez: fehér joker, bármelyik mező ikszelhető
+  await jatekos.O.tipp(kod, jatekosId, 2, { valasz: asztal.t.helyes });
+  asztal.tipp(vezetoId, { valasz: asztal.t.helyes });
+  ellenoriz(await varakozas(() => jatekos.allapot.p.allapot === 'eredmeny', MINDENKI_KESZ_MS + 4000), 'mindketten válaszoltak → eredmény');
 
   console.log('A szobavezető újratölti az oldalt');
   vezeto.leiratkoz();
@@ -149,7 +147,7 @@ function figyelj(b, kod, jatekosId) {
   const mezo2 = en2.kartya.findIndex((s, i) => !en2.jelolt[i] && s !== asztal2.p.szin);
   await jatekos.O.jelol(kod, jatekosId, 2, mezo2);
   ellenoriz(await varakozas(() => jatekos.allapot.p.jatekosok.find((x) => x.id === jatekosId).jelolt[mezo2] === 1),
-    'az új vezető feldolgozza a jokeres ikszelést (más színű mező)');
+    'az új vezető feldolgozza az ikszelést');
   const regiTipp = asztal2.tippek[jatekosId];
   ellenoriz(!asztal2.jelol(jatekosId, mezo2), 'a korábbi lépések nem futnak le még egyszer');
   void regiTipp;

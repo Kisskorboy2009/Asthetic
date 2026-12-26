@@ -49,8 +49,9 @@
     <ul class="nav__links" id="navLinks">
       <li><a href="index.html#hogyan">Hogyan működik</a></li>
       <li><a href="kahoot.html">Kvízcsata</a></li>
-      <li><a href="jatek.html">Kártyás játék</a></li>
+      <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
       <li><a href="bingo.html">Rubik-Bingó</a></li>
+      <li><a href="napi.html">Napi kihívás</a></li>
       <li><a href="szabalyok.html" aria-current="page">Szabályok</a></li>
       <li><a class="nav__app" href="letoltes.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -73,10 +74,10 @@
   <div class="page-head">
     <div class="container">
       <p class="kicker">Játékszabályok</p>
-      <h1 class="h2">Kártyával és telefonnal</h1>
+      <h1 class="h2">Így játsszátok</h1>
       <p class="lead" style="max-width:60ch">
-        Az első négy mód a QR-kódos kártyákkal játszható az asztalon, a Kvízcsata módjai telefonon, szobakóddal.
-        A Rubik-Bingó online változata mindenkinek nyitott. A részletekért kattints a mód nevére.
+        A Kvízcsata módjai és a Rubik-Bingó telefonon, szobakóddal játszhatók, a napi kihívás egyedül.
+        A részletekért kattints a mód nevére.
       </p>
     </div>
   </div>
@@ -85,11 +86,118 @@
     <div class="container">
       <div class="rules" data-accordion>
 
-        <!-- 1 -->
-        <article class="rule reveal" id="klasszikus" style="--i:0">
+        <article class="rule reveal" id="kvizcsata" style="--i:0">
+          <h2>
+            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-05">
+              <span class="rule__num" aria-hidden="true">01</span>
+              <span class="rule__title">Kvízcsata – Klasszikus <small style="font-weight:400;color:var(--ink-3)">(telefonnal, 2–40 játékos)</small></span>
+              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="rule__body" id="rule-05" role="region" aria-label="Kvízcsata – Klasszikus szabályai">
+            <div class="rule__inner"><div class="rule__content">
+              <hr>
+              <p><b>A játék célja:</b> A legtöbb pontot összegyűjteni a beállított számú kör alatt.</p>
+              <p><b>A játék menete:</b><br>
+                1. A szobavezető szobát nyit, a többiek a négybetűs kóddal vagy a QR-kóddal lépnek be.<br>
+                2. Minden körben szól egy dal (alapból a 45. másodperctől), és megjelenik egy kérdés négy válasszal: <b>évszám</b> (pontos év vagy ötéves időszak), <b>előadó</b> vagy <b>cím</b>.<br>
+                3. Közös dalnál (pl. két előadó duettje) az előadó-kérdés azt kérdezi, <b>ki szerepel a dalban</b> – a cím-kérdés elterelői pedig bármelyik szereplő dalai közül jöhetnek.</p>
+              <p><b>Pontozás:</b> A gyors jó válasz a teljes pontot éri (alapból 1000), az idő végén adott jó válasz a tizedét – a kettő között egyenletesen csökken. Rossz válaszért 0 pont jár.</p>
+              <p><b>Sorozat-bónusz:</b> aki egymás után többször talál, a második találattól plusz pontot kap: 5%, 10%, 15%… legfeljebb 25% (1000 pontos körnél 50–250 pont). Egy rossz válasz újrakezdi a sorozatot. A bónusz a szoba beállításainál kikapcsolható.</p>
+              <p><b>Beállítások:</b> korszak (az évszám-válaszok sem lóghatnak ki belőle), dalfajta (magyar, külföldi, mulatós, karácsonyi), körök száma, válaszidő, „előbb csak a zene”, kivetítős mód, és hogy a játékosok telefonján is szólhat-e a dal – ezt mindenki maga kapcsolhatja ki vagy be.</p>
+              <p><b>A kör végén</b> felül a dal (cím, előadó, év, műfaj), alatta a saját eredményed, a négy válasz (ki melyikre szavazott), végül az összesített állás. A játék végén a dobogó mellett díjat kap a legtöbb találat, a leghosszabb sorozat és a leggyorsabb játékos.</p>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="rule reveal" id="dalszoveg" style="--i:1">
+          <h2>
+            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-06">
+              <span class="rule__num" aria-hidden="true">02</span>
+              <span class="rule__title">Kvízcsata – Dalszöveg <small style="font-weight:400;color:var(--ink-3)">(új)</small></span>
+              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="rule__body" id="rule-06" role="region" aria-label="Kvízcsata – Dalszöveg szabályai">
+            <div class="rule__inner"><div class="rule__content">
+              <hr>
+              <p><b>A játék célja:</b> A dalszöveg pár sorából kitalálni, melyik dalról van szó.</p>
+              <p><b>A játék menete:</b><br>
+                1. A szobavezető beállítja, hány sor látszódjon (1–4).<br>
+                2. Minden körben megjelenik néhány egymást követő sor egy dal szövegéből, és négy dalcím közül kell választani. <b>A kérdés alatt nem szól zene.</b><br>
+                3. A megfejtésnél megszólal a dal.</p>
+              <p><b>Pontozás:</b> ugyanaz, mint a Klasszikusban – a gyorsabb jó válasz több pontot ér.</p>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="rule reveal" id="idogep" style="--i:2">
+          <h2>
+            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-07">
+              <span class="rule__num" aria-hidden="true">03</span>
+              <span class="rule__title">Kvízcsata – Időgép <small style="font-weight:400;color:var(--ink-3)">(új)</small></span>
+              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="rule__body" id="rule-07" role="region" aria-label="Kvízcsata – Időgép szabályai">
+            <div class="rule__inner"><div class="rule__content">
+              <hr>
+              <p><b>A játék célja:</b> A lehető legpontosabban eltalálni, melyik évben jelent meg a dal.</p>
+              <p><b>A játék menete:</b> Szól a dal, és egy csúszkával (vagy a − / + gombokkal) be kell állítani az évet, majd leadni a tippet.</p>
+              <p><b>Pontozás:</b> A pontos év a teljes pontot éri, minden év eltérés 10%-ot von le, 10 év eltérés felett nem jár pont. A gyorsaság legfeljebb 30%-ot számít. A kör végén egy idővonal mutatja, ki mennyire lőtt mellé.</p>
+            </div></div>
+          </div>
+        </article>
+
+
+        <article class="rule reveal" id="rubik-bingo" style="--i:3">
+          <h2>
+            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-08">
+              <span class="rule__num" aria-hidden="true">04</span>
+              <span class="rule__title">Rubik-Bingó <small style="font-weight:400;color:var(--ink-3)">(telefonnal vagy egy telefonon körbeadva)</small></span>
+              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="rule__body" id="rule-08" role="region" aria-label="A Rubik-Bingó szabályai">
+            <div class="rule__inner"><div class="rule__content">
+              <hr>
+              <p><b>A játék célja:</b> Elsőként kirakni a beállított mintát (egy vonal, két vonal, négy sarok vagy teli kártya) az 5×5-ös, színes mezős kártyádon.</p>
+              <p><b>A játék menete:</b><br>
+                1. A kerék kidob egy színt (piros, kék, zöld, sárga vagy narancs – ha be van kapcsolva, fehér jokert is).<br>
+                2. Szól egy dal, és megjelenik egy feladvány – ugyanúgy, mint a Kvízcsatában: <b>előadó</b> vagy <b>cím</b> négy válaszból, <b>évszám</b> csúszkával, vagy <b>dalszöveg</b> (pár sorból kell kitalálni a dalt, ilyenkor a zene csak a megfejtésnél szól).<br>
+                3. Aki jól válaszolt, ikszelhet egy kidobott színű mezőt. Ha abból a színből már minden mező megvan, bármelyik üreset választhatja.</p>
+              <p><b>Évszám:</b> a beállított eltérés (pontosan, ±1, ±2 vagy ±5 év) még jónak számít. Ha egy dalnak nincs megbízható éve (pl. karácsonyi dalok), évszám-feladvány nem jön hozzá.</p>
+              <p><b>Ha elfogynak a körök,</b> az nyer, aki a legközelebb járt a mintához.</p>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="rule reveal" id="napi" style="--i:4">
+          <h2>
+            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-09">
+              <span class="rule__num" aria-hidden="true">05</span>
+              <span class="rule__title">Napi kihívás <small style="font-weight:400;color:var(--ink-3)">(egyedül, ranglistával)</small></span>
+              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="rule__body" id="rule-09" role="region" aria-label="A napi kihívás szabályai">
+            <div class="rule__inner"><div class="rule__content">
+              <hr>
+              <p><b>A játék célja:</b> A nap tíz dalából minél több pontot gyűjteni – mindenki ugyanazt a tíz feladványt kapja.</p>
+              <p><b>Minden nap más téma:</b> hétfő oldschool (1990 előtti dalok), kedd magyar, szerda dalszöveg, csütörtök Időgép, péntek külföldi, szombat mulatós, vasárnap vegyes. Decemberben advent vasárnapjain és december 18–26. között karácsonyi dalok jönnek – ott nincs évszám-kérdés.</p>
+              <p><b>Pontozás:</b> mint a Kvízcsatában – a gyors jó válasz többet ér. Az Időgép-napon a pontos év a teljes pont, minden év eltérés 10%-ot visz el. Egy kérdésre 20 másodperc jut (Időgépnél 25).</p>
+              <p><b>Ranglista:</b> ha be vagy jelentkezve, az <b>első</b> napi próbálkozásod eredménye felkerül a napi ranglistára a beceneveddel. Utána még játszhatsz, de az már csak gyakorlás.</p>
+            </div></div>
+          </div>
+        </article>
+
+        <div class="rules__elvalaszto" data-csak-admin><span>Kártyás módok – csak nálunk, a saját paklival</span></div>
+
+        <!-- K1 -->
+        <article class="rule reveal" data-csak-admin id="klasszikus" >
           <h2>
             <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-1">
-              <span class="rule__num" aria-hidden="true">01</span>
+              <span class="rule__num" aria-hidden="true">K1</span>
               <span class="rule__title">A Klasszikus Idővonal</span>
               <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -115,11 +223,11 @@
           </div>
         </article>
 
-        <!-- 2 -->
-        <article class="rule reveal" id="rablas" style="--i:1">
+        <!-- K2 -->
+        <article class="rule reveal" data-csak-admin id="rablas" >
           <h2>
             <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-2">
-              <span class="rule__num" aria-hidden="true">02</span>
+              <span class="rule__num" aria-hidden="true">K2</span>
               <span class="rule__title">Villám-Rablás <small style="font-weight:400;color:var(--ink-3)">(reflex mód)</small></span>
               <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -139,11 +247,11 @@
           </div>
         </article>
 
-        <!-- 3 -->
-        <article class="rule reveal" id="dudolos" style="--i:2">
+        <!-- K3 -->
+        <article class="rule reveal" data-csak-admin id="dudolos" >
           <h2>
             <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-3">
-              <span class="rule__num" aria-hidden="true">03</span>
+              <span class="rule__num" aria-hidden="true">K3</span>
               <span class="rule__title">„Dúdolós” csapatverseny</span>
               <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -163,11 +271,11 @@
           </div>
         </article>
 
-        <!-- 4 -->
-        <article class="rule reveal" id="bingo" style="--i:3">
+        <!-- K4 -->
+        <article class="rule reveal" data-csak-admin id="bingo" >
           <h2>
             <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-4">
-              <span class="rule__num" aria-hidden="true">04</span>
+              <span class="rule__num" aria-hidden="true">K4</span>
               <span class="rule__title">Hister Rubik-Bingo</span>
               <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -187,68 +295,6 @@
           </div>
         </article>
 
-        <article class="rule reveal" id="kvizcsata" style="--i:4">
-          <h2>
-            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-05">
-              <span class="rule__num" aria-hidden="true">05</span>
-              <span class="rule__title">Kvízcsata – Klasszikus <small style="font-weight:400;color:var(--ink-3)">(telefonnal, 2–40 játékos)</small></span>
-              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-          </h2>
-          <div class="rule__body" id="rule-05" role="region" aria-label="Kvízcsata – Klasszikus szabályai">
-            <div class="rule__inner"><div class="rule__content">
-              <hr>
-              <p><b>A játék célja:</b> A legtöbb pontot összegyűjteni a beállított számú kör alatt.</p>
-              <p><b>A játék menete:</b><br>
-                1. A szobavezető szobát nyit, a többiek a négybetűs kóddal vagy a QR-kóddal lépnek be.<br>
-                2. Minden körben szól egy dal (alapból a 45. másodperctől), és megjelenik egy kérdés négy válasszal: <b>évszám</b> (pontos év vagy ötéves időszak), <b>előadó</b> vagy <b>cím</b>.<br>
-                3. Közös dalnál (pl. két előadó duettje) az előadó-kérdés azt kérdezi, <b>ki szerepel a dalban</b> – a cím-kérdés elterelői pedig bármelyik szereplő dalai közül jöhetnek.</p>
-              <p><b>Pontozás:</b> A gyors jó válasz a teljes pontot éri (alapból 1000), az idő végén adott jó válasz a tizedét – a kettő között egyenletesen csökken. Rossz válaszért 0 pont jár.</p>
-              <p><b>Beállítások:</b> korszak (az évszám-válaszok sem lóghatnak ki belőle), dalfajta (magyar, külföldi, mulatós), körök száma, válaszidő, „előbb csak a zene”, kivetítős mód, és hogy a játékosok telefonján is szólhat-e a dal – ezt mindenki maga kapcsolhatja ki vagy be.</p>
-              <p><b>A kör végén</b> felül a dal (cím, előadó, év, műfaj), alatta a saját eredményed – eltaláltad-e, hányadikként válaszoltál –, és csak utána a teljes táblázat.</p>
-            </div></div>
-          </div>
-        </article>
-
-        <article class="rule reveal" id="dalszoveg" style="--i:5">
-          <h2>
-            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-06">
-              <span class="rule__num" aria-hidden="true">06</span>
-              <span class="rule__title">Kvízcsata – Dalszöveg <small style="font-weight:400;color:var(--ink-3)">(új)</small></span>
-              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-          </h2>
-          <div class="rule__body" id="rule-06" role="region" aria-label="Kvízcsata – Dalszöveg szabályai">
-            <div class="rule__inner"><div class="rule__content">
-              <hr>
-              <p><b>A játék célja:</b> A dalszöveg pár sorából kitalálni, melyik dalról van szó.</p>
-              <p><b>A játék menete:</b><br>
-                1. A szobavezető beállítja, hány sor látszódjon (1–4).<br>
-                2. Minden körben megjelenik néhány egymást követő sor egy dal szövegéből, és négy dalcím közül kell választani. <b>A kérdés alatt nem szól zene.</b><br>
-                3. A megfejtésnél megszólal a dal.</p>
-              <p><b>Pontozás:</b> ugyanaz, mint a Klasszikusban – a gyorsabb jó válasz több pontot ér.</p>
-            </div></div>
-          </div>
-        </article>
-
-        <article class="rule reveal" id="idogep" style="--i:6">
-          <h2>
-            <button class="rule__head" type="button" aria-expanded="false" aria-controls="rule-07">
-              <span class="rule__num" aria-hidden="true">07</span>
-              <span class="rule__title">Kvízcsata – Időgép <small style="font-weight:400;color:var(--ink-3)">(új)</small></span>
-              <svg class="rule__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-          </h2>
-          <div class="rule__body" id="rule-07" role="region" aria-label="Kvízcsata – Időgép szabályai">
-            <div class="rule__inner"><div class="rule__content">
-              <hr>
-              <p><b>A játék célja:</b> A lehető legpontosabban eltalálni, melyik évben jelent meg a dal.</p>
-              <p><b>A játék menete:</b> Szól a dal, és egy csúszkával (vagy a − / + gombokkal) be kell állítani az évet, majd leadni a tippet.</p>
-              <p><b>Pontozás:</b> A pontos év a teljes pontot éri, minden év eltérés 10%-ot von le, 10 év eltérés felett nem jár pont. A gyorsaság legfeljebb 30%-ot számít. A kör végén egy idővonal mutatja, ki mennyire lőtt mellé.</p>
-            </div></div>
-          </div>
-        </article>
-
       </div>
     </div>
   </section>
@@ -257,8 +303,8 @@
     <div class="container">
       <div class="cta-band reveal">
         <h2>Megvan a mód? Jöhet a zene.</h2>
-        <p>Vegyétek elő a paklit, tegyétek a gombot az asztal közepére, és indítsátok el a játékot.</p>
-        <a class="btn btn--lg" href="jatek.html">
+        <p>Nyiss egy szobát, küldd el a kódot a többieknek, és már szól is az első dal.</p>
+        <a class="btn btn--lg" href="kahoot.html">
           Játék indítása
           <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -281,7 +327,7 @@
         <h4>Játék</h4>
         <ul>
           <li><a href="kahoot.html">Kvízcsata</a></li>
-          <li><a href="jatek.html">Kártyás játék</a></li>
+          <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
           <li><a href="szabalyok.html">Játékszabályok</a></li>
           <li><a href="index.html#gyik">Gyakori kérdések</a></li>
         </ul>

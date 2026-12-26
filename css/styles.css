@@ -428,6 +428,8 @@ a{color:inherit}
 /* Szabályok */
 
 .rules{display:grid;gap:16px;max-width:860px;margin-inline:auto}
+.rules__elvalaszto{display:flex;align-items:center;gap:14px;margin-top:18px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.rules__elvalaszto::before,.rules__elvalaszto::after{content:"";flex:1;height:1px;background:var(--line-2)}
 
 .rule{
   border:1px solid var(--line);border-radius:var(--r-lg);
@@ -978,7 +980,7 @@ a{color:inherit}
 
 .jmodok{display:grid;gap:16px}
 @media (min-width:720px){.jmodok{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1040px){.jmodok{grid-template-columns:repeat(6,1fr)}.jmod{grid-column:span 2}.jmod--fo{grid-column:span 4}.jmod--bingo,.jmod--kartya{grid-column:span 3}}
+@media (min-width:1040px){.jmodok{grid-template-columns:repeat(6,1fr)}.jmod{grid-column:span 2}.jmod--fo{grid-column:span 4}.jmod--kartya{grid-column:span 6}}
 
 .jmod{
   position:relative;overflow:hidden;isolation:isolate;
@@ -999,6 +1001,7 @@ a{color:inherit}
 .jmod--ido{--jm:var(--q3)}
 .jmod--bingo{--jm:var(--q2)}
 .jmod--kartya{--jm:var(--accent)}
+.jmod--napi{--jm:#2F6B8F}
 
 .jmod__art{display:grid;place-items:center;width:64px;height:64px;margin-bottom:10px;border-radius:var(--r-md);background:var(--jm);color:#fff}
 .jmod__art--negy{grid-template-columns:1fr 1fr;gap:5px;padding:12px;background:rgba(255,255,255,.1);place-items:stretch}
@@ -1009,7 +1012,7 @@ a{color:inherit}
 .jmod__art--negy i:nth-child(4){background:var(--q3)}
 .jmod--fo .jmod__art--negy{width:96px;height:80px}
 .jmod__art--idezet{font:700 46px/1 Georgia,serif;padding-top:10px}
-.jmod__art--ev{width:auto;padding:0 14px;font:700 28px/64px var(--display);font-variant-numeric:tabular-nums}
+.jmod__art--ev{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;width:auto;padding:0 16px;white-space:nowrap;font:700 28px/1 var(--display);font-variant-numeric:tabular-nums}
 .jmod__art--ev b{opacity:.65;font-weight:700}
 .jmod__art--kerek{border-radius:50%;background:conic-gradient(#C62828 0 72deg,#1565C0 0 144deg,#2E7D32 0 216deg,#F2C318 0 288deg,#E8710A 0);animation:jmodForog 12s linear infinite}
 @keyframes jmodForog{to{transform:rotate(360deg)}}
@@ -1048,4 +1051,50 @@ a{color:inherit}
   .nav__cta{gap:6px}
   .nav__cta .btn{display:none}
   .logo__text{letter-spacing:.16em}
+}
+
+/* Csak az adminoknak (a kártyás játék: a pakli csak nálunk van).
+   Az osztályt a js/fiok.js teszi a <html>-re. */
+html:not(.is-admin) [data-csak-admin]{display:none!important}
+
+/* Becenév a fiókmenüben */
+.becenev{display:grid;gap:6px;margin:2px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.becenev__cim{font-size:13px;font-weight:600;color:var(--ink-2)}
+.becenev__cim small{font-weight:400;color:var(--ink-3)}
+.becenev__sor{display:flex;gap:8px}
+.becenev__mezo{flex:1 1 auto;min-width:0;width:100%;padding:8px 12px;font:inherit;font-size:15px;border-radius:var(--r-sm);border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);outline:none}
+.becenev__mezo:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-wash)}
+.becenev__allapot{margin:0;min-height:1em;font-size:12.5px;color:var(--ink-3)}
+.becenev__allapot:empty{display:none}
+html.is-admin [data-csak-nem-admin]{display:none!important}
+.kartyazar{max-width:640px;margin:24px auto 40px;text-align:center}
+.kartyazar .lead{margin-inline:auto}
+.kartyazar__gombok{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+
+/* Hibás dal jelzése (js/hibajelzes.js) */
+.hjelzes{display:grid;gap:6px;font-size:13px;color:var(--ink-2)}
+.hjelzes__sor{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+.hjelzes__csoport b{color:var(--ink)}
+.hjelzes__gomb{padding:3px 10px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none}
+.hjelzes__gomb:hover:not(:disabled){border-color:var(--ink-3);color:var(--ink)}
+.hjelzes__gomb:disabled{opacity:.6;cursor:default}
+.hjelzes__gomb--admin{border-color:var(--accent);color:var(--accent-deep,var(--accent))}
+.hjelzes__panel{display:grid;gap:6px;justify-items:center;padding:10px;border-radius:var(--r-md);background:var(--paper-3)}
+.hjelzes__panel[hidden]{display:none}
+.hjelzes__kerdes{font-weight:600;color:var(--ink)}
+.hjelzes__valasztok{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.hjelzes__valasztok button{padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.hjelzes__valasztok button:hover:not(:disabled){border-color:var(--accent)}
+.hjelzes__allapot{margin:0;text-align:center;font-size:12.5px}
+.hjelzes__allapot:empty{display:none}
+
+/* Érintőképernyős készülékek (főleg iPhone): a Safari a backdrop-filtert és az
+   elmosott, mozgó rétegeket minden görgetésnél / képkockánál újrarajzolja, ez
+   okozta az akadást. Itt átlátszatlan fejléc, a díszítő lebegések állnak. */
+@media (hover:none) and (pointer:coarse){
+  .site-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--header-bg-stuck)}
+  .hero__glow{filter:none;animation:none}
+  .cta-band::before{animation:none}
+  .hero__logo img,.floatcard--qr,.floatcard--score,.floatdial,.phone,.notfound__code span{animation:none}
+  .kvezetosav--host{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--paper-2)}
 }

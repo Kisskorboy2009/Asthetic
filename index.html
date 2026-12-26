@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Asthetic Game – zenei kvíz és kártyajáték, telefonon és az asztalon</title>
-<meta name="description" content="Az Asthetic zenei társasjáték: Kvízcsata szobákkal és gyorsasági pontozással, vagy QR-kódos kártyák és egy nagy piros gomb. Több mint 1700 dal, böngészőben és Android alkalmazásban.">
+<title>Asthetic Game – zenei kvíz, bingó és napi kihívás</title>
+<meta name="description" content="Az Asthetic zenei társasjáték: Kvízcsata szobákkal és gyorsasági pontozással, Rubik-Bingó és napi kihívás ranglistával. Több mint 2100 dal, böngészőben és Android alkalmazásban.">
 <link rel="canonical" href="https://asthetic.hu/">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Kisskorboy">
@@ -15,13 +15,13 @@
 <meta property="og:site_name" content="Asthetic Game">
 <meta property="og:locale" content="hu_HU">
 <meta property="og:title" content="Asthetic Game – találd ki a dalt 30 másodperc alatt">
-<meta property="og:description" content="Kvízcsata a barátaiddal vagy kártyás játék a fizikai gombbal. Böngészőben és Android alkalmazásban.">
+<meta property="og:description" content="Kvízcsata a barátaiddal, Rubik-Bingó vagy napi kihívás. Böngészőben és Android alkalmazásban.">
 <meta property="og:url" content="https://asthetic.hu/">
 <meta property="og:image" content="https://asthetic.hu/assets/asthetic-logo.png">
 <meta property="og:image:alt" content="Az Asthetic Game logója">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Asthetic Game – találd ki a dalt 30 másodperc alatt">
-<meta name="twitter:description" content="Kvízcsata a barátaiddal vagy kártyás játék a fizikai gombbal.">
+<meta name="twitter:description" content="Kvízcsata a barátaiddal, Rubik-Bingó vagy napi kihívás.">
 <meta name="twitter:image" content="https://asthetic.hu/assets/asthetic-logo.png">
 
 <link rel="icon" href="assets/asthetic-logo.png" sizes="any">
@@ -41,7 +41,7 @@
     {
       "@type":"Game",
       "name":"Asthetic Game",
-      "description":"Zenei társasjáték: Kvízcsata szobákkal és gyorsasági pontozással, vagy QR-kódos kártyák 30 másodperces dalrészletekkel és fizikai Bluetooth-gombbal.",
+      "description":"Zenei társasjáték: Kvízcsata szobákkal és gyorsasági pontozással, Rubik-Bingó és napi kihívás, 30 másodperces dalrészletekkel.",
       "url":"https://asthetic.hu/",
       "inLanguage":"hu",
       "numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":40},
@@ -59,9 +59,7 @@
       "@type":"FAQPage",
       "mainEntity":[
         {"@type":"Question","name":"Kell hozzá internet?","acceptedAnswer":{"@type":"Answer","text":"Igen. A dalok a YouTube-ról szólnak, ezért a játékhoz internetkapcsolat szükséges."}},
-        {"@type":"Question","name":"Kell alkalmazást telepíteni?","acceptedAnswer":{"@type":"Answer","text":"Nem kötelező: minden a böngészőben is fut. Androidra van alkalmazás is, ami magától frissül, és natív Bluetooth-tal kapcsolódik a gombhoz."}},
-        {"@type":"Question","name":"Muszáj a fizikai gomb?","acceptedAnswer":{"@type":"Answer","text":"Nem. A gomb a Villám-Rablás módban teszi izgalmasabbá a játékot, de minden mód játszható a képernyőn lévő Szünet gombbal is."}},
-        {"@type":"Question","name":"Melyik böngészőben működik a gomb?","acceptedAnswer":{"@type":"Answer","text":"A fizikai gomb Web Bluetooth-t használ, ami Chrome és Edge böngészőben érhető el asztali gépen és Androidon. iPhone-on és Safariban nem támogatott."}}
+        {"@type":"Question","name":"Kell alkalmazást telepíteni?","acceptedAnswer":{"@type":"Answer","text":"Nem kötelező: minden a böngészőben is fut. Androidra van alkalmazás is, ami magától frissül."}}
       ]
     }
   ]
@@ -85,8 +83,9 @@
     <ul class="nav__links" id="navLinks">
       <li><a href="#hogyan">Hogyan működik</a></li>
       <li><a href="kahoot.html">Kvízcsata</a></li>
-      <li><a href="jatek.html">Kártyás játék</a></li>
+      <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
       <li><a href="bingo.html">Rubik-Bingó</a></li>
+      <li><a href="napi.html">Napi kihívás</a></li>
       <li><a href="szabalyok.html">Szabályok</a></li>
       <li><a class="nav__app" href="letoltes.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -115,15 +114,15 @@
         <p class="hero__badge"><span class="hero__badgeDot" aria-hidden="true"></span><span data-dalszam>2100+</span> dal · magyar, külföldi, mulatós</p>
         <h1 data-split data-em-from="5">Találd ki a dalt, mielőtt lejár a 30 másodperc.</h1>
         <p class="lead hero__lead">
-          Nyiss egy <b>Kvízcsata</b>-szobát a barátaidnak, vagy tegyétek az asztalra a
-          kártyákat és a nagy piros gombot. Böngészőben és Android alkalmazásban is.
+          Nyiss egy <b>Kvízcsata</b>-szobát a barátaidnak, pörgessetek <b>Rubik-Bingót</b>, vagy
+          mérd össze magad a többiekkel a <b>napi kihívásban</b>. Böngészőben és Android alkalmazásban is.
         </p>
         <div class="hero__actions">
           <a class="btn btn--accent btn--lg" href="kahoot.html">
             Kvízcsata indítása
             <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn--outline btn--lg" href="jatek.html">Kártyás játék</a>
+          <a class="btn btn--outline btn--lg" href="napi.html">Napi kihívás</a>
         </div>
         <a class="hero__app" href="letoltes.html">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.5 19.3 6.6a.5.5 0 0 0-.9-.5l-1.7 3a10.6 10.6 0 0 0-9.4 0l-1.7-3a.5.5 0 1 0-.9.5l1.7 2.9A9.6 9.6 0 0 0 2 17h20a9.6 9.6 0 0 0-4.4-7.5ZM7.5 14.2a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
@@ -172,8 +171,8 @@
   <!-- futószalag -->
   <div class="marquee" aria-hidden="true">
     <div class="marquee__track">
-      <span>Kvízcsata</span><span>Dalszöveg-mód</span><span>Időgép</span><span>Rubik-Bingó</span><span>QR-kártyák</span><span>Villámgomb</span><span>Nyolc téma</span><span>Android app</span>
-      <span>Kvízcsata</span><span>Dalszöveg-mód</span><span>Időgép</span><span>Rubik-Bingó</span><span>QR-kártyák</span><span>Villámgomb</span><span>Nyolc téma</span><span>Android app</span>
+      <span>Kvízcsata</span><span>Dalszöveg-mód</span><span>Időgép</span><span>Rubik-Bingó</span><span>Napi kihívás</span><span>Karácsonyi dalok</span><span>Nyolc téma</span><span>Android app</span>
+      <span>Kvízcsata</span><span>Dalszöveg-mód</span><span>Időgép</span><span>Rubik-Bingó</span><span>Napi kihívás</span><span>Karácsonyi dalok</span><span>Nyolc téma</span><span>Android app</span>
     </div>
   </div>
 
@@ -181,7 +180,7 @@
   <section class="section" id="jatekok">
     <div class="container">
       <div class="section-head section-head--center reveal">
-        <p class="kicker">Öt játék, egy zenetár</p>
+        <p class="kicker">Játékok, egy zenetár</p>
         <h2 class="h2">Válaszd, ahogy ma este kedvetek van</h2>
         <p class="lead">Mind ugyanabból a több mint <span data-dalszam>2100</span> dalból dolgozik – magyar, külföldi és mulatós, 1913-tól napjainkig.</p>
       </div>
@@ -219,7 +218,15 @@
           <span class="jmod__go">Asztalhoz ülök <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
 
-        <a class="jmod jmod--kartya reveal" style="--i:4" href="jatek.html">
+        <a class="jmod jmod--napi reveal" style="--i:4" href="napi.html">
+          <span class="jmod__art jmod__art--ev" aria-hidden="true">12<b>/19</b></span>
+          <span class="jmod__tag">Egyedül · <b>új</b></span>
+          <h3 class="jmod__cim">Napi kihívás</h3>
+          <p class="jmod__le">Minden nap új, mindenkinek ugyanaz a tíz dal. Bejelentkezve elmentjük a pontod, és felkerülsz a napi ranglistára.</p>
+          <span class="jmod__go">Mai kihívás <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+
+        <a class="jmod jmod--kartya reveal" style="--i:5" href="jatek.html" data-csak-admin>
           <span class="jmod__art jmod__art--kartya" aria-hidden="true"><i></i><i></i></span>
           <span class="jmod__tag">Az asztalon · QR-kártyák</span>
           <h3 class="jmod__cim">Kártyás játék</h3>
@@ -256,8 +263,8 @@
       <div class="steps">
         <article class="step reveal" style="--i:0">
           <div class="step__n" aria-hidden="true"></div>
-          <h3 class="h3">Nyiss szobát, vagy olvass be egy kártyát</h3>
-          <p>A Kvízcsatában a többiek a négybetűs kóddal vagy a képernyőn lévő QR-kóddal lépnek be. A kártyás játékban a telefon kamerája felismeri, melyik dal következik.</p>
+          <h3 class="h3">Nyiss szobát</h3>
+          <p>A Kvízcsatában a többiek a négybetűs kóddal vagy a képernyőn lévő QR-kóddal lépnek be. Senkinek nem kell regisztrálnia.</p>
         </article>
         <article class="step reveal" style="--i:1">
           <div class="step__n" aria-hidden="true"></div>
@@ -267,7 +274,7 @@
         <article class="step reveal" style="--i:2">
           <div class="step__n" aria-hidden="true"></div>
           <h3 class="h3">Tippelj – gyorsan</h3>
-          <p>A Kvízcsatában a gyorsabb jó válasz több pontot ér. Az asztalnál a fizikai gombbal állítjátok meg a zenét: aki elsőként csap le, az mondhatja.</p>
+          <p>A gyorsabb jó válasz több pontot ér, a kör végén pedig kiderül, ki mennyire lőtt mellé.</p>
         </article>
       </div>
     </div>
@@ -318,10 +325,10 @@
   </section>
 
   <!-- játékmódok -->
-  <section class="section section--paper2" id="modok">
+  <section class="section section--paper2" id="modok" data-csak-admin>
     <div class="container">
       <div class="section-head section-head--center reveal">
-        <p class="kicker">Kártyás játékmódok</p>
+        <p class="kicker">Kártyás játékmódok · csak nálunk</p>
         <h2 class="h2">Egy pakli, négyféle este</h2>
         <p class="lead">Ugyanazokkal a kártyákkal négy teljesen más játékot játszhattok – a nyugodt idővonal-építéstől a fejvesztett buzzerezésig.</p>
       </div>
@@ -369,7 +376,7 @@
         <div class="appband__text">
           <p class="kicker kicker--light">Android alkalmazás</p>
           <h2>Az Asthetic a zsebedben</h2>
-          <p>Ugyanaz a játék, alkalmazásként: nagy csempés kezdőképernyő, natív Bluetooth a gombhoz, és <b>automatikus frissítés</b> – ha új verzió jön, egy koppintással telepítheted.</p>
+          <p>Ugyanaz a játék, alkalmazásként: nagy csempés kezdőképernyő és <b>automatikus frissítés</b> – ha új verzió jön, egy koppintással telepítheted.</p>
           <div class="appband__actions">
             <a class="btn btn--lg appband__btn" href="https://github.com/Kisskorboy2009/Asthetic/releases/latest/download/asthetic.apk" data-app-letoltes>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -402,21 +409,21 @@
         </div>
         <div class="faq__item">
           <h3><button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-2">Kell alkalmazást telepíteni?</button></h3>
-          <div class="faq__a" id="faq-2" role="region"><div><p>Nem kötelező: minden játék fut a böngészőben is. Androidra viszont van <a href="letoltes.html">alkalmazás</a>, ami kényelmesebb, natív Bluetooth-tal kapcsolódik a gombhoz, és magától szól, ha új verzió érhető el.</p></div></div>
+          <div class="faq__a" id="faq-2" role="region"><div><p>Nem kötelező: minden játék fut a böngészőben is. Androidra viszont van <a href="letoltes.html">alkalmazás</a>, ami kényelmesebb, és magától szól, ha új verzió érhető el.</p></div></div>
         </div>
         <div class="faq__item">
           <h3><button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-3">Hányan játszhatnak a Kvízcsatában?</button></h3>
           <div class="faq__a" id="faq-3" role="region"><div><p>Egy szobába legfeljebb 40-en léphetnek be, mindenki a saját telefonjáról. A szobavezető böngészője vezeti a játékot, ezért neki a játék végéig nyitva kell tartania az oldalt.</p></div></div>
         </div>
-        <div class="faq__item">
+        <div class="faq__item" data-csak-admin>
           <h3><button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-4">Muszáj a fizikai gomb?</button></h3>
           <div class="faq__a" id="faq-4" role="region"><div><p>Nem. A gomb a Villám-Rablás módban adja meg az igazi hangulatot, de minden játékmód végigjátszható a képernyőn lévő Szünet gombbal – vagy a szóköz billentyűvel – is.</p></div></div>
         </div>
-        <div class="faq__item">
+        <div class="faq__item" data-csak-admin>
           <h3><button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-5">Melyik böngészőben működik a gomb?</button></h3>
           <div class="faq__a" id="faq-5" role="region"><div><p>A fizikai gomb Web Bluetooth-on keresztül kapcsolódik, amit a Chrome és az Edge támogat asztali gépen és Androidon. iPhone-on és Safariban ez a technológia nem érhető el, ott a képernyős gombot érdemes használni. Az Android alkalmazásban mindig működik.</p></div></div>
         </div>
-        <div class="faq__item">
+        <div class="faq__item" data-csak-admin>
           <h3><button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-6">Mi történik, ha nem működik a kamera?</button></h3>
           <div class="faq__a" id="faq-6" role="region"><div><p>A kártyás játékban van egy „Link beillesztése” lehetőség: ide bemásolhatod a kártyához tartozó YouTube-linket, és ugyanúgy elindul a 30 másodperces részlet.</p></div></div>
         </div>
@@ -435,7 +442,7 @@
             Kvízcsata indítása
             <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn--lg cta-band__second" href="jatek.html">Kártyás játék</a>
+          <a class="btn btn--lg cta-band__second" href="napi.html">Napi kihívás</a>
         </div>
       </div>
     </div>
@@ -450,14 +457,14 @@
           <span class="logo__mark" aria-hidden="true"></span>
           <span class="logo__text">Asthetic</span>
         </a>
-        <p>Zenei társasjáték Kvízcsatával, QR-kódos kártyákkal, 30 másodperces dalrészletekkel és egy nagy piros gombbal.</p>
+        <p>Zenei társasjáték Kvízcsatával, Rubik-Bingóval és napi kihívással – 30 másodperces dalrészletekből.</p>
       </div>
 
       <div>
         <h4>Játék</h4>
         <ul>
           <li><a href="kahoot.html">Kvízcsata</a></li>
-          <li><a href="jatek.html">Kártyás játék</a></li>
+          <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
           <li><a href="szabalyok.html">Játékszabályok</a></li>
           <li><a href="letoltes.html">Android alkalmazás</a></li>
         </ul>

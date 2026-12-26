@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Napi kihívás – Asthetic Game</title>
+<meta name="description" content="Asthetic napi zenei kihívás: minden nap 10 új kérdés, mindenkinek ugyanaz. Játssz egyedül, és nézd meg, hol állsz a mai ranglistán.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#F7F5F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171B" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/asthetic-logo.png" sizes="any">
+<link rel="apple-touch-icon" href="assets/asthetic-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/temak.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/kahoot.css">
+<link rel="stylesheet" href="css/napi.css">
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light"},F={neon:"Orbitron:wght@500;700;800",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Ugrás a tartalomra</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="container nav">
+    <a class="logo" href="index.html" aria-label="Asthetic Game – főoldal">
+      <span class="logo__mark" aria-hidden="true"></span>
+      <span class="logo__text">Asthetic</span>
+    </a>
+    <ul class="nav__links" id="navLinks">
+      <li><a href="index.html#jatekok">Játékok</a></li>
+      <li><a href="kahoot.html">Kvízcsata</a></li>
+      <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
+      <li><a href="bingo.html">Rubik-Bingó</a></li>
+      <li><a href="napi.html" aria-current="page">Napi kihívás</a></li>
+      <li><a href="szabalyok.html">Szabályok</a></li>
+      <li><a class="nav__app" href="letoltes.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Android app</a></li>
+    </ul>
+    <div class="nav__cta">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Téma választása" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.2-1-1.6-1-2.8 0-1 .8-1.7 1.9-1.7h2.1a3.6 3.6 0 0 0 3.6-3.6C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="navLinks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="section section--tight kmain nmain">
+  <div class="container">
+
+    <!-- kezdőlap: a mai téma és a ranglista -->
+    <section class="nnezet" id="nv-start">
+      <div class="nwrap">
+        <div class="khero nhero">
+          <p class="kicker">Napi kihívás</p>
+          <h1 class="khero__cim" id="nTema">Betöltés…</h1>
+          <p class="lead" id="nLeiras"></p>
+          <p class="ninfo" id="nInfo"></p>
+        </div>
+        <div class="kcard nkartya">
+          <p class="nallapot" id="nAllapot"></p>
+          <div class="ngombok">
+            <button class="btn btn--accent btn--lg" id="nIndit" type="button" disabled>Indulás</button>
+            <button class="btn btn--outline btn--lg" id="nBelepes" type="button" data-napi-belepes hidden>Bejelentkezés Google-fiókkal</button>
+          </div>
+        </div>
+        <section class="kcard nrang" aria-labelledby="nRangCim">
+          <h2 class="h3" id="nRangCim">Mai ranglista</h2>
+          <div id="nRang"><p class="nrang__ures">Betöltés…</p></div>
+        </section>
+        <p class="nlab">Minden nap éjfélkor új kihívás. A hét témái: hétfő oldschool, kedd magyar, szerda dalszöveg, csütörtök Időgép, péntek külföldi, szombat mulatós, vasárnap vegyes – decemberben karácsonyi napokkal.</p>
+      </div>
+    </section>
+
+    <!-- játék -->
+    <section class="nnezet" id="nv-jatek" hidden>
+      <div class="nwrap">
+        <div class="nfej">
+          <span class="nfej__sorszam" id="nSorszam">1/10</span>
+          <span class="nfej__gyak" id="nGyakorlas" hidden>gyakorlás</span>
+          <button class="nzene" id="nZeneGomb" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/></svg><span>Zene: be</span>
+          </button>
+          <span class="nfej__pont"><b id="nPont">0</b> pont</span>
+        </div>
+        <div class="nido"><i id="nIdo"></i></div>
+        <div class="khang" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div>
+        <h2 class="nkerdes" id="nKerdes"></h2>
+        <p class="ntoltes" id="nToltes" hidden>Indul a zene…</p>
+        <button class="btn btn--outline btn--sm nhanggomb" id="nHangGomb" type="button" hidden>Nem szól? Koppints ide</button>
+        <div class="nfeladvany" id="nFeladvany"></div>
+        <div class="kcard nvissza" id="nVisszajelzes" hidden aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- vége -->
+    <section class="nnezet" id="nv-vege" hidden>
+      <div class="nwrap">
+        <div class="kcard nvege">
+          <p class="kicker">A mai eredményed</p>
+          <p class="nvege__pont"><b id="nVegePont">0</b> pont</p>
+          <p class="nvege__jo" id="nVegeJo"></p>
+          <div class="nvege__sor" id="nVegeSor" aria-hidden="true"></div>
+          <p class="nallapot" id="nMentes"></p>
+          <div class="ngombok">
+            <button class="btn btn--accent" id="nMegoszt" type="button">Megosztás</button>
+            <button class="btn btn--outline" id="nVegeBelepes" type="button" data-napi-belepes hidden>Bejelentkezés és mentés</button>
+            <button class="btn btn--ghost" id="nUjra" type="button">Vissza a kezdéshez</button>
+          </div>
+        </div>
+        <section class="kcard nrang">
+          <h2 class="h3">Mai ranglista</h2>
+          <div id="nVegeRang"></div>
+        </section>
+      </div>
+    </section>
+
+    <div class="kvideo" aria-hidden="true"><div id="nYtFrame"></div></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span id="year">2026</span> Asthetic Game</span>
+      <a class="maker" href="https://kisskorboy.hu/" target="_blank" rel="noopener">
+        <span class="maker__dot" aria-hidden="true"></span>
+        Az oldalt készítette: <b>Kisskorboy</b>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore-compat.js" defer></script>
+
+<script src="js/vendor/capacitor.js" defer></script>
+<script src="js/config.js" defer></script>
+<script src="js/fiok.js" defer></script>
+<script src="js/dalok.js" defer></script>
+<script src="adatbazis/question_engine.js" defer></script>
+<script src="js/jatekmotor.js" defer></script>
+<script src="js/dalszoveg.js" defer></script>
+<script src="js/hibajelzes.js" defer></script>
+<script src="js/effektek.js" defer></script>
+<script src="js/app-shell.js" defer></script>
+<script src="js/site.js" defer></script>
+<script src="js/frissites.js" defer></script>
+<script src="js/napi.js" defer></script>
+</body>
+</html>

@@ -275,7 +275,7 @@
           vegeredmeny: null,
           valaszoltakSzama: 0,
           // A már lejátszott dalok kimaradnak – az új menetben friss dalok jönnek.
-          jatekosok: (szoba.jatekosok || []).map((j) => ({ ...j, pont: 0 })),
+          jatekosok: (szoba.jatekosok || []).map(motor().nullaz),
           frissitve: FS().most(),
         });
       });
@@ -324,7 +324,7 @@
 
       if (inditas) {
         kor = 0;
-        jatekosok = jatekosok.map((j) => ({ ...j, pont: 0 }));
+        jatekosok = jatekosok.map(motor().nullaz);
       }
       if (kidobas) {
         const titkos = await tr.get(titkosHiv);
@@ -340,9 +340,7 @@
       }
 
       const vege = (szobaAllapot) => {
-        const vegeredmeny = motor().jatszok(szobaAllapot.jatekosok)
-          .map((j) => ({ id: j.id, nev: j.nev, kep: j.kep || null, pont: j.pont || 0 }))
-          .sort((a, b) => b.pont - a.pont);
+        const vegeredmeny = motor().vegeredmeny(szobaAllapot.jatekosok);
         tr.update(hiv, {
           allapot: 'vege',
           kerdes: null,
@@ -424,6 +422,7 @@
       ev: dal.year,
       videoId: dal.videoId,
       mufaj: dal.mufaj || null,
+      nyelv: dal.nyelv || null,
       szereplok: dal.szereplok || null,
     };
   }
@@ -500,6 +499,7 @@
         idoKeret,
         szoba.beallitas.alappont,
         mod,
+        szoba.beallitas.sorozatBonusz,
       );
 
       tr.update(hiv, {

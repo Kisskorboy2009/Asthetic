@@ -48,6 +48,7 @@ function normalize(s) {
 // kategória (magyar / külföldi / mulatós)
 
 function kategoria(song) {
+  if (song.mufaj === 'Karácsonyi') return 'karacsonyi';
   if (song.mufaj === 'Mulatós') return 'mulatos';
   return song.nyelv === 'hu' ? 'magyar' : 'kulfoldi';
 }

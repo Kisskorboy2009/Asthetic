@@ -249,15 +249,7 @@
   white-space: nowrap;
   vertical-align: bottom;
 }
-/* A két táblázatnak külön oszlopszélesség kell: a kör eredményének négy,
-   a végeredménynek három oszlopa van. Amíg közösek voltak, a végeredmény
-   "Pont" oszlopa a négyoszlopos 16%-ot kapta, és a pontszám kettétört
-   (a 15895-ből "1589 / 5" lett). */
-.is-app .ktabla--kor th:nth-child(1) { width: 30%; }
-.is-app .ktabla--kor th:nth-child(2) { width: 32%; }
-.is-app .ktabla--kor th:nth-child(3) { width: 16%; }
-.is-app .ktabla--kor th:nth-child(4) { width: 22%; }
-
+/* Rögzített oszlopszélesség a végeredménynek: így a pontszám nem törik ketté. */
 .is-app .ktabla--vege th:nth-child(1) { width: 14%; }
 .is-app .ktabla--vege th:nth-child(2) { width: 56%; }
 .is-app .ktabla--vege th:nth-child(3) { width: 30%; }
@@ -474,3 +466,5 @@
 }
 button.appCsempe { width: 100%; font: inherit; text-align: left; cursor: pointer; }
 .appCsempek--racs .appCsempe:nth-child(n) { animation-delay: calc(var(--i, 0) * 60ms); }
+
+.appFiokLap__link { color: var(--accent-ink, var(--accent)); font-weight: 600; font-size: 15px; text-decoration: none; }
