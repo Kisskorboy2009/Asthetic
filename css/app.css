@@ -20,6 +20,9 @@
   -webkit-touch-callout: none;
 }
 
+/* Nagyra állított rendszerbetűnél a gombfelirat inkább törjön, mint kilógjon. */
+.is-app .btn { max-width: 100%; white-space: normal; line-height: 1.25; text-align: center; }
+
 /* Beviteli mezőkben azért maradjon kijelölhető a szöveg. */
 .is-app input,
 .is-app textarea {
@@ -141,6 +144,7 @@
   :root:not([data-theme="light"]) .appHome__logo { filter: invert(1); }
 }
 .appHome__nev {
+  overflow-wrap: anywhere;
   font-family: var(--display);
   font-size: 30px;
   font-weight: 600;
@@ -152,7 +156,8 @@
   margin-top: 4px;
 }
 
-.appCsempek { display: grid; gap: 13px; }
+.appCsempek { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
+.appCsempe > span { min-width: 0; }
 
 .appCsempe {
   display: flex;
@@ -441,7 +446,10 @@
   color: var(--ink-3);
 }
 .appHome__fej + .appCsoport { margin-top: 4px; }
-.appCsempek--racs { grid-template-columns: 1fr 1fr; gap: 12px; }
+.appCsempek--racs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.appCsempek--racs .appCsempe > * { max-width: 100%; }
+.appCsempe__cim, .appCsempe__alcim { overflow-wrap: anywhere; hyphens: auto; }
+.is-app h1, .is-app h2, .is-app h3, .is-app p, .is-app label, .is-app .kmod > span { overflow-wrap: break-word; min-width: 0; }
 .appCsempe--nagy {
   flex-direction: column; align-items: flex-start; gap: 6px;
   padding: 16px 15px 17px;
@@ -467,4 +475,5 @@
 button.appCsempe { width: 100%; font: inherit; text-align: left; cursor: pointer; }
 .appCsempek--racs .appCsempe:nth-child(n) { animation-delay: calc(var(--i, 0) * 60ms); }
 
-.appFiokLap__link { color: var(--accent-ink, var(--accent)); font-weight: 600; font-size: 15px; text-decoration: none; }
+/* Az --accent-ink a kiemelőszínű gombokon LÉVŐ szöveg színe, ide nem való: sötét témában olvashatatlan. */
+.appFiokLap__link { padding: 6px 0; color: var(--accent-deep); font-weight: 600; font-size: 15px; text-decoration: none; }

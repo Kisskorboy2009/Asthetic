@@ -810,6 +810,7 @@ function rajzolVege() {
   }
   dijakRajzol(v);
   const dobogoSorrend = [1, 0, 2];
+  $('vDobogo').style.gridTemplateColumns = v.length === 1 ? 'minmax(0, 240px)' : '';
   $('vDobogo').innerHTML = dobogoSorrend
     .filter((i) => v[i])
     .map((i) => `

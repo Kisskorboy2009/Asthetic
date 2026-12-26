@@ -41,9 +41,6 @@ const MASOLANDO = [
   'adatbazis/mufajok.js',
 ];
 
-// Az admin oldal csak a weboldalon van.
-const CSAK_WEB = ['admin.html', 'js/admin.js', 'css/admin.css', 'adatbazis/nyelv_felismeres.js', 'adatbazis/mufajok.js'];
-
 const OLDALAK = ['admin', 'bingo', 'napi', 'index', 'jatek', 'kahoot', 'szabalyok', 'adatvedelem', 'feltetelek', 'letoltes', '404'];
 
 function masol(honnan, hova) {
@@ -121,7 +118,6 @@ async function main() {
     if (uj !== eredeti) fs.writeFileSync(fajl, uj);
   }
 
-  if (!WEB) for (const nev of CSAK_WEB) fs.rmSync(path.join(CEL, nev), { force: true });
   await tomorit({ tisztaUrl: WEB });
 
   console.log(`${path.basename(CEL)}/ elkészült – ${db} elem, ${dalokSzama} dal, tömörítve.`);

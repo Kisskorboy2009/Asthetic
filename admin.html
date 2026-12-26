@@ -82,7 +82,7 @@
 
       <div class="kcard ajelzesek" id="jelzesek" hidden>
         <div class="ajelzesek__fej">
-          <h2 class="h3">Hibajelzések <span class="amentes__db" id="jelzesDb"></span></h2>
+          <h2 class="h3">Hibajelzések <span class="amentes__db" id="jelzesDb" hidden></span></h2>
           <button class="btn btn--ghost btn--sm" id="jelzesFrissitBtn" type="button">Frissítés</button>
         </div>
         <p class="ajelzesek__le">Amit a játékosok (vagy ti) a kör végén „Hibás?” gombbal jeleztek. Az „Átrakom” azonnal átállítja a dal csoportját – utána ments. A jelzés a mentéskor törlődik.</p>
@@ -285,8 +285,10 @@
 <script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore-compat.js" defer></script>
+<script src="js/vendor/capacitor.js" defer></script>
 <script src="js/config.js" defer></script>
 <script src="js/fiok.js" defer></script>
+<script src="js/app-shell.js" defer></script>
 <script src="js/site.js" defer></script>
 <script src="js/dalok.js" defer></script>
 <script src="adatbazis/nyelv_felismeres.js" defer></script>

@@ -123,6 +123,12 @@
 #tomegSav:not([hidden]) ~ #mentesSav { display: none; }
 .adelete { color: var(--bad); }
 
+/* az alkalmazásban nincs webes fejléc, alul viszont ott a fülsor */
+.is-app .asav { top: calc(54px + env(safe-area-inset-top)); }
+.is-app .amuvelet { bottom: calc(82px + env(safe-area-inset-bottom)); }
+.is-app .van-sav { padding-bottom: 190px; }
+.is-app #letoltBtn { display: none; }   /* a fájlmentés a beépített böngészőben nem működik */
+
 /* kis lejátszó */
 .alejatszo { position: fixed; right: 16px; bottom: 16px; z-index: 65; width: 340px; max-width: calc(100vw - 32px); border-radius: var(--r-md); overflow: hidden; background: var(--paper-2); border: 1px solid var(--line-2); box-shadow: var(--shadow-lg); }
 .alejatszo__fej { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; font-size: 13.5px; font-weight: 600; }
@@ -141,7 +147,7 @@
   .amuvelet { left: 12px; right: 12px; transform: none; width: auto; flex-wrap: wrap; padding: 10px 12px; }
   .amuvelet > b, #valtozasDb { flex: 1 1 100%; }
   .amuvelet .kinput { flex: 1 1 40%; }
-  .amuvelet .btn { flex: 1 1 0; }
+  .amuvelet .btn { flex: 1 0 auto; }
   .asav .asav__rend { flex: 1 1 0; min-width: 0; padding-inline: 12px; }
   .atalalatSor .atalalat { display: none; }
   .alejatszo { left: 16px; right: 16px; width: auto; bottom: auto; top: 76px; }

@@ -640,8 +640,16 @@ a{color:inherit}
 }
 
 /* A hosszabb menü szűkebb asztali szélességen is férjen ki. */
-@media (max-width:1240px) and (min-width:1101px){
-  .nav__links a{padding:9px 10px;font-size:14px}
+@media (max-width:1400px) and (min-width:1101px){
+  .nav{gap:12px}
+  .nav__links{gap:2px}
+  .nav__links a{padding:9px 8px;font-size:14px}
+  .nav .logo__text{letter-spacing:.06em}
+}
+/* A Pixel téma betűje jóval szélesebb a többinél. */
+@media (min-width:1101px){
+  :root[data-tema="pixel"] .nav .logo__text{font-size:12px;letter-spacing:.02em}
+  :root[data-tema="pixel"] .nav__links a{padding-inline:7px;font-size:14px}
 }
 
 /* Hero */
@@ -888,9 +896,9 @@ a{color:inherit}
 
 /* Letöltés oldal */
 
-.dl{display:grid;gap:clamp(30px,5vw,60px);align-items:center;padding:clamp(40px,6vw,80px) 0 clamp(30px,4vw,50px)}
-@media (min-width:900px){.dl{grid-template-columns:1.1fr .9fr}}
-.dl h1{font-size:clamp(36px,5.6vw,58px);margin-bottom:16px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(30px,5vw,60px);align-items:center;padding:clamp(40px,6vw,80px) 0 clamp(30px,4vw,50px)}
+@media (min-width:900px){.dl{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.dl h1{overflow-wrap:break-word;hyphens:auto;font-size:clamp(36px,5.6vw,58px);margin-bottom:16px}
 .dl__actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:28px}
 .dl__verzio{
   display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;padding:0;list-style:none;
@@ -921,9 +929,9 @@ a{color:inherit}
 .dl__lepesek h3{font-size:19px;margin-bottom:6px}
 .dl__lepesek p{margin:0;color:var(--ink-2);font-size:15px}
 
-.dl__info{display:grid;gap:18px;margin-top:22px}
-@media (min-width:760px){.dl__info{grid-template-columns:1fr 1fr}}
-.dl__doboz{padding:24px;border-radius:var(--r-lg);background:var(--paper-2);border:1px solid var(--line)}
+.dl__info{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:22px}
+@media (min-width:760px){.dl__info{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.dl__doboz{padding:24px;overflow-wrap:break-word;border-radius:var(--r-lg);background:var(--paper-2);border:1px solid var(--line)}
 .dl__doboz h3{font-size:19px;margin-bottom:10px}
 .dl__doboz p,.dl__doboz li{color:var(--ink-2);font-size:15px}
 .dl__doboz p{margin:0 0 10px}

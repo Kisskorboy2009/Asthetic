@@ -38,6 +38,8 @@
 
   const fiok = () => window.AstheticFiok || null;
   const adminE = () => Boolean(fiok() && fiok().admin);
+  // Az alkalmazásban a böngészőben nyílik: helyben megnyitva kilépnénk a futó játékból.
+  const adminLink = (id) => `${window.ASTHETIC && window.ASTHETIC.natív ? 'https://asthetic.hu/admin' : 'admin.html'}?dal=${encodeURIComponent(id)}`;
 
   /** A dal csoportja, egy „rossz helyen van?” gomb, és adminnak egy javítás-link. */
   function gombHtml(dal) {
@@ -48,7 +50,7 @@
       <div class="hjelzes__sor">
         <span class="hjelzes__csoport">Csoport: <b>${szoveg(CSOPORTOK[kat])}</b>${dal.mufaj ? ` · ${szoveg(dal.mufaj)}` : ''}</span>
         <button type="button" class="hjelzes__gomb" data-hj-nyit ${mar ? 'disabled' : ''}>${mar ? 'Jelezve ✓' : 'Hibás?'}</button>
-        ${adminE() ? `<a class="hjelzes__gomb hjelzes__gomb--admin" href="admin.html?dal=${encodeURIComponent(dal.id)}" target="_blank" rel="noopener">Javítás</a>` : ''}
+        ${adminE() ? `<a class="hjelzes__gomb hjelzes__gomb--admin" href="${adminLink(dal.id)}" target="_blank" rel="noopener">Javítás</a>` : ''}
       </div>
       <div class="hjelzes__panel" hidden>
         <span class="hjelzes__kerdes">Hova való ez a dal?</span>

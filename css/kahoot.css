@@ -694,7 +694,7 @@
 
 /* dobogó */
 
-.kdobogo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; margin-bottom: 26px; }
+.kdobogo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: center; gap: 12px; align-items: end; margin-bottom: 26px; }
 .kdobogo__oszlop { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
 .kdobogo__fej { text-align: center; padding: 0 4px 10px; }
 .kdobogo__hely {
