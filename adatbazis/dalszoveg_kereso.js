@@ -17,7 +17,7 @@ const DALOK = path.resolve(kapcsolo('dalok') || path.join(__dirname, 'songs.json
 const GYORSITOTAR = path.join(__dirname, 'dalszoveg_azonositok.json');
 const MIND = process.argv.includes('--mind');
 const PARHUZAMOS = 4;
-const UA = 'Asthetic dalszoveg-kereso (https://asthetic.hu)';
+const UA = process.env.KERESO_UA || 'Asthetic dalszoveg-kereso (https://asthetic.hu)';
 
 const normalizal = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/\s*[(\[][^)\]]*[)\]]/g, ' ').replace(/\s+-\s+.*$/, '')

@@ -124,4 +124,6 @@ async function main() {
   fs.writeFileSync(path.join(__dirname, 'link_javaslatok.json'), JSON.stringify(eredmeny, null, 2));
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
+
+module.exports = { keres, pont, beagyazhato, magyarorszagon, hosszMp, eloadok, norm };

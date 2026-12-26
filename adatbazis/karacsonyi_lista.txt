@@ -1,0 +1,274 @@
+# Karácsonyi dalok - a Christmas.xlsx (2026-12-26) alapján, megtisztítva.
+# excel-sor | előadó | cím | év (üres: a felvétel ℗ éve) | nyelv | videó (csak ha kézzel kell megadni)
+# A "-" kezdetű sorok ugyanannak a felvételnek a második kiadásai, ezek kimaradnak.
+2|Kay Starr|(Everybody's Waitin' For) The Man with the Bag|1950
+3|Perry Como|(There's No Place Like) Home for the Holidays|1954
+4|The Pretenders|2000 Miles|1983
+5|Beau Dommage|23 décembre|1974
+6|Destiny's Child|8 Days of Christmas|1999
+7|Jethro Tull|A Christmas Song|1968
+8|Kormorán|A három királyok Napkeletről||hu
+9|Burl Ives|A Holly Jolly Christmas|1964
+10|Sabrina Carpenter|A Nonsense Christmas|2022
+11|Soltész Rezső|A szeretet ünnepén||hu
+12|Zséda|A szürke patás||hu
+13|Nox|A tél dala||hu
+14|Queen|A Winter's Tale|1995
+15|Csondor Kata|Add tovább||hu
+16|Koncz Zsuzsa & Fonográf|Adjon az Isten|1975|hu|pgXVWXQI2v8
+17|Piramis|Ajándék||hu
+18|Darlene Love|All Alone on Christmas|1992
+19|Mariah Carey|All I Want for Christmas Is You|1994
+20|The Beatles|All You Need Is Love|1967
+21|Friderika|Ámen halleluja||hu
+22|Josh Groban & Brian McKnight|Angels We Have Heard on High|2007
+23|Franz Schubert|Ave Maria|1994||tDQj7j-xogM
+24|Margaret Whiting & Johnny Mercer|Baby, It's Cold Outside|1949
+25|Esther Williams & Ricardo Montalban|Baby, It's Cold Outside|1949||g0d0c93BcY8
+26|Benedekffy Katalin|Békés legyen a karácsony||hu
+27|Josh Groban|Believe|2004
+28|Koncz Zsuzsa|Betlehemi királyok||hu
+29|Damien Robitaille|Bientôt ce sera Noël|
+30|Elvis Presley|Blue Christmas|1957
+31|Első Emelet|Boldog karácsonyt||hu
+32|Zeneker Team|Boldog karácsonyt!||hu
+33|La Compagnie Créole|Bons baisers de Fort-de-France|1983
+34|Mykola Leontovych|Carol of the Bells|1916
+35|Rock et Belles Oreilles|C'est nono Noël|
+36|The Supremes|Children's Christmas Song|1965
+37|Darlene Love|Christmas (Baby Please Come Home)|1963
+38|Tom Petty and the Heartbreakers|Christmas All Over Again|1992
+39|Canned Heat|Christmas Blues|1968
+40|Trans-Siberian Orchestra|Christmas Eve / Sarajevo 12/24|1996
+41|Run-D.M.C.|Christmas in Hollis|1987
+42|Backstreet Boys|Christmas in New York|2022
+43|Colbie Caillat|Christmas in the Sand|2012
+44|Billy Mack|Christmas Is All Around|2003
+45|Barry Manilow|Christmas Is Just Around the Corner|2008
+46|Billy Squier|Christmas Is the Time to Say "I Love You"|1981
+47|Serena Ryder|Christmas Kisses|2018
+48|Coldplay|Christmas Lights|2010
+49|Laufey|Christmas Magic|2024
+50|Sabrina Carpenter|Christmas the Whole Year Round|2017
+51|Gloria Estefan|Christmas Through Your Eyes|1992
+52|Bryan Adams|Christmas Time|1985
+53|The Darkness|Christmas Time (Don't Let the Bells End)|2003
+54|Taylor Swift|Christmas Tree Farm|2019
+55|Carpenters|Christmas Waltz|1978
+56|Ava Max|Christmas Without You|2020
+57|The Waitresses|Christmas Wrapping|1981
+58|Michael Bublé|Cold December Night|2011
+59|Katy Perry|Cozy Little Christmas|2018
+60|Animal Cannibals|Csak karácsony||hu
+61|Király Viktor|Csendes éj||hu
+62|Bagossy Brothers Company|Csillagocska||hu
+63|OneRepublic|Dear Santa|2023
+64|Bojtorján|December végén||hu
+65|Cher|DJ Play a Christmas Song|2023
+66|Band Aid|Do They Know It's Christmas?|1984
+67|Whitney Houston|Do You Hear What I Hear?|1987
+68|Kristen Bell|Do You Want to Build a Snowman?|2013
+69|The Killers|Don't Shoot Me Santa|2007
+70|Chris Rea|Driving Home for Christmas|1986
+-71
+72|Cyndi Lauper|Early Christmas Morning|1998
+73|Kylie Minogue|Every Day's Like Christmas|2015
+74|Bündock|Fa La La|
+75|The Pogues & Kirsty MacColl|Fairytale of New York|1987
+76|The Kinks|Father Christmas|1977
+77|TNT|Fehér karácsony||hu
+78|Kiskalász zenekar|Fel nagy örömre||hu
+79|Cseh Tamás|Fel nagy örömre!||hu
+80|José Feliciano|Feliz Navidad|1970
+81|Fenyő Miklós|Fenyő nélkül nincs karácsony||hu
+82|M.A.R.K.|Földre tévedt angyal||hu
+83|Gene Autry|Frosty the Snowman|1950
+84|Paul Simon|Getting Ready for Christmas Day|2010
+85|Pentatonix|God Rest Ye Merry Gentlemen|2016
+86|Pintér Béla|Gyere el a jászolhoz!||hu
+87|V'Moto-Rock|Gyertyák||hu
+88|Neoton Família|Ha elmúlik karácsony||hu
+89|John Lennon & Yoko Ono|Happy Xmas (War Is Over)|1971||8gWHlHWIaRQ
+-90
+91|Dolly Parton|Hard Candy Christmas|1982
+92|Judy Garland|Have Yourself a Merry Little Christmas|1944
+93|Frank Sinatra|Have Yourself a Merry Little Christmas|1957
+94|Elvis Presley|Here Comes Santa Claus|1957
+95|Gene Autry|Here Comes Santa Claus|1947
+96|Gwen Stefani|Here This Christmas|2020
+97|Varga Feri & Balássy Betty|Holnap itt a karácsony||hu
+98|Kaláka|Hópihe karácsony||hu
+99|Gwen Stefani|Hot Cocoa|2024
+100|Gáspár Laci|Hull a hó||hu
+101|The Jackson 5|I Saw Mommy Kissing Santa Claus|1970
+102|Gayla Peevey|I Want a Hippopotamus for Christmas|1953
+103|Jon Bon Jovi|I Wish Everyday Could Be Like Christmas|1992
+104|Wizzard|I Wish It Could Be Christmas Everyday|1973
+105|blink-182|I Won't Be Home for Christmas|2001
+106|Bing Crosby|I'll Be Home for Christmas|1943
+107|Fall Out Boy|It Feels Like Christmas|
+108|Felice Taylor|It May Be Winter Outside (But in My Heart It's Spring)|1966
+109|Perry Como|It's Beginning to Look a Lot Like Christmas|1951
+110|Jewel|It's Christmas Time|
+111|Backstreet Boys|It's Christmas Time Again|2012
+112|Dana|It's Gonna Be a Cold, Cold Christmas|1975
+113|Norah Jones|It's Not Christmas 'Til You Come Home|2021
+114|Andy Williams|It's the Most Wonderful Time of the Year|1963
+115|Bencsik Tamara|Itt a karácsony||hu
+116|Bobby Helms|Jingle Bell Rock|1957||ZnDmmiiFSUU
+117|Frank Sinatra|Jingle Bells|1957
+118|Nat King Cole|Joy to the World|1960
+119|Villeray|Joyeux Noël et bonne année!|
+120|Budapest Bár|Jön a fehér karácsony||hu
+121|Kökény Attila|Karácsony||hu
+122|Cseh Tamás|Karácsony||hu
+123|Kormorán|Karácsony édes ünnepén||hu|oIj3RjYsOQw
+124|Bodnár Attila|Karácsony éj||hu
+125|Daavid|Karácsony éjjel||hu
+126|Bojtorján|Karácsony este||hu
+127|4Bards|Karácsony másnapján||hu
+128|Rúzsa Magdolna|Karácsony mindenhol||hu
+129|Sihell Vanessza|Karácsony napja van||hu
+130|Halász Judit|Karácsony ünnepén||hu
+131|Komár László|Karácsony ünnepén||hu
+132|Gryllus Vilmos|Karácsonyi angyalok||hu
+133|Fonográf|Karácsonyi dal||hu
+134|Dancs Annamari|Karácsonyi dal||hu
+135|Dolly Roll|Karácsonyi képeslap||hu
+136|Zalatnay Sarolta|Karácsonyi kívánság||hu
+137|Zorán|Kell ott fenn egy ország||hu
+138|Farkasházi Réka és a Tintanyúl|Kis karácsonyi ének||hu
+139|Crystal|Kiskarácsony, nagykarácsony||hu
+140|Piramis|Kívánj igazi ünnepet||hu
+141|Wham!|Last Christmas|1984
+142|La Bolduc|Le jour de l'an|1930
+143|Boum Ding Band|Le Père Noël c't'un Québécois|
+144|La Bottine Souriante|Le réveillon du jour de l'an|
+145|Les Classels|Le sentier de neige|1964
+146|Radics Gigi|Legyen az ünnep végtelen||hu
+147|Republic|Legyen neked karácsony!||hu
+148|Katona Klári|Legyen ünnep||hu
+149|Renée Martel|Les enfants oubliés|
+150|Boyz II Men|Let It Snow|1993
+151|Dean Martin|Let It Snow! Let It Snow! Let It Snow!|1959
+152|Jonas Brothers|Like It's Christmas|2019
+153|The Beach Boys|Little Saint Nick|1963
+154|Mud|Lonely This Christmas|1974
+155|Kerozin|Ma nincs balhé, ma karácsony van||hu
+156|Robert Charlebois|Marie-Noël|
+157|Michael English|Mary, Did You Know?|1991
+158|Boney M.|Mary's Boy Child / Oh My Lord|1978
+-159
+160|Bing Crosby & The Andrews Sisters|Mele Kalikimaka|1950
+161|Ringató Együttes|Mennyből az angyal||hu
+162|Ed Sheeran & Elton John|Merry Christmas|2021
+163|Ramones|Merry Christmas (I Don't Want to Fight Tonight)|1987
+164|The Salsoul Orchestra|Merry Christmas All|1976
+165|Bruce Springsteen|Merry Christmas Baby|1986
+166|Johnny Moore's Three Blazers|Merry Christmas Baby|1947
+167|Shakin' Stevens|Merry Christmas Everyone|1985
+168|*NSYNC|Merry Christmas, Happy Holidays|1998
+169|Slade|Merry Xmas Everybody|1973
+170|Farkasházi Réka és a Tintanyúl|Mézeskalács||hu
+171|Justin Bieber|Mistletoe|2011
+172|Cliff Richard|Mistletoe and Wine|1988
+173|AC/DC|Mistress for Christmas|1990
+174|Bruno Pelletier|Mon beau sapin|
+175|Erica C.|Mr. Hóember||hu
+176|Bob Dylan|Must Be Santa|2009
+177|The Partridge Family|My Christmas Card to You|1971
+178|The Supremes|My Favorite Things|1965
+179|Jessica Simpson|My Only Wish|2010
+180|Britney Spears|My Only Wish (This Year)|2000
+181|Lóci Játszik|Nekem a karácsony||hu
+182|Pyotr Ilyich Tchaikovsky|Dance of the Sugar Plum Fairy|1960
+183|Tino Rossi|Noël c'est l'amour|
+184|Les Trois Accords|Noël est arrivé|
+185|Muriel Millard|Nos vieilles maisons|
+186|Art Mooney & Barry Gordon|Nuttin' for Christmas|1955
+187|Honeybeast|Nyakamon az ünnep||hu
+188|Céline Dion|O Holy Night|1998
+189|Twisted Sister|Oh Come All Ye Faithful|2006
+190|Mariah Carey, Ariana Grande & Jennifer Hudson|Oh Santa!|2020
+191|Robby Johnson|Oh! Santa, Please|
+192|Leona Lewis|One More Sleep|2013
+193|Whitney Houston|One Wish (For Christmas)|2003
+194|Dupla KáVé|Pásztorok, pásztorok||hu
+195|Tino Rossi|Petit Papa Noël|1946
+196|Charles Brown|Please Come Home for Christmas|1960
+197|Eagles|Please Come Home for Christmas|1978
+198|Kacey Musgraves|Ribbons and Bows|2016
+199|Brenda Lee|Rockin' Around the Christmas Tree|1958
+-200
+201|Gene Autry|Rudolph the Red-Nosed Reindeer|1949
+202|Chuck Berry|Run Rudolph Run|1958
+203|Eartha Kitt|Santa Baby|1953
+-204
+205|Bruce Springsteen|Santa Claus Is Comin' to Town|1975
+206|The Jackson 5|Santa Claus Is Coming to Town|1970
+207|Hilary Duff|Santa Claus Lane|2002
+208|Ariana Grande|Santa Tell Me|2014
+209|Kelly Clarkson & Ariana Grande|Santa, Can't You Hear Me|2021
+210|Sia|Santa's Coming for Us|2017
+211|Train|Shake Up Christmas|2010
+212|Frank Sinatra|Silent Night|1957
+213|Dean Martin|Silver Bells|1966
+214|Zámbó Jimmy|Sírj a vállamon||hu
+215|The Ronettes|Sleigh Ride|1963
+216|Leon Russell|Slipping into Christmas|1972
+217|Leslie Odom Jr.|Snow|2020
+218|Sia|Snowman|2017
+219|Stevie Wonder|Someday at Christmas|1967
+220|Sarah McLachlan|Song for a Winter's Night|1994
+221|Elton John|Step into Christmas|1973
+-222
+223|Baby Gabi|Suhan a szánkó||hu
+224|Szekeres Adrien|Száncsengő csilingel||hu
+225|Sztojka Tibi|Szent karácsony éjjel||hu
+226|Happy Gang|Szentkarácsony||hu
+227|Zámbó Jimmy|Szentkarácsony éjjel||hu
+228|Dolly Roll|Szép boldog karácsonyt||hu
+229|Szikora Róbert|Szép karácsony||hu
+230|Romantic|Szomorú karácsony||hu
+231|Rúzsa Magdolna|Tárd ki a szíved||hu
+232|Magna Cum Laude|Te leszel az ajándék a fa alatt!||hu
+233|Bereczki Zoltán|Téli álomséta||hu
+234|Panta Rhei|Téli dal||hu
+235|Queen|Thank God It's Christmas|1984
+-236
+237|Pentatonix|That's Christmas to Me|2014
+238|Shakin' Stevens|The Best Christmas of Them All|1990
+239|Alvin & The Chipmunks|The Chipmunk Song (Christmas Don't Be Late)|1958
+240|Joy|The Christmas Mix|
+241|Nat King Cole|The Christmas Song|1961
+-242
+243|Andy Williams|The First Noël|1963
+244|Bing Crosby|The Little Drummer Boy|1962
+245|Michael Bublé|The More You Give (The More You'll Have)|2015
+246|Céline Dion & Andrea Bocelli|The Prayer|1998
+247|St. Winifred's School Choir|There's No One Quite Like Grandma|1980
+248|Donny Hathaway|This Christmas|1970
+249|98 Degrees|This Gift|1999
+250|New Kids On The Block|This One's for the Children|1989
+251|Szandi|Tűztündér||hu
+252|John Denver & The Muppets|Twelve Days of Christmas|1979
+253|Kelly Clarkson|Underneath the Tree|2013
+254|Pa-Dö-Dő|Ünnep után||hu
+255|Lola|Ünnepelj ma velünk!||hu
+256|Ginette Reno|Vive le vent|
+257|Johnny Mathis|We Need a Little Christmas|1986
+258|Pink Martini|We Three Kings|2010
+259|John Williams|We Wish You a Merry Christmas|1990
+260|Boris Karloff|Welcome Christmas|1966
+261|Stevie Wonder|What Christmas Means to Me|1967
+262|Danny Elfman|What's This?|1993
+263|Faith Hill|Where Are You Christmas?|2000
+264|Bing Crosby|White Christmas|1942
+-265
+266|Guy Lombardo & His Royal Canadians|Winter Wonderland|1934
+267|Tony Bennett|Winter Wonderland|1968
+268|Paul McCartney|Wonderful Christmastime|1979
+-269
+270|Melanie Thornton|Wonderful Dream (Holidays Are Coming)|2001
+271|Jimmy Fallon|Wrap Me Up|2021
+272|Gwen Stefani & Blake Shelton|You Make It Feel Like Christmas|2017
