@@ -31,8 +31,9 @@
     <ul class="nav__links" id="navLinks">
       <li><a href="index.html#hogyan">Hogyan működik</a></li>
       <li><a href="kahoot.html">Kvízcsata</a></li>
-      <li><a href="jatek.html">Kártyás játék</a></li>
+      <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
       <li><a href="bingo.html">Rubik-Bingó</a></li>
+      <li><a href="napi.html">Napi kihívás</a></li>
       <li><a href="szabalyok.html">Szabályok</a></li>
     </ul>
     <div class="nav__cta">
@@ -68,21 +69,46 @@
           <h1 class="h2" id="aCim">Dallista</h1>
           <p class="afej__meta" id="aMeta"></p>
         </div>
-        <div class="bszeg afulek" role="tablist">
-          <label><input type="radio" name="panel" value="dalok" checked><span>Dallista</span></label>
-          <label><input type="radio" name="panel" value="hozzaferes"><span>Bingó-hozzáférés</span></label>
-        </div>
       </div>
 
       <div id="panelDalok">
-      <div class="afej afej--gombok">
-        <div class="afej__gombok">
-          <button class="btn btn--outline btn--sm" id="ujDalBtn" type="button">+ Új dal</button>
-          <button class="btn btn--outline btn--sm" id="importBtn" type="button">Importálás</button>
-          <button class="btn btn--accent btn--sm amentes" id="mentesBtn" type="button" disabled>
-            Mentés<span class="amentes__db" id="valtozasDb" hidden></span>
-          </button>
+      <div class="ahir" id="karacsonyHir" hidden>
+        <div>
+          <strong>Új karácsonyi lista vár</strong>
+          <p id="karacsonyHirSzoveg"></p>
         </div>
+        <button class="btn btn--accent btn--sm" type="button" data-karacsony-csere>Lecserélem</button>
+      </div>
+
+      <div class="kcard ajelzesek" id="jelzesek" hidden>
+        <div class="ajelzesek__fej">
+          <h2 class="h3">Hibajelzések <span class="amentes__db" id="jelzesDb"></span></h2>
+          <button class="btn btn--ghost btn--sm" id="jelzesFrissitBtn" type="button">Frissítés</button>
+        </div>
+        <p class="ajelzesek__le">Amit a játékosok (vagy ti) a kör végén „Hibás?” gombbal jeleztek. Az „Átrakom” azonnal átállítja a dal csoportját – utána ments. A jelzés a mentéskor törlődik.</p>
+        <ul class="ajelzesek__lista" id="jelzesLista"></ul>
+      </div>
+
+      <div class="afej__gombok afej__gombok--uj">
+        <button class="btn btn--accent btn--sm" id="ujDalBtn" type="button">+ Új dal</button>
+        <button class="btn btn--outline btn--sm" id="importBtn" type="button">Importálás Excelből</button>
+      </div>
+
+      <div class="acsempek" role="radiogroup" aria-label="Szűrés csoportra">
+        <label class="acsempe"><input type="radio" name="nyelvSzuro" value="" checked><span><b data-db="osszes">–</b>Minden dal</span></label>
+        <label class="acsempe"><input type="radio" name="nyelvSzuro" value="magyar"><span><b data-db="magyar">–</b>Magyar</span></label>
+        <label class="acsempe"><input type="radio" name="nyelvSzuro" value="kulfoldi"><span><b data-db="kulfoldi">–</b>Külföldi</span></label>
+        <label class="acsempe"><input type="radio" name="nyelvSzuro" value="mulatos"><span><b data-db="mulatos">–</b>Mulatós</span></label>
+        <label class="acsempe"><input type="radio" name="nyelvSzuro" value="karacsonyi"><span><b data-db="karacsonyi">–</b>Karácsonyi</span></label>
+      </div>
+      <div class="ateendok">
+        <span class="ateendok__cim">Átnézni való:</span>
+        <label><input type="radio" name="nyelvSzuro" value="jelzett"><span>Jelzett <b data-db="jelzett"></b></span></label>
+        <label><input type="radio" name="nyelvSzuro" value="gyanus"><span>Gyanús csoport <b data-db="gyanus"></b></span></label>
+        <label><input type="radio" name="nyelvSzuro" value="ismetlodo"><span>Ismétlődő <b data-db="ismetlodo"></b></span></label>
+        <label><input type="radio" name="nyelvSzuro" value="hianyos"><span>Hiányos <b data-db="hianyos"></b></span></label>
+        <label><input type="radio" name="nyelvSzuro" value="halott"><span>Törölt videó <b data-db="halott"></b></span></label>
+        <label><input type="radio" name="nyelvSzuro" value="valtozott"><span>Módosított <b data-db="valtozott"></b></span></label>
       </div>
 
       <div class="asav">
@@ -90,13 +116,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
           <input id="kereso" type="search" placeholder="Keresés előadóra, címre, évre…" autocomplete="off" aria-label="Keresés">
         </label>
-        <div class="bszeg asav__szuro">
-          <label><input type="radio" name="nyelvSzuro" value="" checked><span>Mind</span></label>
-          <label><input type="radio" name="nyelvSzuro" value="hu"><span>Magyar</span></label>
-          <label><input type="radio" name="nyelvSzuro" value="egyeb"><span>Külföldi</span></label>
-          <label><input type="radio" name="nyelvSzuro" value="mulatos"><span>Mulatós</span></label>
-          <label><input type="radio" name="nyelvSzuro" value="valtozott"><span>Módosított</span></label>
-        </div>
+        <select class="kinput asav__rend" id="mufajSzuro" aria-label="Műfaj szerint"><option value="">Minden műfaj</option></select>
         <select class="kinput asav__rend" id="rendezes" aria-label="Rendezés">
           <option value="id">Legújabb elöl</option>
           <option value="eloado">Előadó szerint</option>
@@ -105,33 +125,61 @@
         </select>
       </div>
 
-      <p class="atalalat" id="talalat"></p>
+      <div class="atalalatSor">
+        <label class="amind"><input type="checkbox" id="mindJelol"> <span id="talalat"></span></label>
+        <span class="atalalat">Koppints a dalra a szerkesztéshez, a képre a meghallgatáshoz.</span>
+      </div>
       <div class="alista" id="aLista"></div>
       <button class="btn btn--ghost atobb" id="tobbBtn" type="button" hidden>Mutass még</button>
 
       <div class="aeszk">
         <h2 class="h3">Eszközök</h2>
         <div class="aeszk__gombok">
-          <button class="btn btn--ghost btn--sm" id="letoltBtn" type="button">Lista letöltése (JSON)</button>
-          <button class="btn btn--ghost btn--sm" id="mentesekBtn" type="button">Korábbi mentések</button>
-          <button class="btn btn--ghost btn--sm" id="gyariBtn" type="button">Beépített lista betöltése</button>
+          <button class="btn btn--outline btn--sm" type="button" data-karacsony-csere>Karácsonyi dalok lecserélése az új listára</button>
+          <button class="btn btn--outline btn--sm" id="videoEllenorBtn" type="button">Törölt videók keresése</button>
+          <button class="btn btn--outline btn--sm" id="mentesekBtn" type="button">Korábbi mentések</button>
+          <button class="btn btn--outline btn--sm" id="letoltBtn" type="button">Lista letöltése (JSON)</button>
+          <button class="btn btn--ghost btn--sm" id="gyariBtn" type="button" title="A weboldallal kiszállított teljes lista – mindent lecserél">Teljes beépített lista betöltése</button>
         </div>
+        <p class="atalalat" id="eszkozAllapot" role="status"></p>
         <div id="mentesekLista" hidden></div>
+      </div>
+
+      <div class="aeszk">
+        <h2 class="h3">Napi kihívás ranglistája</h2>
+        <p class="ajelzesek__le">Ha valaki csalt vagy nem ide való nevet használ, itt törölheted az eredményét. Ez azonnal érvényes, nem kell menteni.</p>
+        <div class="aeszk__gombok">
+          <input class="kinput anapiNap" id="napiNap" type="date" aria-label="Melyik nap ranglistája">
+          <button class="btn btn--outline btn--sm" id="napiMutatBtn" type="button">Ranglista mutatása</button>
+        </div>
+        <div id="napiLista"></div>
       </div>
       </div>
 
-      <div id="panelHozzaferes" hidden>
-        <div class="kcard ahozza">
-          <h2 class="h3">Ki játszhat a Rubik-Bingóval?</h2>
-          <p class="ahozza__le">A Rubik-Bingó 2026 novembere óta mindenkinek nyitott – Google-fiók nélkül is, névvel. Ez a lista már csak a régi alkalmazásverziók miatt maradt meg; nem kell karbantartani.</p>
-          <form class="ahozza__uj" id="emailUrlap" novalidate>
-            <input class="kinput" id="ujEmail" type="email" placeholder="valaki@gmail.com" autocomplete="off" spellcheck="false" aria-label="E-mail-cím">
-            <button class="btn btn--accent" type="submit" id="emailHozzaadBtn">Hozzáadás</button>
-          </form>
-          <p class="khiba" id="emailHiba" role="alert"></p>
-          <ul class="aemailek" id="emailLista"></ul>
-        </div>
+      <!-- alsó sáv: kijelölt dalok, illetve mentésre váró változások -->
+      <div class="amuvelet" id="tomegSav" hidden>
+        <b id="tomegDb"></b>
+        <select class="kinput" id="tomegCsoport" aria-label="A kijelöltek átrakása másik csoportba">
+          <option value="">Áthelyezés…</option>
+          <option value="magyar">→ magyar</option>
+          <option value="kulfoldi">→ külföldi</option>
+          <option value="mulatos">→ mulatós</option>
+          <option value="karacsonyi">→ karácsonyi</option>
+        </select>
+        <select class="kinput" id="tomegMufaj" aria-label="A kijelöltek műfaja"></select>
+        <button class="btn btn--ghost btn--sm adelete" id="tomegTorol" type="button">Törlés</button>
+        <button class="btn btn--ghost btn--sm" id="tomegSemmi" type="button">Mégse</button>
       </div>
+      <div class="amuvelet amuvelet--ment" id="mentesSav" hidden>
+        <span id="valtozasDb"></span>
+        <button class="btn btn--ghost btn--sm" id="visszavonBtn" type="button">Visszavonás</button>
+        <button class="btn btn--accent btn--sm" id="mentesBtn" type="button">Mentés</button>
+      </div>
+      <div class="alejatszo" id="lejatszo" hidden>
+        <div class="alejatszo__fej"><span id="lejatszoCim"></span><button class="alap__zar" id="lejatszoZar" type="button" aria-label="Lejátszó bezárása">×</button></div>
+        <div class="alejatszo__kep" id="lejatszoKep"></div>
+      </div>
+
     </section>
 
   </div>
@@ -182,7 +230,7 @@
       </div>
     </div>
     <div class="kfield">
-      <label for="fMufaj">Műfaj <small>(a „Mulatós” a Kvízcsata mulatós kategóriája)</small></label>
+      <label for="fMufaj">Műfaj <small>(a „Mulatós” és a „Karácsonyi” külön csoport a játékokban)</small></label>
       <select class="kinput" id="fMufaj"></select>
     </div>
     <details class="areszletek">
@@ -195,6 +243,7 @@
     <p class="khiba" id="szerkHiba" role="alert"></p>
     <div class="krow alap__gombok">
       <button class="btn btn--accent btn--lg" type="submit" id="szerkOkBtn">Kész</button>
+      <button class="btn btn--outline btn--lg" type="submit" id="szerkKovBtn">Kész, jöhet a következő</button>
       <button class="btn btn--ghost adelete" id="torolBtn" type="button">Törlés</button>
     </div>
   </form>
