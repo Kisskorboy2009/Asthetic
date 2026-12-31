@@ -1151,3 +1151,15 @@ html.is-admin [data-csak-nem-admin]{display:none!important}
 .modul-tabla__doboz>svg{width:52px;height:52px;color:var(--accent)}
 .modul-tabla .h2,.modul-tabla .lead{margin:0}
 .van-tabla main{visibility:hidden}
+
+/* bemutató videó a kezdőlapon */
+.promo__keret{position:relative;max-width:1040px;margin-inline:auto;border-radius:var(--r-md);overflow:hidden;background:#0E0C10;box-shadow:0 24px 60px -28px rgba(0,0,0,.55)}
+.promo__video,.promo__kep{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;object-fit:cover}
+.promo__indit{
+  position:absolute;left:50%;bottom:clamp(14px,4vw,36px);transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:10px;padding:14px 24px 14px 18px;border:0;border-radius:999px;
+  background:#fff;color:#160A06;font:700 clamp(15px,2vw,18px)/1.2 var(--body);white-space:nowrap;text-decoration:none;
+}
+.promo__indit svg{width:26px;height:26px;flex:none}
+.promo__indit:hover{background:#FFE3D8}
+.promo__indit:focus-visible{outline:3px solid #fff;outline-offset:3px}

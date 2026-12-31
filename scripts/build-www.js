@@ -42,6 +42,9 @@ const MASOLANDO = [
   'adatbazis/mufajok.js',
 ];
 
+// Csak a weboldalra kerül ki, az alkalmazás ne legyen miatta nagyobb.
+if (WEB) MASOLANDO.push('video');
+
 const OLDALAK = ['admin', 'bingo', 'napi', 'profil', 'index', 'jatek', 'kahoot', 'szabalyok', 'adatvedelem', 'feltetelek', 'letoltes', '404'];
 
 function masol(honnan, hova) {
@@ -109,6 +112,15 @@ async function main() {
     if (!fs.existsSync(forras)) { console.warn('  ! hiányzik, kihagyva: ' + nev); continue; }
     masol(forras, path.join(CEL, nev));
     db++;
+  }
+
+  // A <!-- csak-web --> részek az alkalmazásból kimaradnak.
+  if (!WEB) {
+    for (const fajl of fajlok(CEL, '.html')) {
+      const eredeti = fs.readFileSync(fajl, 'utf8');
+      const uj = eredeti.replace(/<!-- csak-web -->[\s\S]*?<!-- \/csak-web -->/g, '');
+      if (uj !== eredeti) fs.writeFileSync(fajl, uj);
+    }
   }
 
   // A kezdőlapon kiírt dalszám mindig a tényleges adatbázisból jön.

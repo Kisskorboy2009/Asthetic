@@ -438,3 +438,18 @@ if (!reduceMotion) {
     });
   });
 }
+
+// Bemutató videó a kezdőlapon: kattintásig semmi nem töltődik be a YouTube-ról.
+document.getElementById('promoIndit')?.addEventListener('click', (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return; // új lapon megnyitás marad
+  e.preventDefault();
+  const keret = document.createElement('iframe');
+  keret.className = 'promo__video';
+  keret.src = 'https://www.youtube-nocookie.com/embed/lZOFio0nIMY?autoplay=1&rel=0&playsinline=1&hl=hu';
+  keret.title = 'Az Asthetic Game bemutató videója';
+  keret.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  keret.referrerPolicy = 'strict-origin-when-cross-origin';
+  keret.allowFullscreen = true;
+  e.currentTarget.parentElement.replaceChildren(keret);
+  keret.focus();
+});

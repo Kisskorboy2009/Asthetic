@@ -35,3 +35,8 @@ adatbazis/link_jelentes.json
 adatbazis/video_cimek.json
 adatbazis/tartalom_jelentes.json
 adatbazis/link_javaslatok.json
+
+# A promóvideó felvett képei, zenéje és a nagy kész fájlok (promo/ alatt újra előállíthatók)
+promo/kepek/
+promo/kesz/
+promo/zene.wav
