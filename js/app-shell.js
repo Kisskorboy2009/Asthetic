@@ -22,6 +22,10 @@
     fiok: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.6 3.7-5.4 7-5.4s6.1 1.8 7 5.4"/>',
     paletta: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.2-1-1.6-1-2.8 0-1 .8-1.7 1.9-1.7h2.1a3.6 3.6 0 0 0 3.6-3.6C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/>',
     szoveg: '<path d="M6 7.5h12M6 12h12M6 16.5h7"/><path d="M17 15.2v5.3"/><circle cx="15.6" cy="20.5" r="1.6"/>',
+    villam: '<path d="M13.5 3 5.5 13.5h5.800L10.5 21l8-10.500h-5.800z"/>',
+    csapat: '<circle cx="8.500" cy="8.500" r="3"/><circle cx="16" cy="9.500" r="2.500"/><path d="M3 19c.6-3.500 2.600-5.200 5.500-5.200S13.400 15.500 14 19M15 14.200c3 0 5 1.500 5.700 4.800"/>',
+    sziv: '<path d="M12 20 4.700 12.700a4.700 4.700 0 0 1 6.600-6.700l.7.700.7-.7a4.700 4.700 0 0 1 6.600 6.700z"/>',
+    kupa: '<path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0zM7.500 5.500h-3c0 3 1 4.800 3.300 5M16.500 5.500h3c0 3-1 4.800-3.300 5M12 14v3.500M8.500 20.500c0-2 1.200-3 3.500-3s3.500 1 3.500 3z"/>',
     ido: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8M9.5 2.8h5M12 2.8v2.7"/>',
     naptar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.2 15 1.9 1.8 3.8-3.8"/>',
   };
@@ -39,6 +43,7 @@
     'kahoot.html': { cim: 'Kvízcsata', ful: 'kviz', gyoker: true },
     'bingo.html': { cim: 'Rubik-Bingó', ful: 'bingo', gyoker: true },
     'napi.html': { cim: 'Napi kihívás', ful: 'napi', gyoker: true },
+    'profil.html': { cim: 'Profil', ful: null },
     'admin.html': { cim: 'Admin', ful: null },
     'szabalyok.html': { cim: 'Szabályok', ful: null },
     'adatvedelem.html': { cim: 'Adatvédelem', ful: null },
@@ -95,14 +100,17 @@
     lap.innerHTML = f
       ? `<div class="appFiokLap__nev">${nev(f.nev)}</div><div class="appFiokLap__email">${nev(f.email)}</div>
          ${Fiok.becenevUrlap ? Fiok.becenevUrlap(f) : ''}
+         <a class="appFiokLap__link" href="profil.html">Statisztikám és jelvényeim</a>
          <a class="appFiokLap__link" href="napi.html">Napi kihívás és ranglista</a>
-         ${f.admin ? '<a class="appFiokLap__link" href="admin.html">Admin: dallista és hibajelzések</a>' : ''}
+         ${f.admin ? '<a class="appFiokLap__link" href="admin.html">Admin: játék és dallista</a>' : ''}
          <button class="btn btn--ghost" type="button" data-muvelet="ki">Kijelentkezés</button>`
       : `<div class="appFiokLap__nev">Nem vagy bejelentkezve</div>
          <button class="btn btn--accent" type="button" data-muvelet="be">Bejelentkezés Google-fiókkal</button>
+         <a class="appFiokLap__link" href="profil.html">Statisztikám és jelvényeim</a>
          <p class="appFiokLap__allapot" hidden></p>
          <p class="appFiokLap__hiba" hidden></p>`;
     document.body.appendChild(lap);
+    if (window.AstheticJatek) window.AstheticJatek.alkalmaz(lap);
     if (f && Fiok.becenevKot) Fiok.becenevKot(lap);
     lap.querySelector('[data-muvelet]').addEventListener('click', async (e) => {
       const gomb = e.currentTarget;
@@ -147,14 +155,18 @@
     ];
     // A kártyás játék csak nekünk (adminoknak) működik – a pakli is csak nálunk van.
     if (Fiok && Fiok.admin) fulek.splice(3, 0, { azon: 'kartya', cim: 'Kártya', hivatkozas: 'jatek.html', ikon: ikon.kartya });
-    fulSor.style.gridTemplateColumns = `repeat(${fulek.length}, 1fr)`;
-    fulSor.innerHTML = fulek
+    // Az adminok által elrejtett vagy zárolt játék füle sem kell.
+    const J = window.AstheticJatek;
+    const latszo = fulek.filter((f) => !J || !J.most.modulok[f.azon] || J.jatszhato(f.azon));
+    fulSor.style.gridTemplateColumns = `repeat(${latszo.length}, 1fr)`;
+    fulSor.innerHTML = latszo
       .map((f) => `<a class="appFul${oldal.ful === f.azon ? ' is-aktiv' : ''}" href="${f.hivatkozas}">
           ${svg(f.ikon)}<span>${f.cim}</span>
         </a>`)
       .join('');
   }
   fulekRajzol();
+  if (window.AstheticJatek) window.AstheticJatek.figyel(fulekRajzol);
 
   // keskeny kijelző: rövidebb oszlopnevek
 
@@ -200,10 +212,30 @@
             <span class="appCsempe__cim">Időgép</span>
             <span class="appCsempe__alcim">Tekerd be, melyik évben jelent meg</span>
           </a>
-          <a class="appCsempe appCsempe--nagy appCsempe--bingo" href="bingo.html">
+          <a class="appCsempe appCsempe--nagy appCsempe--villam" href="kahoot.html?mod=villam">
+            <span class="appCsempe__ikon">${svg(ikon.villam)}</span>
+            <span class="appCsempe__cim">Villámkör</span>
+            <span class="appCsempe__alcim">Csak 1-2 mp szól a dalból</span>
+          </a>
+          <a class="appCsempe appCsempe--nagy appCsempe--csapat" href="kahoot.html?forma=csapat">
+            <span class="appCsempe__ikon">${svg(ikon.csapat)}</span>
+            <span class="appCsempe__cim">Csapatok</span>
+            <span class="appCsempe__alcim">2-4 csapat, közös pontszám</span>
+          </a>
+          <a class="appCsempe appCsempe--nagy appCsempe--kieses" href="kahoot.html?forma=kieseses">
+            <span class="appCsempe__ikon">${svg(ikon.sziv)}</span>
+            <span class="appCsempe__cim">Kieséses</span>
+            <span class="appCsempe__alcim">Életekkel, a végén párbaj</span>
+          </a>
+        </div>
+        <div class="appCsempek appCsempek--egy">
+          <a class="appCsempe appCsempe--bingo" href="bingo.html">
             <span class="appCsempe__ikon">${svg(ikon.bingo)}</span>
-            <span class="appCsempe__cim">Rubik-Bingó</span>
-            <span class="appCsempe__alcim">Pörgess színt, rakj ki öt X-et</span>
+            <span>
+              <span class="appCsempe__cim">Rubik-Bingó</span>
+              <span class="appCsempe__alcim">Pörgess színt, találd ki a dalt, és rakj ki öt X-et</span>
+            </span>
+            <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
           </a>
         </div>
         <p class="appCsoport">Egyedül is</p>
@@ -213,6 +245,14 @@
             <span>
               <span class="appCsempe__cim">Napi kihívás</span>
               <span class="appCsempe__alcim">Minden nap új dalsor – ranglista bejelentkezve</span>
+            </span>
+            <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
+          </a>
+          <a class="appCsempe appCsempe--profil" href="profil.html">
+            <span class="appCsempe__ikon">${svg(ikon.kupa)}</span>
+            <span>
+              <span class="appCsempe__cim">Statisztika és jelvények</span>
+              <span class="appCsempe__alcim">Hány dalt találtál el, és melyik évtizedben vagy a legerősebb</span>
             </span>
             <span class="appCsempe__nyil">${svg(ikon.nyil)}</span>
           </a>

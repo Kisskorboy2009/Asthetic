@@ -3,7 +3,8 @@
 // Minden nap mindenki ugyanazt a 10 kérdést kapja: a dalokat és a kérdéseket
 // a nap dátumából számolt seed választja ki (a Kvízcsata kérdésgenerátorával).
 // A hét napjainak saját témája van (oldschool, magyar, dalszöveg, Időgép …),
-// decemberben karácsonyi napok is jönnek.
+// decemberben karácsonyi napok is jönnek. A heti rendet, a különleges napokat
+// és a kérdések számát az adminok állítják (js/jatek-beallitas.js).
 //
 // Egyedül játszható; a bejelentkezett játékos napi ELSŐ eredménye felkerül a
 // ranglistára (napi/{nap}/eredmenyek/{uid} – a szabályok csak létrehozást
@@ -19,9 +20,9 @@
   const Fiok = window.AstheticFiok;
   const FX = window.AstheticEffektek || { hang() {}, konfetti() {}, porget(e, _, h) { e.textContent = h; } };
 
-  const KERDESEK_SZAMA = 10;
-  const IDO_MP = 20;
-  const IDOGEP_IDO_MP = 25;
+  const Jatek = window.AstheticJatek;
+  const Profil = window.AstheticProfil;
+  const beallitas = () => Jatek.most.napi;
   const ALAPPONT = 1000;
   const ZENE_KEZDES_MP = 45;
   const ZENE_VARAS_MS = 5000;   // ennyit várunk a zenére, utána mindenképp indul az óra
@@ -40,8 +41,12 @@
     mulatos: { nev: 'Mulatós szombat', le: 'Húzd rá! Csak mulatós dalok.', kategoriak: ['mulatos'], tipusok: ['artist', 'title', 'year'] },
     vegyes: { nev: 'Vegyes vasárnap', le: 'Mindenből egy kicsi: évszám, előadó és cím, minden korszakból.', kategoriak: ['magyar', 'kulfoldi', 'mulatos'], tipusok: ['artist', 'title', 'year'] },
     karacsonyi: { nev: 'Karácsonyi kihívás', le: 'Karácsonyi dalok itthonról és a nagyvilágból. Itt nincs évszám-kérdés.', kategoriak: ['karacsonyi'], tipusok: ['artist', 'title'] },
+    villam: { nev: 'Villám-vasárnap', le: 'Csak egy pillanat szól a dalból. Kérhetsz hosszabbat, de akkor kevesebbet ér a jó válasz.', kategoriak: ['magyar', 'kulfoldi', 'mulatos'], tipusok: ['artist', 'title'] },
+    eloado: { nev: 'Előadó-nap', le: 'Ma minden dal ugyanattól az előadótól szól. Mennyire ismered?', kategoriak: ['magyar', 'kulfoldi', 'mulatos'], tipusok: ['title', 'title', 'year'] },
   };
-  const HET = ['vegyes', 'oldschool', 'magyar', 'dalszoveg', 'idogep', 'kulfoldi', 'mulatos'];
+  // A napra szóló nevek helyett ezek jönnek, ha a téma másik napra kerül.
+  const SAJAT_NAP = { oldschool: 1, magyar: 2, dalszoveg: 3, idogep: 4, kulfoldi: 5, mulatos: 6, vegyes: 0, villam: 0 };
+  const MASKOR = { oldschool: 'Oldschool nap', magyar: 'Magyar nap', dalszoveg: 'Dalszöveg-nap', idogep: 'Időgép-nap', kulfoldi: 'Külföldi nap', mulatos: 'Mulatós nap', vegyes: 'Vegyes nap', villam: 'Villámnap' };
 
   /** A mai nap Magyarországon (éjfélkor vált), ÉÉÉÉ-HH-NN alakban. */
   function maiNap() {
@@ -58,13 +63,26 @@
     return new Date(Date.UTC(e, h - 1, n, 12));
   }
 
-  function temaKulcs(nap) {
-    const d = napDatum(nap);
-    const ho = d.getUTCMonth() + 1;
-    const nap1 = d.getUTCDate();
-    // Decemberben: advent vasárnapjai és december 18–26. karácsonyi.
-    if (ho === 12 && ((nap1 >= 18 && nap1 <= 26) || (d.getUTCDay() === 0 && nap1 < 26))) return 'karacsonyi';
-    return HET[d.getUTCDay()];
+  const temaKulcs = (nap) => Jatek.napiRend(nap, Jatek.most).tema;
+
+  /** A téma a napra szabva: név, leírás és az esetleges admin-felirat. */
+  function napiTema(kulcs, nap, rend) {
+    const t = { ...TEMAK[kulcs] };
+    if (MASKOR[kulcs] && SAJAT_NAP[kulcs] !== napDatum(nap).getUTCDay()) t.nev = MASKOR[kulcs];
+    if (rend && rend.nev) t.nev = rend.nev;
+    if (rend && rend.le) t.le = rend.le;
+    return t;
+  }
+
+  // Előadó-nap: azok jöhetnek, akiktől elég dal van a listában.
+
+  const ELOADO_MIN = 5;
+  function napiEloado(songs, nap, kert) {
+    const mind = M.eloadok(songs);
+    const adott = kert && mind.get(K.normalize(kert));
+    if (adott && adott.dalok.length >= ELOADO_MIN) return adott;
+    const jok = [...mind.values()].filter((e) => e.dalok.length >= beallitas().kerdesDb).sort((a, b) => (a.kulcs < b.kulcs ? -1 : 1));
+    return jok.length ? K.shuffle(jok, K.makeRng(M.hashSeed(`eloado|${nap}`)))[0] : null;
   }
 
   function temaDalai(songs, tema) {
@@ -80,19 +98,26 @@
 
   /** A nap kérdései. Dalszöveg-napon a szövegeket is letölti. */
   async function napiKerdesek(songs, nap) {
-    let kulcs = temaKulcs(nap);
-    let tema = TEMAK[kulcs];
-    let keszlet = temaDalai(songs, tema);
+    const KERDESEK_SZAMA = beallitas().kerdesDb;
+    const rend = Jatek.napiRend(nap, Jatek.most);
+    let kulcs = rend.tema;
+    let tema = napiTema(kulcs, nap, rend);
+    const eloado = kulcs === 'eloado' ? napiEloado(songs, nap, rend.eloado) : null;
+    if (eloado) {
+      tema.nev = rend.nev || `${eloado.nev}-nap`;
+      if (!rend.le) tema.le = `Ma minden dal tőlük szól: ${eloado.nev}. Mennyire ismered?`;
+    }
+    let keszlet = eloado ? eloado.dalok.slice().sort((a, b) => a.id - b.id) : kulcs === 'eloado' ? [] : temaDalai(songs, tema);
     // Ha a témához kevés dal van (pl. még nincsenek fent a karácsonyi dalok),
     // a hét napjának rendes témája jön.
-    if (keszlet.length < KERDESEK_SZAMA * 2) {
-      kulcs = HET[napDatum(nap).getUTCDay()];
-      tema = TEMAK[kulcs];
+    if (keszlet.length < (eloado ? ELOADO_MIN : KERDESEK_SZAMA * 2)) {
+      kulcs = ['karacsonyi', 'eloado'].includes(rend.tema) ? Jatek.ALAP.napi.hetA[napDatum(nap).getUTCDay()] : 'vegyes';
+      tema = napiTema(kulcs, nap);
       keszlet = temaDalai(songs, tema);
     }
     const rng = K.makeRng(M.hashSeed(`napi|${nap}|${kulcs}`));
     const sorrend = K.shuffle(keszlet, rng);
-    const elterito = keszlet.length >= 20 ? keszlet : songs;
+    const elterito = keszlet.length >= 20 && !eloado ? keszlet : songs;
 
     const evek = keszlet.map((d) => Number(d.year)).filter(Number.isFinite);
     const evAblak = evek.length
@@ -159,45 +184,10 @@
         kep: ertek(f.kep),
         pont: ertek(f.pont) || 0,
         jo: ertek(f.jo) || 0,
-        osszes: ertek(f.osszes) || KERDESEK_SZAMA,
+        osszes: ertek(f.osszes) || 10,
         idoMs: ertek(f.idoMs) || 0,
       };
     }).sort((a, b) => b.pont - a.pont || b.jo - a.jo || a.idoMs - b.idoMs);
-  }
-
-  /** Elmenti a napi eredményt. true: elmentve; 'mar': már volt mai eredmény. */
-  async function eredmenyMent(nap, e) {
-    const u = Fiok.felhasznalo;
-    const token = await Fiok.token();
-    if (!u || !token) throw new Error('Nem vagy bejelentkezve.');
-    const projekt = window.ASTHETIC.firebaseBeallitas.projectId;
-    const nev = `projects/${projekt}/databases/(default)/documents/napi/${nap}/eredmenyek/${u.uid}`;
-    const v = await fetch(`${Fiok.restAlap()}:commit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify({
-        writes: [{
-          update: {
-            name: nev,
-            fields: {
-              nev: { stringValue: String(u.nev || 'Játékos').slice(0, 40) },
-              kep: u.kep ? { stringValue: String(u.kep).slice(0, 500) } : { nullValue: null },
-              pont: { integerValue: String(e.pont) },
-              jo: { integerValue: String(e.jo) },
-              osszes: { integerValue: String(e.osszes) },
-              idoMs: { integerValue: String(e.idoMs) },
-            },
-          },
-          currentDocument: { exists: false },
-          updateTransforms: [{ fieldPath: 'mikor', setToServerValue: 'REQUEST_TIME' }],
-        }],
-      }),
-    });
-    if (v.ok) return true;
-    const hiba = await v.json().catch(() => ({}));
-    const allapot = hiba && hiba.error && hiba.error.status;
-    if (allapot === 'FAILED_PRECONDITION' || allapot === 'ALREADY_EXISTS') return 'mar';
-    throw new Error((hiba.error && hiba.error.message) || 'Mentési hiba (' + v.status + ').');
   }
 
   // ───────────── Helyi napló: ki mit játszott ma ezen a készüléken ─────────────
@@ -235,20 +225,30 @@
       events: {
         onReady: () => {
           lejatszoKesz = true;
-          if (varakozo) { zeneIndit(varakozo.videoId, varakozo.kezdes); varakozo = null; }
+          if (varakozo) { const v = varakozo; varakozo = null; zeneIndit(v.videoId, v.kezdes, v.reszletMs); }
         },
         onStateChange: (e) => {
           szolE = e.data === 1;
           document.body.classList.toggle('is-szol', szolE);
-          if (szolE) { $('nHangGomb').hidden = true; if (szolFigyelo) { const f = szolFigyelo; szolFigyelo = null; f(); } }
+          if (szolE) { reszletMer(); $('nHangGomb').hidden = true; if (szolFigyelo) { const f = szolFigyelo; szolFigyelo = null; f(); } }
         },
       },
     });
   };
 
-  function zeneIndit(videoId, kezdes) {
+  // Villámnapon a részlet hosszát a tényleges megszólalástól mérjük.
+  let reszletMs = 0;
+  let reszletIdozito = null;
+  function reszletMer() {
+    clearTimeout(reszletIdozito);
+    if (reszletMs) reszletIdozito = setTimeout(() => { try { lejatszo.pauseVideo(); } catch { /* nem baj */ } }, reszletMs);
+  }
+
+  function zeneIndit(videoId, kezdes, reszlet = 0) {
+    clearTimeout(reszletIdozito);
+    reszletMs = reszlet;
     if (!zeneBe) return;
-    if (!lejatszo || !lejatszoKesz) { varakozo = { videoId, kezdes }; return; }
+    if (!lejatszo || !lejatszoKesz) { varakozo = { videoId, kezdes, reszletMs: reszlet }; return; }
     try {
       lejatszo.loadVideoById({ videoId, startSeconds: kezdes || 0 });
       lejatszo.playVideo();
@@ -256,6 +256,7 @@
   }
 
   function zeneAll() {
+    clearTimeout(reszletIdozito);
     varakozo = null;
     szolFigyelo = null;
     if (lejatszo && lejatszoKesz) { try { lejatszo.pauseVideo(); } catch { /* nem baj */ } }
@@ -299,10 +300,11 @@
     $('nInfo').innerHTML = [
       datumSzoveg(),
       `${kerdesek.length} kérdés`,
-      napiAdat.kulcs === 'idogep' ? `${IDOGEP_IDO_MP} mp / kérdés` : `${IDO_MP} mp / kérdés`,
+      `${napiAdat.kulcs === 'idogep' ? beallitas().idogepIdoMp : beallitas().idoMp} mp / kérdés`,
       'a gyorsaság is pont',
     ].map((x) => `<span>${szoveg(x)}</span>`).join('');
 
+    sorozatRajzol();
     const sajat = sajatNapiEredmeny();
     const u = Fiok && Fiok.felhasznalo;
     const fentVan = u && rangsor.some((r) => r.uid === u.uid);
@@ -339,7 +341,7 @@
       const sajat = (u && r.uid === u.uid) || r.uid === kiemelt;
       return `<li class="nrang__sor${sajat ? ' is-sajat' : ''}${i < 3 ? ' is-dobogo' : ''}">
         <span class="nrang__hely">${i + 1}.</span>
-        ${r.kep ? `<img class="nrang__kep" src="${szoveg(r.kep)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span class="nrang__kep nrang__kep--ures" aria-hidden="true"></span>'}
+        ${rangKep(r)}
         <span class="nrang__nev">${szoveg(r.nev)}</span>
         <span class="nrang__jo">${r.jo}/${r.osszes}</span>
         <b class="nrang__pont">${r.pont}</b>
@@ -347,15 +349,72 @@
     }).join('')}</ol>`;
   }
 
+  /** „12 napja játszol egymás után” – és hogy ma megvan-e már. */
+  function sorozatRajzol() {
+    const s = Profil.helyiSorozat(nap);
+    const el = $('nSorozat');
+    el.hidden = s.el < 1;
+    if (s.el < 1) return;
+    el.classList.toggle('is-varo', !s.maMegvolt);
+    const napok = Array.from({ length: 7 }, (_, i) => i < Math.min(7, s.el));
+    el.innerHTML = `<span class="nsorozat__szam">${Profil.ikon('lang')}<b>${s.el}</b></span>
+      <span class="nsorozat__szoveg"><b>${s.el === 1 ? 'Elkezdted a sorozatot' : `${s.el} napja játszol egymás után`}</b>
+      <small>${s.maMegvolt ? 'A mai is megvan, holnap folytathatod.' : 'Játssz ma is, hogy ne szakadjon meg!'}${s.leg > s.el ? ` A rekordod ${s.leg} nap.` : ''}</small></span>
+      <span class="nsorozat__napok" aria-hidden="true">${napok.map((v) => `<i class="${v ? 'is-be' : ''}"></i>`).join('')}</span>`;
+  }
+
+  // ───────────── Ranglisták: mai, heti, havi, örök ─────────────
+
+  const RANG_NEV = { het: 'Heti ranglista', honap: 'Havi ranglista', orok: 'Örök ranglista' };
+  let rangFajta = 'ma';
+
+  async function rangValt(fajta) {
+    rangFajta = fajta;
+    document.querySelectorAll('#nRangFulek button').forEach((g) => g.setAttribute('aria-pressed', String(g.dataset.rang === fajta)));
+    $('nRangCim').textContent = RANG_NEV[fajta] || 'Mai ranglista';
+    const doboz = $('nRang');
+    if (fajta === 'ma') { ranglistaRajzol(doboz); return; }
+    doboz.innerHTML = '<p class="nrang__ures">Betöltés…</p>';
+    let lista;
+    try { lista = await Profil.rangsor(fajta, nap); } catch (e) { lista = e; }
+    if (rangFajta !== fajta) return;
+    if (!Array.isArray(lista)) { doboz.innerHTML = `<p class="nrang__ures">${szoveg(lista.message)}</p>`; return; }
+    if (!lista.length) { doboz.innerHTML = '<p class="nrang__ures">Itt még nincs eredmény. A következő napi kihívásod már ide is számít.</p>'; return; }
+    const u = Fiok && Fiok.felhasznalo;
+    const bajnok = { het: 'A hét bajnoka eddig', honap: 'A hónap bajnoka eddig', orok: 'Örök első' }[fajta];
+    const sor = (r, i) => `<li class="nrang__sor${u && r.uid === u.uid ? ' is-sajat' : ''}${i < 3 ? ' is-dobogo' : ''}">
+        <span class="nrang__hely">${i + 1}.</span>
+        ${rangKep(r)}
+        <span class="nrang__nev">${szoveg(r.nev || 'Játékos')}${i === 0 ? `<small>${bajnok}</small>` : ''}</span>
+        <span class="nrang__jo">${fajta === 'orok' ? `${r.napok} nap` : r.sorozat > 1 ? `${r.sorozat} napos sorozat` : ''}</span>
+        <b class="nrang__pont">${r.ertek}</b>
+      </li>`;
+    const enyem = u ? lista.findIndex((r) => r.uid === u.uid) : -1;
+    doboz.innerHTML = `<ol class="nrang__lista">${lista.slice(0, 50).map(sor).join('')}${enyem >= 50 ? sor(lista[enyem], enyem) : ''}</ol>`;
+  }
+
+  const rangKep = (r) => (r.kep
+    ? `<img class="nrang__kep" src="${szoveg(r.kep)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+    : '<span class="nrang__kep nrang__kep--ures" aria-hidden="true"></span>');
+
+  /** Másik készüléken szerzett sorozat átvétele. */
+  async function sorozatFrissit() {
+    const u = Fiok && Fiok.felhasznalo;
+    if (!u) return;
+    try { Profil.sorozatAtvesz(await Profil.osszesitett(u.uid)); } catch { return; }
+    if (napiAdat) sorozatRajzol();
+  }
+
   async function ranglistaFrissit() {
     const dobozok = [$('nRang'), $('nVegeRang')];
     try {
       rangsor = await ranglistaLetolt(nap);
     } catch (e) {
-      dobozok.forEach((d) => { d.innerHTML = `<p class="nrang__ures">${szoveg(e.message)}</p>`; });
+      (rangFajta === 'ma' ? dobozok : dobozok.slice(1)).forEach((d) => { d.innerHTML = `<p class="nrang__ures">${szoveg(e.message)}</p>`; });
       return;
     }
-    dobozok.forEach((d) => ranglistaRajzol(d));
+    if (rangFajta === 'ma') ranglistaRajzol(dobozok[0]); else rangValt(rangFajta);
+    ranglistaRajzol(dobozok[1]);
     if (napiAdat) startRajzol();
   }
 
@@ -365,6 +424,9 @@
     const gyakorlas = Boolean(sajat && sajat.pont !== undefined) || Boolean(u && rangsor.some((r) => r.uid === u.uid));
     jatek = { i: 0, pont: 0, jo: 0, idoMs: 0, valaszok: [], gyakorlas };
     if (!gyakorlas) naploIr(nap, { elkezdve: true });
+    // Villámnapon zene nélkül nincs mit kitalálni.
+    if (napiAdat.kulcs === 'villam' && !zeneBe) { zeneBe = true; zeneGomb(); }
+    jatek.sorozat = 0;
     $('nGyakorlas').hidden = !gyakorlas;
     nezet('jatek');
     kerdes();
@@ -389,8 +451,12 @@
     doboz.innerHTML = feladvanyHtml(k);
     doboz.classList.add('is-rejtett');
     feladvanyKot(doboz);
+    const villam = napiAdat.kulcs === 'villam';
+    jatek.szakasz = 0;
+    $('nVillam').hidden = !villam;
+    if (villam) villamRajzol();
 
-    const keret = (k.type === 'idogep' ? IDOGEP_IDO_MP : IDO_MP) * 1000;
+    const keret = (k.type === 'idogep' ? beallitas().idogepIdoMp : beallitas().idoMp) * 1000;
     const indulj = () => {
       if (valaszolt || kerdesKezdet) return;
       clearTimeout(kerdesIdozito);
@@ -415,7 +481,7 @@
     } else {
       $('nToltes').hidden = false;
       szolFigyelo = indulj;
-      zeneIndit(dal.videoId, ZENE_KEZDES_MP);
+      zeneIndit(dal.videoId, ZENE_KEZDES_MP, villam ? villamHossz(0) : 0);
       // Ha a zene nem indul el (pl. iPhone-on letiltott automatikus lejátszás),
       // felajánljuk a koppintást, és néhány másodperc után mindenképp indul az óra.
       kerdesIdozito = setTimeout(() => {
@@ -423,6 +489,25 @@
         indulj();
       }, ZENE_VARAS_MS);
     }
+  }
+
+  // ───────────── Villámnap: hosszabb részlet kérése kevesebb pontért ─────────────
+
+  const villamHossz = (szakasz) => Jatek.most.kviz.reszletMp * 1000 * 2 ** szakasz;
+  const villamErtek = (szakasz) => Jatek.most.pontozas.villam[szakasz];
+
+  function villamRajzol() {
+    const sz = jatek.szakasz;
+    const mp = (x) => String(villamHossz(x) / 1000).replace('.', ',');
+    $('nVillam').innerHTML = `<p><b>${mp(sz)} mp</b> szólt – a jó válasz most a pont ${villamErtek(sz)}%-át éri.</p>
+      ${sz < 2 && !valaszolt ? `<button class="btn btn--outline btn--sm" type="button">Kérek ${mp(sz + 1)} mp-et (${villamErtek(sz + 1)}%)</button>` : ''}`;
+    const g = $('nVillam').querySelector('button');
+    if (g) g.addEventListener('click', () => {
+      if (valaszolt || !kerdesKezdet || jatek.szakasz >= 2) return;
+      jatek.szakasz++;
+      villamRajzol();
+      zeneIndit(napiAdat.kerdesek[jatek.i].dal.videoId, ZENE_KEZDES_MP, villamHossz(jatek.szakasz));
+    });
   }
 
   function feladvanyHtml(k) {
@@ -494,11 +579,21 @@
     let elteres = null;
     if (v !== null && k.type === 'idogep') {
       elteres = Math.abs(v - Number(dal.year));
-      pont = M.idogepPont(v, dal.year, eltelt, jatek.keret, ALAPPONT);
+      pont = M.idogepPont(v, dal.year, eltelt, jatek.keret, ALAPPONT, Jatek.most.pontozas.idogepEvenkent);
       jo = elteres <= 2;
     } else if (v !== null) {
       jo = v === k.correctIndex;
-      pont = jo ? M.pontSzamit(eltelt, jatek.keret, ALAPPONT) : 0;
+      if (jo && napiAdat.kulcs === 'villam') pont = Math.round(ALAPPONT * (villamErtek(jatek.szakasz) / 100) * (1 - 0.3 * (eltelt / jatek.keret)));
+      else pont = jo ? M.pontSzamit(eltelt, jatek.keret, ALAPPONT, Jatek.most.pontozas.gyorsMin) : 0;
+    }
+    jatek.sorozat = jo ? jatek.sorozat + 1 : 0;
+    // A gyakorlás nem számít bele a statisztikába – ott már ismertek a dalok.
+    if (!jatek.gyakorlas) {
+      Profil.valasz({
+        kulcs: `napi|${nap}|${jatek.i}`, jo, mod: napiAdat.kulcs === 'villam' ? 'villam' : k.type === 'dalszoveg' || k.type === 'idogep' ? k.type : 'klasszikus',
+        dal: { ev: dal.year, mufaj: dal.mufaj, nyelv: dal.nyelv }, sorozat: jatek.sorozat,
+        pontos: elteres === 0, elsoReszlet: jatek.szakasz === 0,
+      });
     }
     jatek.pont += pont;
     if (jo) jatek.jo++;
@@ -517,7 +612,8 @@
     doboz.querySelectorAll('.kidogep button, .kidogep input').forEach((x) => { x.disabled = true; });
 
     // A zene: dalszöveg-napon most indul, egyébként szól tovább.
-    if (k.type === 'dalszoveg' || !szolE) zeneIndit(dal.videoId, ZENE_KEZDES_MP);
+    if (napiAdat.kulcs === 'villam') $('nVillam').hidden = true;
+    if (k.type === 'dalszoveg' || !szolE || reszletMs) zeneIndit(dal.videoId, ZENE_KEZDES_MP);
 
     let fej;
     if (v === null) fej = '<span class="nvissza__cim is-rossz">Lejárt az idő</span>';
@@ -556,6 +652,8 @@
 
     if (!jatek.gyakorlas) {
       naploIr(nap, { ...e, mentve: false });
+      const ujak = Profil.napiVege({ nap, pont: e.pont, jo: e.jo, osszes: e.osszes, sorozat: Profil.sorozatLep(nap) });
+      Profil.jelvenySav($('nJelvenyek'), ujak);
       await mentesProbal();
     } else {
       $('nMentes').textContent = 'Gyakorlás volt – a ranglistán az első mai eredményed marad.';
@@ -578,11 +676,12 @@
     }
     allapot.textContent = 'Mentés a ranglistára…';
     try {
-      const r = await eredmenyMent(nap, sajat);
+      const r = await Profil.napiMent(nap, sajat);
       naploIr(nap, { mentve: true });
       allapot.textContent = r === 'mar'
         ? 'Ma már volt eredményed a ranglistán (másik készülékről) – az marad érvényben.'
         : `Felkerültél a ranglistára, ${u.nev}!`;
+      sorozatFrissit();
     } catch (err) {
       allapot.textContent = 'Nem sikerült menteni: ' + err.message;
     }
@@ -621,6 +720,7 @@
       else if (jatek && napiAdat) zeneIndit(napiAdat.kerdesek[jatek.i].dal.videoId, ZENE_KEZDES_MP);
     });
     zeneGomb();
+    document.querySelectorAll('#nRangFulek button').forEach((g) => g.addEventListener('click', () => rangValt(g.dataset.rang)));
     document.querySelectorAll('[data-napi-belepes]').forEach((g) => g.addEventListener('click', async () => {
       g.disabled = true;
       try { await Fiok.bejelentkezes(); } catch (e) { window.alert('Nem sikerült bejelentkezni: ' + (e.message || e)); } finally { g.disabled = false; }
@@ -628,7 +728,9 @@
 
     $('nTema').textContent = 'Betöltés…';
     try {
-      songs = await window.AstheticDalok.betolt();
+      // A napi rendet az adminok állítják: előbb a friss beállítás kell, hogy
+      // mindenki ugyanazt a tíz kérdést kapja.
+      [songs] = await Promise.all([window.AstheticDalok.betolt(), Jatek.kesz()]);
       napiAdat = await napiKerdesek(songs, nap);
     } catch (e) {
       $('nTema').textContent = 'Nem sikerült betölteni';
@@ -637,6 +739,7 @@
     }
     startRajzol();
     ranglistaFrissit();
+    sorozatFrissit();
 
     if (Fiok) {
       await Fiok.kesz();
@@ -644,6 +747,7 @@
       Fiok.figyel(() => {
         startRajzol();
         ranglistaFrissit();
+        sorozatFrissit();
         // Bejelentkezés után a mai első (még fel nem töltött) eredmény feltöltése.
         const sajat = sajatNapiEredmeny();
         if (sajat && sajat.pont !== undefined && !sajat.mentve) mentesProbal();
@@ -652,5 +756,6 @@
   }
 
   window.AstheticNapi = { maiNap, temaKulcs, napiKerdesek, TEMAK };
+  Jatek.oldalOr('napi');
   main();
 })();

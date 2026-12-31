@@ -78,7 +78,11 @@ async function main() {
   szerver.stdout.on('data', () => {});
   szerver.stderr.on('data', (d) => console.log('  [szerver hiba] ' + d));
 
-  await var_(1200);
+  // Megvárjuk, amíg a szerver tényleg válaszol (terhelt gépen lassabban indul).
+  for (let i = 0; i < 100; i++) {
+    if (await keres('/api/szobak').then(() => true, () => false)) break;
+    await var_(100);
+  }
 
   try {
     // ---------- 1) szoba letrehozasa ----------

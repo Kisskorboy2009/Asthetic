@@ -136,7 +136,7 @@
 .appHome__logo {
   width: 84px; height: 84px;
   object-fit: contain;
-  margin-bottom: 10px;
+  margin: 0 auto 10px;
 }
 /* A logó tusszínű, sötét háttéren megfordítjuk – ahogy a weboldalon is. */
 :root[data-theme="dark"] .appHome__logo { filter: invert(1); }
@@ -469,6 +469,10 @@
 .appCsempe__ikon--negy i:nth-child(4) { background: var(--q3); }
 .appCsempe--szoveg .appCsempe__ikon { background: var(--q0); }
 .appCsempe--ido .appCsempe__ikon { background: var(--q3); }
+.appCsempe--villam .appCsempe__ikon { background: var(--q2); }
+.appCsempe--kieses .appCsempe__ikon { background: var(--q0); }
+.appCsempek--egy { margin-top: 12px; }
+.appCsempe--csapat .appCsempe__ikon { background: var(--accent); color: var(--accent-ink, #fff); }
 .appCsempe--tema .appCsempe__ikon {
   background: conic-gradient(from 30deg, #FF2E9A, #E8692E, #F3A712, #2E7D32, #2F6BFF, #9C6BFF, #FF2E9A); color: #fff;
 }

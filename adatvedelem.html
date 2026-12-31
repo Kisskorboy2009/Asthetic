@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="css/temak.css">
 <link rel="stylesheet" href="css/app.css">
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
-<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light"},F={neon:"Orbitron:wght@500;700;800",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
+<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light",diszko:"dark",tenger:"light",urhajo:"dark",ujsag:"light",kepregeny:"light",karacsony:"dark"},F={neon:"Audiowide",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700",diszko:"Righteous",tenger:"Baloo+2:wght@500;600;700;800",urhajo:"Chakra+Petch:wght@500;600;700",ujsag:"Playfair+Display:ital,wght@0,600;0,800;1,600;1,800",kepregeny:"Bangers",karacsony:"Lobster"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(!t)t=localStorage.getItem("asthetic-tema-alap");if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
 </head>
 <body>
 
@@ -71,7 +71,7 @@
     <div class="container">
       <p class="kicker">Jogi</p>
       <h1 class="h2">Adatvédelmi tájékoztató</h1>
-      <p class="prose__meta">Utolsó frissítés: 2026. szeptember 6.</p>
+      <p class="prose__meta">Utolsó frissítés: 2026. december 31.</p>
     </div>
   </div>
 
@@ -79,13 +79,19 @@
     <div class="container">
       <div class="prose reveal">
 
-        <p>Röviden: az Asthetic Game nem kér regisztrációt, nem gyűjt személyes adatokat, és nem használ
-           követő sütiket. A játék a böngésződben fut. Az alábbiakban részletesen leírjuk, mi történik
+        <p>Röviden: az Asthetic Game regisztráció nélkül is játszható, és nem használ követő sütiket.
+           Adatot akkor tárolunk rólad, ha szobába lépsz, vagy bejelentkezel a Google-fiókoddal. Az alábbiakban részletesen leírjuk, mi történik
            mégis a háttérben, és miért.</p>
 
         <h2>Milyen adatokat kezelünk?</h2>
-        <p>Semmilyen adatot nem tárolunk szervereinken, mert a játékhoz nem tartozik felhasználói fiók
-           és adatbázis. Nem kérünk nevet, e-mail-címet vagy bármilyen más azonosítót.</p>
+        <p>Az adatok a Google Firebase szolgáltatásában (hitelesítés és adatbázis) tárolódnak.</p>
+        <ul>
+          <li><b>Szobák (Kvízcsata, Rubik-Bingó):</b> a megadott neved, bejelentkezve a profilképed, a válaszaid és a pontjaid. Ezeket a szoba többi tagja látja.</li>
+          <li><b>Bejelentkezés Google-fiókkal (nem kötelező):</b> a neved, az e-mail-címed és a profilképed címe. Az e-mail-címedet más játékos nem látja.</li>
+          <li><b>Becenév:</b> ha beállítasz egyet, a játékokban és a ranglistákon ez jelenik meg a neved helyett.</li>
+          <li><b>Ranglisták:</b> bejelentkezve a napi kihívás eredménye (név vagy becenév, profilkép, pontszám, jó válaszok száma, idő), valamint az összesített pontjaid és a sorozatod. Ezek <b>nyilvánosak</b>.</li>
+          <li><b>Statisztika és jelvények:</b> hány dalt találtál el, milyen évtizedből és módban, és milyen jelvényeket szereztél. Bejelentkezés nélkül csak a készülékeden tárolódik; bejelentkezve a fiókodhoz is elmentjük, de rajtad kívül más játékos nem látja.</li>
+        </ul>
 
         <h2>Kamera</h2>
         <p>A QR-kód beolvasásához a böngésző engedélyt kér a kamerához. A kamera képe kizárólag
@@ -117,17 +123,17 @@
            technikai működéshez szükséges, más adatot nem továbbítunk.</p>
 
         <h2>Sütik és helyi tárolás</h2>
-        <p>Saját célra egyetlen bejegyzést tárolunk a böngésződ helyi tárolójában
-           (<code>asthetic-notice-v1</code>): ez csak azt jegyzi meg, hogy már elolvastad a fenti
-           tájékoztató sávot, hogy ne jelenjen meg minden alkalommal. Ez nem alkalmas azonosításra,
-           és nem kerül el az eszközödről. Követő vagy hirdetési sütiket nem használunk.</p>
+        <p>A böngésződ helyi tárolójában jegyezzük meg a játék működéséhez szükséges dolgokat: a választott
+           témát, a neved, a bejelentkezésed, a napi eredményeidet, a sorozatodat, a statisztikádat, és hogy
+           elolvastad-e a tájékoztató sávot. Követő vagy hirdetési sütiket nem használunk.</p>
 
         <h2>Analitika</h2>
         <p>Az oldal nem tartalmaz látogatottságmérő vagy hirdetési kódot (nincs Google Analytics
            vagy hasonló). Ha később mégis bekerülne ilyen, ezt a tájékoztatót előtte frissítjük.</p>
 
         <h2>Jogaid</h2>
-        <p>Mivel nem kezelünk személyes adatot, nincs mit törölnünk vagy kiadnunk. A kamerához és a
+        <p>Kérheted, hogy megmutassuk, javítsuk vagy töröljük a fiókodhoz tartozó adatokat (becenév, eredmények,
+           statisztika) – az elérhetőséget lent találod. A kamerához és a
            Bluetooth-hoz adott engedélyeket bármikor visszavonhatod a böngésződ beállításaiban,
            a helyi tárolás pedig a böngészőadatok törlésével üríthető.</p>
 
@@ -179,6 +185,7 @@
 
 <script src="js/vendor/capacitor.js" defer></script>
 <script src="js/config.js" defer></script>
+<script src="js/jatek-beallitas.js" defer></script>
 <script src="js/fiok.js" defer></script>
 <script src="js/app-shell.js" defer></script>
 <script src="js/site.js" defer></script>

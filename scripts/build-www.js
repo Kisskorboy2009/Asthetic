@@ -27,6 +27,7 @@ const MASOLANDO = [
   '404.html',
   'bingo.html',
   'napi.html',
+  'profil.html',
   'admin.html',
   'css',
   'js',
@@ -41,7 +42,7 @@ const MASOLANDO = [
   'adatbazis/mufajok.js',
 ];
 
-const OLDALAK = ['admin', 'bingo', 'napi', 'index', 'jatek', 'kahoot', 'szabalyok', 'adatvedelem', 'feltetelek', 'letoltes', '404'];
+const OLDALAK = ['admin', 'bingo', 'napi', 'profil', 'index', 'jatek', 'kahoot', 'szabalyok', 'adatvedelem', 'feltetelek', 'letoltes', '404'];
 
 function masol(honnan, hova) {
   if (fs.statSync(honnan).isDirectory()) {

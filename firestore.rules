@@ -143,6 +143,81 @@ service cloud.firestore {
       allow delete: if adminE();
     }
 
+    // ───────────── Örök, heti és havi ranglista (js/profil-adat.js) ─────────────
+    // napi_osszes/{uid}: a napi eredménnyel EGY mentésben íródik. Csak pontosan
+    // a most létrejövő napi eredmény pontszámával nőhet, így nem lehet kézzel
+    // feltornázni.
+    function datum(n) {
+      let r = n.split('-');
+      return timestamp.date(int(r[0]), int(r[1]), int(r[2]));
+    }
+
+    function osszesNapRendben(uj, regi) {
+      let ma = datum(uj.utolso);
+      let folytat = datum(regi.utolso) + duration.value(1, 'd') == ma;
+      return ma > datum(regi.utolso)
+        && ma <= request.time + duration.value(1, 'd')
+        && ma >= request.time - duration.value(4, 'd')
+        && uj.napok == regi.napok + 1
+        && uj.sorozat == (folytat ? regi.sorozat + 1 : 1)
+        && uj.legSorozat == (uj.sorozat > regi.legSorozat ? uj.sorozat : regi.legSorozat);
+    }
+
+    function osszesPontRendben(uj, regi, e) {
+      return uj.nev == e.nev && uj.kep == e.kep
+        && uj.pont == regi.pont + e.pont
+        && uj.tokeletes == regi.tokeletes + (e.jo == e.osszes ? 1 : 0)
+        && datum(uj.het).dayOfWeek() == 1
+        && datum(uj.het) <= datum(uj.utolso)
+        && datum(uj.het) + duration.value(7, 'd') > datum(uj.utolso)
+        && uj.hetPont == (uj.het == regi.het ? regi.hetPont : 0) + e.pont
+        && uj.honap.size() == 7
+        && uj.utolso.matches(uj.honap + '-[0-9][0-9]')
+        && uj.honapPont == (uj.honap == regi.honap ? regi.honapPont : 0) + e.pont;
+    }
+
+    function osszesErvenyes(uid, regi) {
+      let uj = request.resource.data;
+      let ut = /databases/$(database)/documents/napi/$(uj.utolso)/eredmenyek/$(uid);
+      return valodiFiokE() && request.auth.uid == uid
+        && uj.keys().hasOnly(['nev', 'kep', 'pont', 'napok', 'sorozat', 'legSorozat', 'tokeletes', 'utolso', 'het', 'hetPont', 'honap', 'honapPont', 'mikor'])
+        && uj.mikor == request.time
+        && uj.utolso.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && uj.het.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && !exists(ut) && existsAfter(ut)
+        && osszesNapRendben(uj, regi)
+        && osszesPontRendben(uj, regi, getAfter(ut).data);
+    }
+
+    match /napi_osszes/{uid} {
+      allow read: if true;
+      allow create: if osszesErvenyes(uid, {
+        'pont': 0, 'napok': 0, 'sorozat': 0, 'legSorozat': 0, 'tokeletes': 0, 'utolso': '2000-01-01',
+        'het': '', 'hetPont': 0, 'honap': '', 'honapPont': 0
+      });
+      allow update: if osszesErvenyes(uid, resource.data);
+      // Az adminok újraszámolhatják (admin.html → Játékosok).
+      allow write: if adminE();
+    }
+
+    // ───────────── Statisztika és jelvények (profil.html) ─────────────
+    // Mindenki csak a sajátját látja és írja; ranglistára innen semmi nem kerül.
+    match /statok/{uid} {
+      allow read, delete: if bejelentkezett() && request.auth.uid == uid;
+      allow create, update: if valodiFiokE() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['json', 'mikor'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() <= 20000
+        && request.resource.data.mikor == request.time;
+    }
+
+    // ───────────── A játék beállításai (admin.html → Játék) ─────────────
+    // Ebből tudja minden oldal, mi látszik, mi zárolt, és mik az alapértékek.
+    match /beallitasok/{doc} {
+      allow read: if true;
+      allow write: if adminE();
+    }
+
     match /bingo/{kod} {
       allow get, list: if bejelentkezett();
       allow create: if bejelentkezett() && request.resource.data.hostUid == request.auth.uid;

@@ -1,0 +1,96 @@
+/* Profil: statisztika és jelvények (profil.html), és az „új jelvény” doboz a játékok végén */
+
+.pwrap { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.pwrap .kcard + .kcard { margin-top: 0; }
+
+.pfej { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+.pfej .h2 { margin: 0; overflow-wrap: anywhere; }
+.pfej__kep { width: 76px; height: 76px; font-size: 30px; }
+.pfej__szoveg { flex: 1 1 260px; min-width: 0; }
+.pfej__nev { flex: 1 1 260px; min-width: 0; }
+.pfej__nev .becenev { border-top: 0; padding-top: 0; }
+.pfej__le { margin: 8px 0 0; color: var(--ink-2); max-width: 56ch; }
+.pfej__sorozat { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--ink-2); }
+.pfej__sorozat b { color: var(--ink); }
+.pfej__sorozat svg { flex: none; width: 24px; height: 24px; color: var(--accent); }
+.pfej__sorozat a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
+
+.psor { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(46%, 140px), 1fr)); gap: 10px; }
+.pszam {
+  display: grid; align-content: center; gap: 3px; padding: 16px 14px; min-width: 0;
+  border-radius: var(--r-md); background: var(--paper-2); border: var(--card-border, 1px solid var(--line));
+}
+.pszam b { font: var(--display-weight, 600) clamp(22px, 4.4vw, 30px)/1.1 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pszam span { color: var(--ink-2); font-size: 14px; }
+
+.poszlop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 820px) { .poszlop { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pmondat { margin: 0 0 14px; color: var(--ink-2); }
+.pmondat b { color: var(--ink); }
+.psavok { display: grid; gap: 11px; }
+.psav { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: baseline; }
+.psav__nev { font-weight: 600; overflow-wrap: anywhere; }
+.psav__ertek { font-variant-numeric: tabular-nums; }
+.psav__ertek small { color: var(--ink-3); }
+.psav__sav { grid-column: 1 / -1; order: 1; height: 9px; border-radius: 999px; overflow: hidden; background: var(--paper-3); }
+.psav__sav i, .jelveny__sav i { display: block; height: 100%; border-radius: inherit; background: var(--psz, var(--accent)); transform-origin: left center; }
+
+.jelvenyek { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 150px), 1fr)); gap: 10px; }
+.jelveny {
+  display: grid; justify-items: center; align-content: start; gap: 5px; padding: 16px 6px 14px; text-align: center; min-width: 0;
+  border-radius: var(--r-md); border: 1.5px dashed var(--line-2); color: var(--ink-2);
+}
+.jelveny b { color: var(--ink); font-size: 15px; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
+.jelveny small { font-size: 13px; line-height: 1.35; }
+.jelveny em { font-style: normal; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.jelveny__ikon {
+  display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%;
+  background: var(--paper-3); color: var(--ink-3);
+}
+.jelveny__ikon svg { width: 30px; height: 30px; }
+.jelveny.is-megvan { border: 1.5px solid var(--accent); background: var(--accent-wash); }
+.is-megvan .jelveny__ikon, .ujjelveny .jelveny__ikon { background: var(--accent); color: var(--accent-ink, #fff); }
+.jelveny__sav { width: 80%; height: 6px; margin-top: 3px; border-radius: 999px; overflow: hidden; background: var(--paper-3); }
+
+.ujjelvenyek { width: 100%; margin: 0 0 16px; text-align: center; }
+.ujjelveny__cim { margin: 0 0 10px; font: var(--display-weight, 600) 20px/1.2 var(--display); }
+.ujjelveny__sor { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.ujjelveny {
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; text-align: left; min-width: 0; max-width: 100%;
+  border-radius: var(--r-md); border: 1.5px solid var(--accent); background: var(--accent-wash); color: var(--ink); text-decoration: none;
+}
+.ujjelveny > span:last-child { display: grid; min-width: 0; }
+.ujjelveny small { color: var(--ink-2); }
+
+/* napi sorozat és ranglista-fülek (napi.html) */
+
+.nsorozat {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px; padding: 14px 18px;
+  border-radius: var(--r-md); background: var(--accent-wash); border: 1.5px solid var(--accent);
+}
+.nsorozat__szam { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-deep); }
+.nsorozat__szam svg { width: 30px; height: 30px; }
+.nsorozat__szam b { font: 700 28px/1 var(--display); font-variant-numeric: tabular-nums; }
+.nsorozat__szoveg { display: grid; min-width: 0; }
+.nsorozat__szoveg small { color: var(--ink-2); font-size: 14px; }
+.nsorozat__napok { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.nsorozat__napok i { height: 6px; border-radius: 999px; background: var(--line-2); }
+.nsorozat__napok .is-be { background: var(--accent); }
+.nsorozat.is-varo { background: transparent; border-style: dashed; }
+
+.nrang__fej { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.nrang__fulek { display: flex; gap: 3px; padding: 3px; border-radius: 999px; background: var(--paper-3); max-width: 100%; }
+.nrang__fulek button {
+  padding: 8px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2);
+  font: 600 14px/1.1 var(--body); cursor: pointer;
+}
+.nrang__fulek button[aria-pressed="true"] { background: var(--paper-2); color: var(--ink); box-shadow: var(--shadow-sm); }
+.nrang__nev small { display: block; font-size: 12.5px; font-weight: 600; color: var(--accent-deep); }
+@media (max-width: 430px) {
+  .nrang__sor { grid-template-columns: 1.8em 28px minmax(0, 1fr) auto; }
+  .nrang__jo { grid-column: 3; grid-row: 2; font-size: 12.5px; }
+  .nrang__fulek button { padding: 8px 11px; }
+}
+
+.nvillam { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; text-align: center; }
+.nvillam p { margin: 0; color: var(--ink-2); }

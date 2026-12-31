@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dallista – Asthetic Game</title>
+<title>Admin – Asthetic Game</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F7F5F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15171B" media="(prefers-color-scheme: dark)">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/kahoot.css">
 <link rel="stylesheet" href="css/admin.css">
-<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light"},F={neon:"Orbitron:wght@500;700;800",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
+<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light",diszko:"dark",tenger:"light",urhajo:"dark",ujsag:"light",kepregeny:"light",karacsony:"dark"},F={neon:"Audiowide",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700",diszko:"Righteous",tenger:"Baloo+2:wght@500;600;700;800",urhajo:"Chakra+Petch:wght@500;600;700",ujsag:"Playfair+Display:ital,wght@0,600;0,800;1,600;1,800",kepregeny:"Bangers",karacsony:"Lobster"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(!t)t=localStorage.getItem("asthetic-tema-alap");if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
 </head>
 <body>
 
@@ -71,7 +71,13 @@
         </div>
       </div>
 
-      <div id="panelDalok">
+      <div class="afulek" id="aFulek" role="tablist" aria-label="Admin részei">
+        <button type="button" role="tab" data-ful="jatek" aria-selected="true">Játék</button>
+        <button type="button" role="tab" data-ful="dalok" aria-selected="false">Dallista</button>
+        <button type="button" role="tab" data-ful="jatekosok" aria-selected="false">Játékosok</button>
+      </div>
+
+      <div id="panelDalok" hidden>
       <div class="ahir" id="karacsonyHir" hidden>
         <div>
           <strong>Új karácsonyi lista vár</strong>
@@ -145,7 +151,12 @@
         <div id="mentesekLista" hidden></div>
       </div>
 
-      <div class="aeszk">
+      </div>
+
+      <div id="panelJatek" hidden></div>
+
+      <div id="panelJatekosok" hidden>
+      <div class="kcard">
         <h2 class="h3">Napi kihívás ranglistája</h2>
         <p class="ajelzesek__le">Ha valaki csalt vagy nem ide való nevet használ, itt törölheted az eredményét. Ez azonnal érvényes, nem kell menteni.</p>
         <div class="aeszk__gombok">
@@ -153,6 +164,12 @@
           <button class="btn btn--outline btn--sm" id="napiMutatBtn" type="button">Ranglista mutatása</button>
         </div>
         <div id="napiLista"></div>
+      </div>
+      <div class="kcard">
+        <h2 class="h3">Örök ranglista</h2>
+        <p class="ajelzesek__le">Ebből készül a heti és a havi lista is. Az újraszámolás minden eddigi napi eredményből újraépíti – a kitörölt játékosok is visszakerülnek, ha maradt napi eredményük.</p>
+        <div class="aeszk__gombok"><button class="btn btn--outline btn--sm" id="ujraszamolBtn" type="button">Újraszámolás a napi eredményekből</button></div>
+        <div id="orokLista"></div>
       </div>
       </div>
 
@@ -174,6 +191,11 @@
         <span id="valtozasDb"></span>
         <button class="btn btn--ghost btn--sm" id="visszavonBtn" type="button">Visszavonás</button>
         <button class="btn btn--accent btn--sm" id="mentesBtn" type="button">Mentés</button>
+      </div>
+      <div class="amuvelet amuvelet--jatek" id="jatekSav" hidden>
+        <span>Mentésre váró változás</span>
+        <button class="btn btn--ghost btn--sm" id="jatekMegseBtn" type="button">Mégse</button>
+        <button class="btn btn--accent btn--sm" id="jatekMentBtn" type="button">Mentés</button>
       </div>
       <div class="alejatszo" id="lejatszo" hidden>
         <div class="alejatszo__fej"><span id="lejatszoCim"></span><button class="alap__zar" id="lejatszoZar" type="button" aria-label="Lejátszó bezárása">×</button></div>
@@ -287,12 +309,17 @@
 <script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore-compat.js" defer></script>
 <script src="js/vendor/capacitor.js" defer></script>
 <script src="js/config.js" defer></script>
+<script src="js/jatek-beallitas.js" defer></script>
 <script src="js/fiok.js" defer></script>
+<script src="js/profil-adat.js" defer></script>
 <script src="js/app-shell.js" defer></script>
 <script src="js/site.js" defer></script>
 <script src="js/dalok.js" defer></script>
 <script src="adatbazis/nyelv_felismeres.js" defer></script>
 <script src="adatbazis/mufajok.js" defer></script>
+<script src="adatbazis/question_engine.js" defer></script>
+<script src="js/jatekmotor.js" defer></script>
 <script src="js/admin.js" defer></script>
+<script src="js/admin-jatek.js" defer></script>
 </body>
 </html>

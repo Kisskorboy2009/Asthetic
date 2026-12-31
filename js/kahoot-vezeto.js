@@ -23,7 +23,6 @@
 
   const SZUNET_KIERTEKELES_MS = 600;  // rövid szünet, hogy látszódjon a "megvan"
   const ELETJEL_MS = 60 * 1000;
-  const MAX_JATEKOS = 40;
 
   let aktiv = null;
 
@@ -68,6 +67,7 @@
         const adat = valtozas.doc.data() || {};
         const uid = valtozas.doc.id;
         if (adat.kilep) sorba(() => eltavolit(kod, uid));
+        else if (Number.isInteger(adat.csapat)) sorba(() => csapatValtas(kod, uid, adat.csapat));
         else sorba(() => felvesz(kod, uid, adat.nev, adat.kep));
       });
     }, () => {}));
@@ -112,7 +112,7 @@
 
   /** Egy válasz csak az aktuális körre érvényes, és csak ha tényleges játékostól jön. */
   function ervenyesValaszok(szoba, valaszok) {
-    const jatszoIdk = new Set(motor().jatszok(szoba.jatekosok).map((j) => j.id));
+    const jatszoIdk = new Set(motor().valaszolok(szoba.jatekosok).map((j) => j.id));
     const eredmeny = {};
     for (const v of Object.values(valaszok || {})) {
       if (!v || !jatszoIdk.has(v.jatekosId)) continue;
@@ -164,7 +164,7 @@
       const korabbi = aktiv.cel;
       if (korabbi && korabbi.tipus === 'kiertekeles' && korabbi.kor === kor && korabbi.gyors) return;
 
-      const jatszokSzama = motor().jatszok(szoba.jatekosok).length;
+      const jatszokSzama = motor().valaszolok(szoba.jatekosok).length;
       const valaszolt = Object.keys(ervenyesValaszok(szoba, aktiv.valaszok)).length;
       // Ha egyetlen játszó sincs (a szobavezető csak levezet, és még senki nem
       // lépett be), ne ugorjunk azonnal – különben végigpörögnének a körök.
@@ -210,7 +210,7 @@
         const szoba = pillanat.data();
         const jatekosok = (szoba.jatekosok || []).slice();
         if (jatekosok.some((j) => j.uid === jelentkezoUid)) return;   // már bent van
-        if (jatekosok.length >= MAX_JATEKOS) return;
+        if (jatekosok.length >= (szoba.beallitas.maxJatekos || 40)) return;
         if (szoba.allapot === 'vege') return;
 
         jatekosok.push({
@@ -220,12 +220,37 @@
           kep: motor().tisztitKep(kep),
           pont: 0,
           host: false,
+          ...motor().ujJatekosAdat(jatekosok, szoba.beallitas, szoba.allapot !== 'lobby'),
         });
         tr.update(hiv, { jatekosok, frissitve: FS().most() });
       });
       await hiv.collection('jelentkezok').doc(jelentkezoUid).delete().catch(() => {});
     } catch { /* a következő pillanatkép újrapróbálja */ }
   }
+
+  /** A váróban a játékos átülhet egy másik csapatba. */
+  async function csapatValtas(kod, jatekosUid, csapat) {
+    await csapatokModosit(kod, (jatekosok) => jatekosok.map((j) => (j.uid === jatekosUid && !j.nezo ? { ...j, csapat } : j)), csapat).catch(() => {});
+    await FS().szobaHiv(kod).collection('jelentkezok').doc(jatekosUid).delete().catch(() => {});
+  }
+
+  function csapatokModosit(kod, muvelet, csapat = 0) {
+    const hiv = FS().szobaHiv(kod);
+    return FS().db.runTransaction(async (tr) => {
+      const pillanat = await tr.get(hiv);
+      if (!pillanat.exists) return;
+      const szoba = pillanat.data();
+      if (szoba.allapot !== 'lobby' || !motor().csapatosE(szoba.beallitas)) return;
+      if (csapat < 0 || csapat >= szoba.beallitas.csapatDb) return;
+      tr.update(hiv, { jatekosok: muvelet(szoba.jatekosok || [], szoba.beallitas), frissitve: FS().most() });
+    });
+  }
+
+  const csapatKever = (kod) => sorba(() => csapatokModosit(kod, (jatekosok, b) => motor().csapatKever(jatekosok, b.csapatDb)));
+
+  /** A szobavezető bárkit átültethet. */
+  const csapatValaszt = (kod, jatekosId, csapat) => sorba(() => csapatokModosit(kod,
+    (jatekosok) => jatekosok.map((j) => (j.id === jatekosId && !j.nezo ? { ...j, csapat } : j)), csapat));
 
   /** A kilépő játékos lekerül a listáról – ettől a "mindenki válaszolt" is helyesen számol. */
   async function eltavolit(kod, jatekosUid) {
@@ -275,7 +300,8 @@
           vegeredmeny: null,
           valaszoltakSzama: 0,
           // A már lejátszott dalok kimaradnak – az új menetben friss dalok jönnek.
-          jatekosok: (szoba.jatekosok || []).map(motor().nullaz),
+          jatekosok: (szoba.jatekosok || []).map((j) => motor().nullaz(j)),
+          csapatok: null,
           frissitve: FS().most(),
         });
       });
@@ -324,8 +350,10 @@
 
       if (inditas) {
         kor = 0;
-        jatekosok = jatekosok.map(motor().nullaz);
+        jatekosok = jatekosok.map((j) => motor().nullaz(j, szoba.beallitas));
+        if (motor().csapatosE(szoba.beallitas)) jatekosok = motor().csapatPotol(jatekosok, szoba.beallitas.csapatDb);
       }
+      const csapatok = inditas ? motor().ujCsapatok(szoba.beallitas) : (szoba.csapatok || null);
       if (kidobas) {
         const titkos = await tr.get(titkosHiv);
         if (titkos.exists && titkos.data().dal) kizartDalok.push(titkos.data().dal.id);
@@ -340,18 +368,19 @@
       }
 
       const vege = (szobaAllapot) => {
-        const vegeredmeny = motor().vegeredmeny(szobaAllapot.jatekosok);
+        const vegeredmeny = motor().vegeredmeny(szobaAllapot.jatekosok, szoba.beallitas);
         tr.update(hiv, {
           allapot: 'vege',
           kerdes: null,
           jatekosok: szobaAllapot.jatekosok,
+          csapatok,
           vegeredmeny,
           kizartDalok,
           frissitve: FS().most(),
         });
       };
 
-      if (kor >= szoba.beallitas.korokSzama) { vege({ jatekosok }); return; }
+      if (motor().jatekVegeE(szoba.beallitas, jatekosok, kor)) { vege({ jatekosok }); return; }
 
       const kizart = new Set([...(szoba.hasznaltDalok || []), ...kizartDalok]);
       const ujKor = kor + 1;
@@ -384,6 +413,7 @@
         allapot: 'kerdes',
         kor: ujKor,
         jatekosok,
+        csapatok,
         kizartDalok,
         hasznaltDalok: [...(szoba.hasznaltDalok || []), dal.id],
         kerdes: {
@@ -500,11 +530,14 @@
         szoba.beallitas.alappont,
         mod,
         szoba.beallitas.sorozatBonusz,
+        szoba.beallitas.pontozas,
       );
+      const csapatok = motor().formaKiertekel(szoba.beallitas, jatekosok, korEredmeny, szoba.csapatok, szoba.kor);
 
       tr.update(hiv, {
         allapot: 'eredmeny',
         jatekosok,
+        csapatok,
         eredmeny: {
           mod,
           tipus: szoba.kerdes ? szoba.kerdes.tipus : null,
@@ -518,7 +551,7 @@
           szoveg: titkos.szoveg || szoba.kerdes.szoveg,
           dal: titkos.dal,
           korEredmeny,
-          utolsoKor: szoba.kor >= szoba.beallitas.korokSzama,
+          utolsoKor: motor().jatekVegeE(szoba.beallitas, jatekosok, szoba.kor),
         },
         valaszoltakSzama: Object.keys(valaszok).length,
         frissitve: FS().most(),
@@ -534,5 +567,7 @@
     korKiertekel,
     dalKidob,
     ujraJatszas,
+    csapatKever,
+    csapatValaszt,
   };
 })();

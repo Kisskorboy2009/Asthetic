@@ -9,20 +9,29 @@
 
 (function (globalis, keszit) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = keszit(require('../adatbazis/question_engine.js'));
+    module.exports = keszit(require('../adatbazis/question_engine.js'), require('./jatek-beallitas.js'));
   } else {
-    globalis.AstheticMotor = keszit(globalis.AstheticKerdesek);
+    globalis.AstheticMotor = keszit(globalis.AstheticKerdesek, globalis.AstheticJatek);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (kerdesMotor) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (kerdesMotor, jatekBeallitas) {
   const { generateQuestion, pickType, makeRng, shuffle, kategoria } = kerdesMotor;
 
-  const JATEKMODOK = ['klasszikus', 'dalszoveg', 'idogep'];
+  const JATEKMODOK = ['klasszikus', 'dalszoveg', 'idogep', 'villam'];
+  // A játékforma bármelyik móddal társítható.
+  const FORMAK = ['egyeni', 'csapat', 'kieseses'];
   // A karácsonyi dalok külön csoport: náluk az év nem számít, ezért évszám-
   // kérdés nem jön hozzájuk (a korszak-szűrés viszont rájuk is vonatkozik).
   const KATEGORIAK = ['magyar', 'kulfoldi', 'mulatos', 'karacsonyi'];
 
   const ALAP_BEALLITAS = {
-    jatekmod: 'klasszikus',     // klasszikus | dalszoveg | idogep
+    jatekmod: 'klasszikus',     // klasszikus | dalszoveg | idogep | villam
+    forma: 'egyeni',            // egyeni | csapat | kieseses
+    csapatDb: 2,                // csapatverseny: hány csapat
+    csapatNevek: jatekBeallitas.ALAP.kviz.csapatNevek.slice(),
+    eletek: 3,                  // kieséses: hány élettel indul mindenki
+    reszletMp: 2,               // villámkör: az első részlet hossza
+    maxJatekos: 40,
+    pontozas: jatekBeallitas.pontozasTisztit(),
     korokSzama: 10,             // hány dal legyen egy játékban
     valaszIdoMp: 30,            // ennyi ideig szól a dal / lehet válaszolni
     kezdesMp: 45,               // a dal hányadik másodperctől induljon
@@ -113,6 +122,14 @@
     be = be || {};
 
     if (JATEKMODOK.includes(be.jatekmod)) b.jatekmod = be.jatekmod;
+    if (FORMAK.includes(be.forma)) b.forma = be.forma;
+    const kviz = jatekBeallitas.tisztit({ kviz: be }).kviz;
+    b.csapatDb = kviz.csapatDb;
+    b.csapatNevek = kviz.csapatNevek;
+    b.eletek = kviz.eletek;
+    b.reszletMp = kviz.reszletMp;
+    b.maxJatekos = kviz.maxJatekos;
+    b.pontozas = jatekBeallitas.pontozasTisztit(be.pontozas);
 
     const korok = Number(be.korokSzama);
     if (Number.isFinite(korok)) b.korokSzama = Math.min(50, Math.max(1, Math.round(korok)));
@@ -153,6 +170,9 @@
     b.elobbZeneMp = Number.isFinite(elobb) ? Math.min(60, Math.max(0, Math.round(elobb))) : 0;
     // A dalszöveg-módban a kérdés alatt nem szól a zene – nincs mit előbb hallgatni.
     if (b.jatekmod === 'dalszoveg') b.elobbZeneMp = 0;
+    // Villámkör: előbb elhangzik az első részlet (+2 mp a betöltésre), csak
+    // utána jönnek a válaszok – így mindenki ugyanannyit hall belőle.
+    if (b.jatekmod === 'villam') b.elobbZeneMp = b.reszletMp + 2;
     // Az Időgépben nincs négy szín, amit a kivetítőn kellene nézni.
     if (b.jatekmod === 'idogep') b.csakSzinek = false;
 
@@ -289,45 +309,188 @@
    * (A régi képlet minden helyes válaszra legalább a felét adta – így a
    * gyorsaság alig számított.)
    */
-  function pontSzamit(mikorMs, idoKeretMs, alappont) {
+  function pontSzamit(mikorMs, idoKeretMs, alappont, gyorsMin = 10) {
     const arany = Math.min(1, Math.max(0, mikorMs / idoKeretMs));
-    return Math.round(alappont * (1 - 0.9 * arany));
+    return Math.round(alappont * (1 - (1 - gyorsMin / 100) * arany));
   }
 
   /**
    * Időgép: a pontos év teljes pontot ér, minden év eltérés 10%-ot von le
    * (10 év felett nulla), és a gyorsaság legfeljebb 30%-ot számít.
    */
-  function idogepPont(tipp, ev, mikorMs, idoKeretMs, alappont) {
+  function idogepPont(tipp, ev, mikorMs, idoKeretMs, alappont, evenkent = 10) {
     const elteres = Math.abs(Number(tipp) - Number(ev));
     if (!Number.isFinite(elteres)) return 0;
     const arany = Math.min(1, Math.max(0, mikorMs / idoKeretMs));
-    return Math.round(alappont * Math.max(0, 1 - elteres / 10) * (1 - 0.3 * arany));
+    return Math.round(alappont * Math.max(0, 1 - (elteres * evenkent) / 100) * (1 - 0.3 * arany));
   }
 
   /**
    * Sorozat-bónusz: a második egymás utáni találattól 5% jár minden újabb
    * lépésért, legfeljebb 25% – érdemes kitartani, de a gyorsaság marad a fő.
    */
-  function sorozatPont(sorozat, alappont) {
-    return Math.round(alappont * 0.05 * Math.min(5, Math.max(0, sorozat - 1)));
+  function sorozatPont(sorozat, alappont, lepes = 5, legfeljebb = 25) {
+    return Math.round((alappont * Math.min(legfeljebb, lepes * Math.max(0, sorozat - 1))) / 100);
+  }
+
+  /**
+   * Villámkör: a válaszidő három szakaszból áll. Az elején az első, rövid
+   * részletből kell tippelni; a második és harmadik szakasz elején hosszabb
+   * részlet szól, de a jó válasz egyre kevesebbet ér.
+   */
+  const VILLAM_HATAROK = [0, 0.3, 0.65];
+
+  function villamSzakasz(mikorMs, idoKeretMs) {
+    const arany = Math.min(1, Math.max(0, mikorMs / idoKeretMs));
+    return arany >= VILLAM_HATAROK[2] ? 2 : arany >= VILLAM_HATAROK[1] ? 1 : 0;
+  }
+
+  /** A szakaszok kezdete és a hozzájuk tartozó részlet hossza (ms). */
+  function villamTerv(idoKeretMs, reszletMp) {
+    return VILLAM_HATAROK.map((h, i) => ({ kezdetMs: Math.round(h * idoKeretMs), reszletMs: Math.min(reszletMp * 1000 * 2 ** i, 15000) }));
+  }
+
+  function villamPont(mikorMs, idoKeretMs, alappont, szorzok = [100, 70, 40]) {
+    const arany = Math.min(1, Math.max(0, mikorMs / idoKeretMs));
+    const sz = villamSzakasz(mikorMs, idoKeretMs);
+    const veg = sz < 2 ? VILLAM_HATAROK[sz + 1] : 1;
+    const belul = (arany - VILLAM_HATAROK[sz]) / (veg - VILLAM_HATAROK[sz]);
+    return Math.round(((alappont * szorzok[sz]) / 100) * (1 - 0.2 * belul));
   }
 
   /** Új játék kezdete: a pontok és a menet közbeni számlálók nullázva. */
-  function nullaz(jatekos) {
-    return { ...jatekos, pont: 0, sorozat: 0, legSorozat: 0, joDb: 0, joIdoMs: 0 };
+  function nullaz(jatekos, beallitas) {
+    const uj = { ...jatekos, pont: 0, sorozat: 0, legSorozat: 0, joDb: 0, joIdoMs: 0 };
+    delete uj.eletek;
+    delete uj.kiesett;
+    if (beallitas && beallitas.forma === 'kieseses') { uj.eletek = beallitas.eletek; uj.kiesett = null; }
+    return uj;
+  }
+
+  // Csapatverseny
+
+  const csapatosE = (beallitas) => Boolean(beallitas && beallitas.forma === 'csapat');
+
+  function ujCsapatok(beallitas) {
+    if (!csapatosE(beallitas)) return null;
+    return beallitas.csapatNevek.slice(0, beallitas.csapatDb).map((nev) => ({ nev, pont: 0, szerzett: 0 }));
+  }
+
+  /** A legkisebb létszámú csapat sorszáma – ide kerül az új játékos. */
+  function legkisebbCsapat(jatekosok, csapatDb) {
+    const db = Array.from({ length: csapatDb }, () => 0);
+    for (const j of jatszok(jatekosok)) if (db[j.csapat] !== undefined) db[j.csapat]++;
+    return db.indexOf(Math.min(...db));
+  }
+
+  /** Akinek nincs (érvényes) csapata, a legkisebbe kerül. */
+  function csapatPotol(jatekosok, csapatDb) {
+    const uj = jatekosok.map((j) => ({ ...j }));
+    for (const j of jatszok(uj)) {
+      if (!(Number.isInteger(j.csapat) && j.csapat >= 0 && j.csapat < csapatDb)) {
+        delete j.csapat;
+        j.csapat = legkisebbCsapat(uj, csapatDb);
+      }
+    }
+    return uj;
+  }
+
+  /** Egy új játékos adatai a játékforma szerint (csapat; menet közben érkezve életek). */
+  function ujJatekosAdat(jatekosok, beallitas, fut) {
+    if (csapatosE(beallitas)) return { csapat: legkisebbCsapat(jatekosok, beallitas.csapatDb) };
+    if (beallitas.forma === 'kieseses' && fut) {
+      // Aki később jön, annyi élettel indul, mint a legrosszabbul álló.
+      const elok = valaszolok(jatekosok).map((j) => j.eletek || 1);
+      return { eletek: elok.length ? Math.min(...elok) : 1, kiesett: null };
+    }
+    return {};
+  }
+
+  /** A kör értékelése után a játékforma dolga: csapatpontok vagy életek. */
+  function formaKiertekel(beallitas, jatekosok, korEredmeny, csapatok, kor) {
+    if (csapatosE(beallitas)) return csapatPontoz(csapatok || ujCsapatok(beallitas), jatekosok, korEredmeny);
+    if (beallitas.forma === 'kieseses') eletekLevon(jatekosok, korEredmeny, kor);
+    return null;
+  }
+
+  /** Mindenkit véletlenszerűen, egyenletesen oszt szét. */
+  function csapatKever(jatekosok, csapatDb) {
+    const sorrend = shuffle(jatszok(jatekosok).map((j) => j.id), makeRng(veletlenEgesz(0x7fffffff) + 1));
+    const hova = new Map(sorrend.map((id, i) => [id, i % csapatDb]));
+    return jatekosok.map((j) => (hova.has(j.id) ? { ...j, csapat: hova.get(j.id) } : j));
+  }
+
+  /** A kör pontjai a csapatoknak: a tagok átlaga, így a kisebb csapat sincs hátrányban. */
+  function csapatPontoz(csapatok, jatekosok, korEredmeny) {
+    const csapata = new Map(jatszok(jatekosok).map((j) => [j.id, j.csapat]));
+    return csapatok.map((cs, i) => {
+      const tagok = korEredmeny.filter((r) => csapata.get(r.id) === i);
+      const szerzett = tagok.length ? Math.round(tagok.reduce((o, r) => o + r.szerzett, 0) / tagok.length) : 0;
+      return { ...cs, szerzett, pont: (cs.pont || 0) + szerzett };
+    });
+  }
+
+  // Kieséses
+
+  /** Akik még válaszolhatnak (a kiesettek csak nézik a végét). */
+  const valaszolok = (jatekosok) => jatszok(jatekosok).filter((j) => !j.kiesett);
+
+  /**
+   * Aki nem szerez pontot, életet veszít. Ha mindenki eltalálta, a leglassabb
+   * (legkevesebb pontot szerző) veszít egyet; ha senki, senkinek nem fáj.
+   * Egyedül játszva minden hiba egy élet.
+   */
+  function eletekLevon(jatekosok, korEredmeny, kor) {
+    const elok = valaszolok(jatekosok);
+    const egyedul = jatszok(jatekosok).length === 1;
+    const sor = elok.map((j) => korEredmeny.find((r) => r.id === j.id)).filter(Boolean);
+    const alap = (r) => r.szerzett - r.bonusz;
+    const nullasok = sor.filter((r) => alap(r) <= 0);
+    let vesztesek = nullasok;
+    if (!egyedul) {
+      if (nullasok.length === sor.length) vesztesek = [];
+      else if (!nullasok.length && sor.length > 1) {
+        vesztesek = [sor.slice().sort((a, b) => alap(a) - alap(b) || b.idoMs - a.idoMs)[0]];
+      }
+    }
+    for (const j of elok) {
+      const r = korEredmeny.find((x) => x.id === j.id);
+      if (!r) continue;
+      if (vesztesek.includes(r)) {
+        j.eletek = Math.max(0, (j.eletek || 1) - 1);
+        r.eletVesztes = true;
+        if (j.eletek === 0) { j.kiesett = kor; r.mostEsettKi = true; }
+      }
+      r.eletek = j.eletek;
+    }
+  }
+
+  /** Vége van-e a játéknak a kör után. */
+  function jatekVegeE(beallitas, jatekosok, kor) {
+    if (kor >= beallitas.korokSzama) return true;
+    if (beallitas.forma !== 'kieseses' || !jatszok(jatekosok).length) return false;
+    return valaszolok(jatekosok).length <= (jatszok(jatekosok).length === 1 ? 0 : 1);
+  }
+
+  /** Sorrend a játékforma szerint: kiesésesben az nyer, aki bent maradt. */
+  function rangsorol(jatekosok, beallitas) {
+    if (!beallitas || beallitas.forma !== 'kieseses') return jatekosok.slice().sort((a, b) => b.pont - a.pont);
+    const meddig = (j) => (j.kiesett ? j.kiesett : Infinity);
+    return jatekosok.slice().sort((a, b) => (meddig(a) === meddig(b) ? 0 : meddig(b) - meddig(a))
+      || (b.eletek || 0) - (a.eletek || 0) || b.pont - a.pont);
   }
 
   /** A végeredmény-tábla, a díjakhoz szükséges számokkal együtt. */
-  function vegeredmeny(jatekosok) {
-    return jatszok(jatekosok)
+  function vegeredmeny(jatekosok, beallitas) {
+    return rangsorol(jatszok(jatekosok), beallitas)
       .map((j) => ({
         id: j.id, nev: j.nev, kep: j.kep || null, pont: j.pont || 0,
         joDb: j.joDb || 0,
         legSorozat: j.legSorozat || 0,
         atlagMs: j.joDb ? Math.round((j.joIdoMs || 0) / j.joDb) : null,
-      }))
-      .sort((a, b) => b.pont - a.pont);
+        ...(csapatosE(beallitas) ? { csapat: j.csapat ?? null } : {}),
+        ...(beallitas && beallitas.forma === 'kieseses' ? { eletek: j.eletek || 0, kiesett: j.kiesett || null } : {}),
+      }));
   }
 
   /** A ténylegesen játszók – a csak levezető szobavezető nem számít. */
@@ -342,9 +505,11 @@
    * @param helyes     a helyes válasz indexe (Időgépben a dal éve)
    * @param mod        a szoba játékmódja
    * @param sorozatBonusz  jár-e plusz pont az egymás utáni találatokért
+   * @param pontozas  a pontozás számai (jatek-beallitas.js)
    * @returns a kör eredménylistája pont, majd gyorsaság szerint rendezve
    */
-  function korKiertekel(jatekosok, valaszok, helyes, idoKeretMs, alappont, mod, sorozatBonusz) {
+  function korKiertekel(jatekosok, valaszok, helyes, idoKeretMs, alappont, mod, sorozatBonusz, pontozas) {
+    const P = jatekBeallitas.pontozasTisztit(pontozas);
     const korEredmeny = [];
     const idogep = mod === 'idogep';
 
@@ -356,17 +521,21 @@
     );
 
     for (const j of jatszok(jatekosok)) {
-      const v = valaszok[j.id];
+      const v = j.kiesett ? undefined : valaszok[j.id];
       let jo = false;
       let szerzett = 0;
       let elteres = null;
       if (v && idogep) {
         elteres = Math.abs(Number(v.valasz) - Number(helyes));
-        szerzett = idogepPont(v.valasz, helyes, v.mikorMs, idoKeretMs, alappont);
+        szerzett = idogepPont(v.valasz, helyes, v.mikorMs, idoKeretMs, alappont, P.idogepEvenkent);
         jo = elteres <= 2;
       } else if (v) {
         jo = v.valasz === helyes;
-        szerzett = jo ? pontSzamit(v.mikorMs, idoKeretMs, alappont) : 0;
+        if (jo) {
+          szerzett = mod === 'villam'
+            ? villamPont(v.mikorMs, idoKeretMs, alappont, P.villam)
+            : pontSzamit(v.mikorMs, idoKeretMs, alappont, P.gyorsMin);
+        }
       }
 
       // A sorozat akkor is számolódik, ha bónusz nem jár érte (a kijelzéshez).
@@ -376,7 +545,7 @@
         j.joDb = (j.joDb || 0) + 1;
         j.joIdoMs = (j.joIdoMs || 0) + Math.min(idoKeretMs, Math.max(0, v.mikorMs));
       }
-      const bonusz = jo && sorozatBonusz ? sorozatPont(j.sorozat, alappont) : 0;
+      const bonusz = jo && sorozatBonusz ? sorozatPont(j.sorozat, alappont, P.sorozatLepes, P.sorozatMax) : 0;
       szerzett += bonusz;
 
       j.pont = (j.pont || 0) + szerzett;
@@ -393,6 +562,8 @@
         sorrend: v ? sorrend.get(j.id) || null : null,
         idoMs: v ? v.mikorMs : null,
         osszpont: j.pont,
+        ...(mod === 'villam' && v ? { szakasz: villamSzakasz(v.mikorMs, idoKeretMs) } : {}),
+        ...(j.kiesett ? { kiesett: j.kiesett } : {}),
       });
     }
 
@@ -407,9 +578,39 @@
     return mod === 'idogep' ? n >= EV_MIN && n <= EV_MAX : n >= 0 && n <= 3;
   }
 
+  /** A főelőadók és a dalaik (előadó-nap). Film- és karácsonyi dal nem számít, ugyanaz a dal csak egyszer. */
+  function eloadok(songs) {
+    const ki = new Map();
+    for (const d of songs) {
+      if (!d.videoId || /\(film\)/i.test(d.artist) || kategoria(d) === 'karacsonyi') continue;
+      const nev = kerdesMotor.szereplok(d.artist, songs)[0];
+      const kulcs = kerdesMotor.normalize(nev);
+      if (!ki.has(kulcs)) ki.set(kulcs, { kulcs, nev, dalok: [] });
+      const e = ki.get(kulcs);
+      if (!e.dalok.some((x) => kerdesMotor.normalize(x.title) === kerdesMotor.normalize(d.title))) e.dalok.push(d);
+    }
+    return ki;
+  }
+
   return {
     ALAP_BEALLITAS,
     JATEKMODOK,
+    FORMAK,
+    csapatosE,
+    ujCsapatok,
+    legkisebbCsapat,
+    csapatKever,
+    csapatPotol,
+    ujJatekosAdat,
+    formaKiertekel,
+    csapatPontoz,
+    valaszolok,
+    eletekLevon,
+    jatekVegeE,
+    rangsorol,
+    villamSzakasz,
+    villamTerv,
+    villamPont,
     KATEGORIAK,
     EV_MIN,
     EV_MAX,
@@ -435,5 +636,6 @@
     valaszErvenyes,
     veletlenEgesz,
     kategoria,
+    eloadok,
   };
 });

@@ -5,10 +5,20 @@
    témáknál a data-theme="dark" is beáll, így minden sötét módra írt szabály
    (logó, hibaüzenetek…) magától érvényes. */
 
-/* Papír (alap, világos) és Éjfél (alap, sötét): a styles.css palettája. */
+/* Papír (alap, világos) és Éjfél (alap, sötét): a styles.css palettája.
+   Minden téma szövegszíne legalább 4,5:1 kontrasztú a saját felületein, és a
+   négy válaszszínen a fehér betű is olvasható. */
+
+:root[data-tema="papir"]{
+  --bg-texture:
+    radial-gradient(60% 42% at 100% 0%,rgba(176,96,58,.13),transparent 70%),
+    radial-gradient(50% 40% at 0% 100%,rgba(76,107,88,.12),transparent 70%);
+}
 
 :root[data-tema="ejfel"]{
-  --bg-texture:radial-gradient(70% 50% at 50% -10%,rgba(200,122,79,.12),transparent 70%);
+  --bg-texture:
+    radial-gradient(circle at 82% 14%,rgba(237,234,228,.10) 0 34px,rgba(237,234,228,.04) 35px 62px,transparent 63px),
+    radial-gradient(70% 50% at 50% -10%,rgba(200,122,79,.14),transparent 70%);
 }
 
 /* NEON – szintipop éjszaka: lila sötétség, rózsaszín és cián fény */
@@ -20,9 +30,9 @@
   --accent:#FF2E9A;--accent-deep:#FF7AC6;--accent-wash:rgba(255,46,154,.15);--accent-ink:#1A0012;
   --sage:#2EF2FF;
   --night:#06020F;--night-2:#120A26;--night-ink:#F7F0FF;
-  --q0:#E8175D;--q1:#2F6BFF;--q2:#C76A00;--q3:#00A884;
-  --good:#00C08B;--bad:#FF3864;--bad-wash:#3A0D1F;--bad-ink:#FFB3C6;
-  --display:"Orbitron",system-ui,sans-serif;--display-weight:700;
+  --q0:#DB1257;--q1:#2A63F0;--q2:#AF5D00;--q3:#008064;
+  --good:#00A377;--bad:#FF3864;--bad-wash:#3A0D1F;--bad-ink:#FFB3C6;
+  --display:"Audiowide",system-ui,sans-serif;--display-weight:400;
   --header-bg:rgba(11,6,24,.72);--header-bg-stuck:rgba(11,6,24,.92);
   --shadow-sm:0 0 0 1px rgba(255,46,154,.18),0 6px 18px -10px rgba(255,46,154,.5);
   --shadow-md:0 0 0 1px rgba(255,46,154,.25),0 14px 40px -16px rgba(255,46,154,.55);
@@ -52,8 +62,8 @@
   --line:#3A2C20;--line-2:#54412F;
   --accent:#E8692E;--accent-deep:#F49A62;--accent-wash:rgba(232,105,46,.16);--accent-ink:#1E0F06;
   --night:#0D0907;--night-2:#1A120C;--night-ink:#F5E8D6;
-  --q0:#C8442F;--q1:#2D6E93;--q2:#B07A1A;--q3:#4E8A4A;
-  --good:#5FA85C;--bad:#D9573F;--bad-wash:#3A1A12;--bad-ink:#F5BBA8;
+  --q0:#C8442F;--q1:#2D6E93;--q2:#966512;--q3:#457E42;
+  --good:#559A52;--bad:#D9573F;--bad-wash:#3A1A12;--bad-ink:#F5BBA8;
   --display:"DM Serif Display",Georgia,serif;--display-weight:400;
   --lyric-font:"DM Serif Display",Georgia,serif;
   --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;
@@ -75,7 +85,7 @@
   --accent:#C8102E;--accent-deep:#9B0C23;--accent-wash:#FBE2E5;--accent-ink:#FFF;
   --sage:#2E7D32;
   --night:#1E3A2A;--night-2:#264936;--night-ink:#FFF6E8;
-  --q0:#C8102E;--q1:#1D5BA3;--q2:#B46F00;--q3:#2E7D32;
+  --q0:#C8102E;--q1:#1D5BA3;--q2:#A06200;--q3:#2E7D32;
   --good:#2E7D32;--bad:#C8102E;
   --display:"Yeseva One",Georgia,serif;--display-weight:400;
   --r-sm:12px;--r-md:16px;--r-lg:22px;
@@ -107,9 +117,9 @@
   --paper:#F6EBD8;--paper-2:#FFF8EC;--paper-3:#EEDDBF;
   --ink:#2B2118;--ink-2:#58473A;--ink-3:#76624F;
   --line:#2B2118;--line-2:#2B2118;
-  --accent:#E4572E;--accent-deep:#B8411F;--accent-wash:#FBE0D2;--accent-ink:#FFF;
+  --accent:#CC4219;--accent-deep:#A93A19;--accent-wash:#FBE0D2;--accent-ink:#FFF;
   --night:#2B2118;--night-2:#3A2D22;--night-ink:#FFF4E2;
-  --q0:#D9481F;--q1:#14837A;--q2:#B87600;--q3:#6A4C93;
+  --q0:#CC4219;--q1:#127A72;--q2:#9C6300;--q3:#6A4C93;
   --good:#14837A;--bad:#D9481F;
   --display:"Bungee",system-ui,sans-serif;--display-weight:400;
   --r-xs:4px;--r-sm:8px;--r-md:10px;--r-lg:14px;--r-xl:18px;
@@ -123,7 +133,7 @@
   --shadow-card:5px 5px 0 #2B2118;
   --answer-shadow:4px 4px 0 #2B2118;
   --bg-texture:
-    linear-gradient(162deg,transparent 0 76%,#F3A712 76% 79%,#E4572E 79% 82%,#14837A 82% 85%,#6A4C93 85% 88%,transparent 88%);
+    linear-gradient(162deg,transparent 0 76%,#F6DDA6 76% 79%,#F3C3AC 79% 82%,#C3D9CC 82% 85%,#D8CADA 85% 88%,transparent 88%);
 }
 :root[data-tema="kazetta"] .btn{border:2px solid #2B2118}
 :root[data-tema="kazetta"] .btn:hover{box-shadow:5px 5px 0 #2B2118;transform:translate(-2px,-2px)}
@@ -138,13 +148,13 @@
 
 :root[data-tema="pixel"]{
   --paper:#0F380F;--paper-2:#173F17;--paper-3:#245024;
-  --ink:#C4E05A;--ink-2:#9BBC0F;--ink-3:#7EA011;
+  --ink:#C4E05A;--ink-2:#AACB2B;--ink-3:#9ABB1E;
   --line:#306230;--line-2:#4B7A1C;
   --accent:#9BBC0F;--accent-deep:#C4E05A;--accent-wash:rgba(155,188,15,.14);--accent-ink:#0F380F;
   --sage:#8BAC0F;
   --night:#081F08;--night-2:#0F380F;--night-ink:#C4E05A;
   --q0:#B23A2B;--q1:#2D5BA6;--q2:#9C6B00;--q3:#2F7A33;
-  --good:#3E9A3A;--bad:#C2402F;--bad-wash:#3A1410;--bad-ink:#F2B3A6;
+  --good:#3E9A3A;--bad:#E0604D;--bad-wash:#3A1410;--bad-ink:#F2B3A6;
   --display:"Press Start 2P",ui-monospace,monospace;--display-weight:400;
   --r-xs:0;--r-sm:0;--r-md:0;--r-lg:0;--r-xl:0;
   --btn-radius:0;
@@ -176,12 +186,12 @@
 
 :root[data-tema="fagyi"]{
   --paper:#FFF3F7;--paper-2:#FFFFFF;--paper-3:#FCE3EE;
-  --ink:#3B2A4A;--ink-2:#685579;--ink-3:#85729A;
+  --ink:#3B2A4A;--ink-2:#625073;--ink-3:#745F89;
   --line:#F5D6E4;--line-2:#EBBFD3;
-  --accent:#E8487F;--accent-deep:#C42D63;--accent-wash:#FFE1EC;--accent-ink:#FFF;
+  --accent:#D42E68;--accent-deep:#B8265A;--accent-wash:#FFE1EC;--accent-ink:#FFF;
   --night:#4A3360;--night-2:#5A4174;--night-ink:#FFF3F7;
-  --q0:#E5406C;--q1:#3F7FE6;--q2:#C27000;--q3:#169A72;
-  --good:#169A72;--bad:#E5406C;
+  --q0:#D42E5C;--q1:#2F6CD2;--q2:#A65F00;--q3:#117D5C;
+  --good:#117D5C;--bad:#E5406C;
   --display:"Fredoka",system-ui,sans-serif;--display-weight:700;
   --r-sm:16px;--r-md:22px;--r-lg:30px;--r-xl:40px;
   --shadow-sm:0 2px 0 rgba(232,72,127,.08),0 8px 20px -10px rgba(232,72,127,.35);
@@ -194,6 +204,148 @@
     radial-gradient(45% 35% at 70% 100%,rgba(255,196,160,.35),transparent 70%);
 }
 :root[data-tema="fagyi"] .kvalasz{border-radius:26px}
+
+/* DISZKÓ – tükörgömb és parkett: mélylila éj, arany fény */
+
+:root[data-tema="diszko"]{
+  --paper:#150A1F;--paper-2:#211131;--paper-3:#301A47;
+  --ink:#FFF4E0;--ink-2:#DCC8E8;--ink-3:#B7A2CC;
+  --line:#3B2356;--line-2:#583880;
+  --accent:#F5B82E;--accent-deep:#FFD36B;--accent-wash:rgba(245,184,46,.14);--accent-ink:#231500;
+  --sage:#E86AB0;
+  --night:#0D0514;--night-2:#1B0D29;--night-ink:#FFF4E0;
+  --q0:#CF2478;--q1:#2966D2;--q2:#A85500;--q3:#0C7F62;
+  --good:#1D9C76;--bad:#EB4D6B;--bad-wash:#3C1024;--bad-ink:#FFB9C8;
+  --display:"Righteous",system-ui,sans-serif;--display-weight:400;
+  --header-bg:rgba(21,10,31,.78);--header-bg-stuck:rgba(21,10,31,.95);
+  --shadow-md:0 0 0 1px rgba(245,184,46,.18),0 18px 40px -18px rgba(0,0,0,.8);
+  --bg-texture:
+    conic-gradient(from 150deg at 50% -8%,transparent 0 4deg,rgba(245,184,46,.10) 5deg 11deg,transparent 12deg 21deg,rgba(232,106,176,.11) 22deg 29deg,transparent 30deg 39deg,rgba(94,150,255,.10) 40deg 47deg,transparent 48deg 55deg,rgba(245,184,46,.08) 56deg 60deg,transparent 61deg),
+    radial-gradient(60% 34% at 50% 104%,rgba(207,36,120,.30),transparent 70%);
+}
+:root[data-tema="diszko"] .kcard,:root[data-tema="diszko"] .jmod:not(.jmod--fo){background-image:linear-gradient(135deg,rgba(255,255,255,.05),transparent 42%)}
+:root[data-tema="diszko"] .btn--accent{background-image:linear-gradient(100deg,#F5B82E 30%,#FFE08F 50%,#F5B82E 70%)}
+:root[data-tema="diszko"] .kq__ido{border-color:#F5B82E}
+
+/* TENGER – nyári part: világos víz, korall, hullámok az alján */
+
+:root[data-tema="tenger"]{
+  --paper:#EAF6F8;--paper-2:#FFFFFF;--paper-3:#D5ECF0;
+  --ink:#0C2F3C;--ink-2:#36586A;--ink-3:#46697A;
+  --line:#C6E1E7;--line-2:#A3CDD6;
+  --accent:#C4452E;--accent-deep:#A33620;--accent-wash:#FCE6E0;--accent-ink:#FFF;
+  --sage:#127C74;
+  --night:#0C3A4B;--night-2:#124B60;--night-ink:#EAF6F8;
+  --q0:#C4452E;--q1:#0F6BA3;--q2:#966009;--q3:#127660;
+  --good:#127660;--bad:#C4452E;
+  --display:"Baloo 2",system-ui,sans-serif;--display-weight:700;
+  --r-sm:14px;--r-md:20px;--r-lg:28px;--r-xl:38px;
+  --header-bg:rgba(234,246,248,.8);--header-bg-stuck:rgba(234,246,248,.95);
+  --bg-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='90' viewBox='0 0 240 90'%3E%3Cpath d='M0 30c40-28 80-28 120 0s80 28 120 0v60H0z' fill='%237CC7D4' fill-opacity='.34'/%3E%3Cpath d='M0 54c30-20 60-20 90 0s60 20 90 0 45-15 60-6v42H0z' fill='%233FA5B8' fill-opacity='.26'/%3E%3C/svg%3E") 0 100%/240px 90px repeat-x,
+    radial-gradient(circle at 88% 9%,rgba(255,196,92,.55) 0 38px,rgba(255,196,92,.18) 39px 70px,transparent 71px);
+}
+:root[data-tema="tenger"] .kvalasz{border-radius:22px}
+
+/* ŰRHAJÓ – vezérlőpult a csillagok között */
+
+:root[data-tema="urhajo"]{
+  --paper:#070B18;--paper-2:#101830;--paper-3:#1B2747;
+  --ink:#E8F0FF;--ink-2:#B4C3E3;--ink-3:#93A5CC;
+  --line:#22305A;--line-2:#3A4E86;
+  --accent:#5CC8FF;--accent-deep:#8BD9FF;--accent-wash:rgba(92,200,255,.13);--accent-ink:#04121F;
+  --sage:#8CE0C0;
+  --night:#04060F;--night-2:#0C1226;--night-ink:#E8F0FF;
+  --q0:#CC374F;--q1:#2F67D8;--q2:#9E5F00;--q3:#257C4F;
+  --good:#2E9A62;--bad:#EE5468;--bad-wash:#38111D;--bad-ink:#FFB8C4;
+  --display:"Chakra Petch",system-ui,sans-serif;--display-weight:700;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:18px;--btn-radius:8px;
+  --header-bg:rgba(7,11,24,.8);--header-bg-stuck:rgba(7,11,24,.95);
+  --bg-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='%23fff'%3E%3Ccircle cx='22' cy='38' r='1.1' fill-opacity='.7'/%3E%3Ccircle cx='96' cy='14' r='.8' fill-opacity='.5'/%3E%3Ccircle cx='170' cy='62' r='1.4' fill-opacity='.8'/%3E%3Ccircle cx='236' cy='28' r='.8' fill-opacity='.5'/%3E%3Ccircle cx='58' cy='112' r='.9' fill-opacity='.55'/%3E%3Ccircle cx='128' cy='140' r='1.1' fill-opacity='.6'/%3E%3Ccircle cx='214' cy='126' r='.8' fill-opacity='.5'/%3E%3Ccircle cx='34' cy='198' r='1.3' fill-opacity='.7'/%3E%3Ccircle cx='110' cy='226' r='.8' fill-opacity='.5'/%3E%3Ccircle cx='186' cy='204' r='1' fill-opacity='.6'/%3E%3Ccircle cx='246' cy='240' r='1.2' fill-opacity='.7'/%3E%3C/svg%3E") 0 0/260px 260px,
+    radial-gradient(circle at 100% 100%,#24407E 0 90px,rgba(92,200,255,.30) 91px 93px,transparent 94px),
+    radial-gradient(60% 45% at 12% 0%,rgba(96,78,210,.28),transparent 70%);
+}
+:root[data-tema="urhajo"] .kcard,:root[data-tema="urhajo"] .kidogep,:root[data-tema="urhajo"] .kdalszoveg{box-shadow:inset 0 0 0 1px rgba(92,200,255,.14)}
+:root[data-tema="urhajo"] .kicker{letter-spacing:.16em}
+
+/* ÚJSÁG – reggeli lap: fekete betű, dupla vonalak, piros szalagcím */
+
+:root[data-tema="ujsag"]{
+  --paper:#F4F1E8;--paper-2:#FBF9F2;--paper-3:#E7E2D3;
+  --ink:#161513;--ink-2:#45423B;--ink-3:#5C584E;
+  --line:#CFC8B6;--line-2:#8F8876;
+  --accent:#A8141E;--accent-deep:#8C0F18;--accent-wash:#F3DEDA;--accent-ink:#FFF;
+  --sage:#2F5D3A;
+  --night:#161513;--night-2:#2A2823;--night-ink:#F4F1E8;
+  --q0:#A8141E;--q1:#1F4272;--q2:#7A5610;--q3:#2F5D3A;
+  --good:#2F6B3F;--bad:#A8141E;
+  --display:"Playfair Display",Georgia,serif;--display-weight:800;
+  --lyric-font:"Playfair Display",Georgia,serif;
+  --r-xs:0;--r-sm:0;--r-md:0;--r-lg:0;--r-xl:0;--btn-radius:0;
+  --card-border:1px solid #161513;
+  --shadow-sm:none;--shadow-md:none;--shadow-lg:none;--shadow-card:none;
+  --answer-shadow:none;
+  --header-bg:rgba(244,241,232,.92);--header-bg-stuck:#F4F1E8;
+  --bg-texture:radial-gradient(circle,rgba(22,21,19,.075) 0 .8px,transparent 1.1px) 0 0/5px 5px;
+}
+:root[data-tema="ujsag"] .site-header,:root[data-tema="ujsag"] .appSav{border-bottom:3px double #161513}
+:root[data-tema="ujsag"] .kcard,:root[data-tema="ujsag"] .kidogep,:root[data-tema="ujsag"] .kdalszoveg{border:0;border-top:3px double #161513;border-bottom:1px solid #161513}
+:root[data-tema="ujsag"] .kq__szoveg,:root[data-tema="ujsag"] .nkerdes{font-style:italic}
+
+/* KÉPREGÉNY – pöttyös nyomat, vastag kontúr, kiabáló betűk */
+
+:root[data-tema="kepregeny"]{
+  --paper:#FFF1A8;--paper-2:#FFFFFF;--paper-3:#FFE36B;
+  --ink:#141414;--ink-2:#3F3B2E;--ink-3:#555040;
+  --line:#141414;--line-2:#141414;
+  --accent:#D4152A;--accent-deep:#AD0F20;--accent-wash:#FFE0DE;--accent-ink:#FFF;
+  --sage:#1565D8;
+  --night:#152A6B;--night-2:#1E3888;--night-ink:#FFFFFF;
+  --q0:#D4152A;--q1:#155FCB;--q2:#A35200;--q3:#117438;
+  --good:#117438;--bad:#D4152A;
+  --display:"Bangers",system-ui,sans-serif;--display-weight:400;
+  --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--btn-radius:10px;
+  --btn-shadow:3px 3px 0 #141414;
+  --card-border:3px solid #141414;--input-border:2.5px solid #141414;
+  --shadow-sm:4px 4px 0 #141414;--shadow-md:6px 6px 0 #141414;--shadow-lg:8px 8px 0 #141414;
+  --shadow-card:5px 5px 0 #141414;--answer-shadow:4px 4px 0 #141414;
+  --header-bg:rgba(255,241,168,.92);--header-bg-stuck:#FFF1A8;
+  --bg-texture:
+    radial-gradient(circle,rgba(228,120,20,.30) 0 2.4px,transparent 2.8px) 0 0/13px 13px,
+    radial-gradient(70% 50% at 100% 0%,rgba(255,255,255,.75),transparent 70%);
+}
+:root[data-tema="kepregeny"] h1,:root[data-tema="kepregeny"] h2,:root[data-tema="kepregeny"] h3,
+:root[data-tema="kepregeny"] .khero__cim{letter-spacing:.03em}
+:root[data-tema="kepregeny"] .btn{border:2.5px solid #141414}
+:root[data-tema="kepregeny"] .btn--ghost{border-color:transparent;box-shadow:none}
+:root[data-tema="kepregeny"] .btn:active{box-shadow:1px 1px 0 #141414;transform:translate(2px,2px)}
+:root[data-tema="kepregeny"] .kvalasz,:root[data-tema="kepregeny"] .kcode,:root[data-tema="kepregeny"] .jmod--fo{border:3px solid #141414}
+
+/* KARÁCSONY – fenyőzöld este, arany díszek, hóesés, fényfüzér */
+
+:root[data-tema="karacsony"]{
+  --paper:#0E2A1E;--paper-2:#163828;--paper-3:#1F4834;
+  --ink:#FFF6E6;--ink-2:#CFE0D2;--ink-3:#A9C4B0;
+  --line:#28543E;--line-2:#3C7156;
+  --accent:#F2C14E;--accent-deep:#F8D581;--accent-wash:rgba(242,193,78,.14);--accent-ink:#2A1A00;
+  --sage:#E9A5A0;
+  --night:#5E1320;--night-2:#74192A;--night-ink:#FFF6E6;
+  --q0:#C62B36;--q1:#1D6A9A;--q2:#98600A;--q3:#2A7B45;
+  --good:#38A15C;--bad:#F0665F;--bad-wash:#4A1518;--bad-ink:#FFC6C0;
+  --display:"Lobster",Georgia,serif;--display-weight:400;
+  --header-bg:rgba(14,42,30,.82);--header-bg-stuck:rgba(14,42,30,.96);
+  --bg-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='%23fff'%3E%3Ccircle cx='20' cy='26' r='2.4' fill-opacity='.34'/%3E%3Ccircle cx='92' cy='58' r='1.6' fill-opacity='.28'/%3E%3Ccircle cx='168' cy='20' r='2' fill-opacity='.3'/%3E%3Ccircle cx='204' cy='96' r='2.6' fill-opacity='.3'/%3E%3Ccircle cx='48' cy='124' r='1.8' fill-opacity='.3'/%3E%3Ccircle cx='126' cy='138' r='2.6' fill-opacity='.26'/%3E%3Ccircle cx='24' cy='196' r='1.6' fill-opacity='.3'/%3E%3Ccircle cx='176' cy='188' r='2' fill-opacity='.32'/%3E%3C/svg%3E") 0 0/220px 220px,
+    radial-gradient(80% 40% at 50% 104%,rgba(255,255,255,.16),transparent 70%);
+}
+:root[data-tema="karacsony"] .site-header::after,:root[data-tema="karacsony"] .appSav::after{
+  content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;pointer-events:none;
+  background:
+    radial-gradient(circle at 12px 4px,#E2474F 0 3.5px,transparent 4px) 0 0/72px 9px repeat-x,
+    radial-gradient(circle at 36px 4px,#F2C14E 0 3.5px,transparent 4px) 0 0/72px 9px repeat-x,
+    radial-gradient(circle at 60px 4px,#6CB8E8 0 3.5px,transparent 4px) 0 0/72px 9px repeat-x;
+}
 
 /* Témaválasztó ablak */
 
@@ -233,7 +385,7 @@
   position:relative;height:84px;background:var(--m-bg);
   display:flex;align-items:flex-end;gap:5px;padding:10px;
 }
-.tema-kartya__minta i{width:22px;height:22px;border-radius:var(--m-r,6px);background:var(--m-c)}
+.tema-kartya__minta i{flex:0 1 22px;min-width:0;aspect-ratio:1;border-radius:var(--m-r,6px);background:var(--m-c)}
 .tema-kartya__minta b{
   position:absolute;left:10px;top:9px;font:var(--m-w,700) 17px/1 var(--m-f);color:var(--m-ink);
   text-shadow:var(--m-glow,none);

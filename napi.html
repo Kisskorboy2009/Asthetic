@@ -18,9 +18,10 @@
 <link rel="stylesheet" href="css/temak.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/kahoot.css">
+<link rel="stylesheet" href="css/profil.css">
 <link rel="stylesheet" href="css/napi.css">
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
-<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light"},F={neon:"Orbitron:wght@500;700;800",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
+<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light",diszko:"dark",tenger:"light",urhajo:"dark",ujsag:"light",kepregeny:"light",karacsony:"dark"},F={neon:"Audiowide",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700",diszko:"Righteous",tenger:"Baloo+2:wght@500;600;700;800",urhajo:"Chakra+Petch:wght@500;600;700",ujsag:"Playfair+Display:ital,wght@0,600;0,800;1,600;1,800",kepregeny:"Bangers",karacsony:"Lobster"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(!t)t=localStorage.getItem("asthetic-tema-alap");if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
 </head>
 <body>
 
@@ -66,6 +67,7 @@
           <p class="lead" id="nLeiras"></p>
           <p class="ninfo" id="nInfo"></p>
         </div>
+        <div class="nsorozat" id="nSorozat" hidden></div>
         <div class="kcard nkartya">
           <p class="nallapot" id="nAllapot"></p>
           <div class="ngombok">
@@ -74,10 +76,18 @@
           </div>
         </div>
         <section class="kcard nrang" aria-labelledby="nRangCim">
-          <h2 class="h3" id="nRangCim">Mai ranglista</h2>
+          <div class="nrang__fej">
+            <h2 class="h3" id="nRangCim">Mai ranglista</h2>
+            <div class="nrang__fulek" id="nRangFulek" role="group" aria-label="Melyik ranglista">
+              <button type="button" data-rang="ma" aria-pressed="true">Ma</button>
+              <button type="button" data-rang="het" aria-pressed="false">Hét</button>
+              <button type="button" data-rang="honap" aria-pressed="false">Hónap</button>
+              <button type="button" data-rang="orok" aria-pressed="false">Örök</button>
+            </div>
+          </div>
           <div id="nRang"><p class="nrang__ures">Betöltés…</p></div>
         </section>
-        <p class="nlab">Minden nap éjfélkor új kihívás. A hét témái: hétfő oldschool, kedd magyar, szerda dalszöveg, csütörtök Időgép, péntek külföldi, szombat mulatós, vasárnap vegyes – decemberben karácsonyi napokkal.</p>
+        <p class="nlab">Minden nap éjfélkor új kihívás, naponta más témával. Néha villámnap jön, néha pedig mind a tíz dal ugyanattól az előadótól szól.</p>
       </div>
     </section>
 
@@ -95,6 +105,7 @@
         <div class="nido"><i id="nIdo"></i></div>
         <div class="khang" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div>
         <h2 class="nkerdes" id="nKerdes"></h2>
+        <div class="nvillam" id="nVillam" hidden></div>
         <p class="ntoltes" id="nToltes" hidden>Indul a zene…</p>
         <button class="btn btn--outline btn--sm nhanggomb" id="nHangGomb" type="button" hidden>Nem szól? Koppints ide</button>
         <div class="nfeladvany" id="nFeladvany"></div>
@@ -111,6 +122,7 @@
           <p class="nvege__jo" id="nVegeJo"></p>
           <div class="nvege__sor" id="nVegeSor" aria-hidden="true"></div>
           <p class="nallapot" id="nMentes"></p>
+          <div class="ujjelvenyek" id="nJelvenyek" hidden></div>
           <div class="ngombok">
             <button class="btn btn--accent" id="nMegoszt" type="button">Megosztás</button>
             <button class="btn btn--outline" id="nVegeBelepes" type="button" data-napi-belepes hidden>Bejelentkezés és mentés</button>
@@ -147,7 +159,9 @@
 
 <script src="js/vendor/capacitor.js" defer></script>
 <script src="js/config.js" defer></script>
+<script src="js/jatek-beallitas.js" defer></script>
 <script src="js/fiok.js" defer></script>
+<script src="js/profil-adat.js" defer></script>
 <script src="js/dalok.js" defer></script>
 <script src="adatbazis/question_engine.js" defer></script>
 <script src="js/jatekmotor.js" defer></script>

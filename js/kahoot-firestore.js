@@ -29,7 +29,6 @@
   };
 
   const SZOBA_ELAVUL_PERC = 90;   // ennél régebben frissült szoba nem kerül a listába
-  const MAX_JATEKOS = 40;
 
   let db = null;
   let uid = null;
@@ -111,6 +110,7 @@
             jatekosok: [{
               id: hostId, uid, nev: motor.tisztitNev(nev), kep: motor.tisztitKep(kep), pont: 0,
               host: true, nezo: !beallitas.vezetoJatszik,
+              ...(beallitas.vezetoJatszik ? motor.ujJatekosAdat([], beallitas, false) : {}),
             }],
             kerdes: null,
             eredmeny: null,
@@ -136,7 +136,7 @@
 
     const szoba = pillanat.data();
     if (szoba.allapot === 'vege') throw new Error('Ez a játék már véget ért.');
-    if ((szoba.jatekosok || []).length >= MAX_JATEKOS) throw new Error('A szoba megtelt.');
+    if ((szoba.jatekosok || []).length >= (szoba.beallitas.maxJatekos || 40)) throw new Error('A szoba megtelt.');
 
     // Ha ugyanezzel az eszközzel már bent vagyunk, ne lépjünk be kétszer.
     const meglevo = (szoba.jatekosok || []).find((j) => j.uid === uid);
@@ -195,7 +195,7 @@
       ? sajatValaszAdat.valasz
       : null;
 
-    const jatekosok = (szoba.jatekosok || []).slice().sort((a, b) => b.pont - a.pont);
+    const jatekosok = motor.rangsorol(szoba.jatekosok || [], szoba.beallitas);
     const en = jatekosok.find((j) => j.id === jatekosId);
     const hostE = Boolean(en && en.host);
 
@@ -210,7 +210,9 @@
       jatekosId,
       jatekosok: jatekosok.map((j) => ({
         id: j.id, nev: j.nev, kep: j.kep || null, pont: j.pont, host: j.host, nezo: Boolean(j.nezo),
+        csapat: j.csapat ?? null, eletek: j.eletek ?? null, kiesett: j.kiesett || null,
       })),
+      csapatok: szoba.csapatok || motor.ujCsapatok(szoba.beallitas),
       valaszoltakSzama: szoba.valaszoltakSzama || 0,
       sajatValasz: sajatValasz === undefined ? null : sajatValasz,
     };
@@ -330,6 +332,13 @@
     });
   }
 
+  /** Átülés egy másik csapatba: a szobavezető böngészője vezeti át a listán. */
+  async function csapatValaszt(kod, csapat) {
+    const doc = szobaHiv(kod).collection('jelentkezok').doc(uid);
+    await doc.delete().catch(() => {});
+    await doc.set({ csapat, mikor: most() });
+  }
+
   async function kilep(kod) {
     try {
       const hiv = szobaHiv(kod);
@@ -381,6 +390,7 @@
         korok: sz.beallitas.korokSzama,
         tipusok: sz.beallitas.tipusok,
         jatekmod: sz.beallitas.jatekmod || 'klasszikus',
+        forma: sz.beallitas.forma || 'egyeni',
         hostNev: host ? host.nev : '',
       });
     });
@@ -394,6 +404,7 @@
     csatlakozas,
     figyel,
     valaszAd,
+    csapatValaszt,
     kilep,
     publikusSzobak,
     szobaHiv: (kod) => szobaHiv(kod),

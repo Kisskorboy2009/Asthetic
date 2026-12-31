@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profil és jelvények – Asthetic Game</title>
+<meta name="description" content="A te statisztikád az Asthetic Game zenei kvízeiben: eltalált dalok, legerősebb évtized, sorozatok és jelvények.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#F7F5F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171B" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/asthetic-logo.png" sizes="any">
+<link rel="apple-touch-icon" href="assets/asthetic-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/temak.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/kahoot.css">
+<link rel="stylesheet" href="css/profil.css">
+<link rel="stylesheet" href="css/napi.css">
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light",diszko:"dark",tenger:"light",urhajo:"dark",ujsag:"light",kepregeny:"light",karacsony:"dark"},F={neon:"Audiowide",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700",diszko:"Righteous",tenger:"Baloo+2:wght@500;600;700;800",urhajo:"Chakra+Petch:wght@500;600;700",ujsag:"Playfair+Display:ital,wght@0,600;0,800;1,600;1,800",kepregeny:"Bangers",karacsony:"Lobster"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(!t)t=localStorage.getItem("asthetic-tema-alap");if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Ugrás a tartalomra</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="container nav">
+    <a class="logo" href="index.html" aria-label="Asthetic Game – főoldal">
+      <span class="logo__mark" aria-hidden="true"></span>
+      <span class="logo__text">Asthetic</span>
+    </a>
+    <ul class="nav__links" id="navLinks">
+      <li><a href="index.html#jatekok">Játékok</a></li>
+      <li><a href="kahoot.html">Kvízcsata</a></li>
+      <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
+      <li><a href="bingo.html">Rubik-Bingó</a></li>
+      <li><a href="napi.html">Napi kihívás</a></li>
+      <li><a href="szabalyok.html">Szabályok</a></li>
+      <li><a class="nav__app" href="letoltes.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Android app</a></li>
+    </ul>
+    <div class="nav__cta">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Téma választása" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.2-1-1.6-1-2.8 0-1 .8-1.7 1.9-1.7h2.1a3.6 3.6 0 0 0 3.6-3.6C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="navLinks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="section section--tight kmain">
+  <div class="container">
+    <div class="pwrap">
+      <section class="kcard pfej" id="pFej"></section>
+
+      <section class="psor" id="pSzamok" aria-label="Számokban"></section>
+
+      <div class="poszlop">
+        <section class="kcard" aria-labelledby="pEvCim">
+          <h2 class="h3 kcard__cim" id="pEvCim">Évtizedek</h2>
+          <p class="pmondat" id="pEvMondat"></p>
+          <div class="psavok" id="pEvtizedek"></div>
+        </section>
+        <section class="kcard" aria-labelledby="pCsopCim">
+          <h2 class="h3 kcard__cim" id="pCsopCim">Dalfajták és játékmódok</h2>
+          <p class="pmondat" id="pCsopMondat"></p>
+          <div class="psavok" id="pCsoportok"></div>
+        </section>
+      </div>
+
+      <section class="kcard" aria-labelledby="pJelvCim">
+        <h2 class="h3 kcard__cim" id="pJelvCim">Jelvények <span class="kszamlalo" id="pJelvDb">0</span></h2>
+        <div class="jelvenyek" id="pJelvenyek"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span id="year">2026</span> Asthetic Game</span>
+      <a class="maker" href="https://kisskorboy.hu/" target="_blank" rel="noopener">
+        <span class="maker__dot" aria-hidden="true"></span>
+        Az oldalt készítette: <b>Kisskorboy</b>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore-compat.js" defer></script>
+
+<script src="js/vendor/capacitor.js" defer></script>
+<script src="js/config.js" defer></script>
+<script src="js/jatek-beallitas.js" defer></script>
+<script src="js/fiok.js" defer></script>
+<script src="js/profil-adat.js" defer></script>
+<script src="js/effektek.js" defer></script>
+<script src="js/app-shell.js" defer></script>
+<script src="js/site.js" defer></script>
+<script src="js/frissites.js" defer></script>
+<script src="js/profil.js" defer></script>
+</body>
+</html>

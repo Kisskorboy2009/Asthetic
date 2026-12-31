@@ -14,6 +14,7 @@ const $ = (id) => document.getElementById(id);
 const B = window.AstheticBingo;
 const Online = window.AstheticBingoOnline;
 const Fiok = window.AstheticFiok;
+window.AstheticJatek.oldalOr('bingo');
 
 const MUNKAMENET = 'asthetic-bingo';
 const HELYI_MENTES = 'asthetic-bingo-helyi';

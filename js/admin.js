@@ -704,7 +704,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('szer
 let importalando = [];
 
 const dalKulcs = (eloado, cim) => ekezetNelkul(eloado).replace(/\s+/g, ' ').trim() + '|' + ekezetNelkul(cim).replace(/\s+/g, ' ').trim();
-const szereplok = (eloado) => String(eloado || '').toLowerCase()
+const sorSzereploi = (eloado) => String(eloado || '').toLowerCase()
   .split(/\s*,\s*|\s+(?:feat\.?|ft\.?|featuring|vs\.?|x|&|és|and)\s+/i)
   .map((s) => s.replace(/[^a-záéíóöőúüű0-9]+/gi, ' ').trim()).filter(Boolean);
 
@@ -760,7 +760,7 @@ function importElemez(szovegErtek) {
   }
   const nyelvek = new Map();
   for (const d of lista) {
-    for (const k of szereplok(d.artist)) {
+    for (const k of sorSzereploi(d.artist)) {
       const m = nyelvek.get(k) || { hu: 0, egyeb: 0 };
       m[d.nyelv === 'hu' ? 'hu' : 'egyeb']++;
       nyelvek.set(k, m);
@@ -794,7 +794,7 @@ function importElemez(szovegErtek) {
   // Az új előadókat az összes beillesztett daluk alapján soroljuk be
   // (adatbazis/nyelv_felismeres.js), az ismertek öröklik a listabeli nyelvüket.
   const N = window.AstheticNyelv;
-  const besorolas = N ? N.eloadokOsztalyozasa(ujak.flatMap((d) => szereplok(d.artist).map((k) => ({ artist: k, title: d.title })))) : new Map();
+  const besorolas = N ? N.eloadokOsztalyozasa(ujak.flatMap((d) => sorSzereploi(d.artist).map((k) => ({ artist: k, title: d.title })))) : new Map();
   const szereploNyelve = (k) => {
     const m = nyelvek.get(k);
     if (m) return m.hu >= m.egyeb ? 'hu' : 'egyeb';
@@ -802,7 +802,7 @@ function importElemez(szovegErtek) {
   };
   for (const d of ujak) {
     if (d.nyelv) continue;
-    const nyelvei = szereplok(d.artist).map(szereploNyelve);
+    const nyelvei = sorSzereploi(d.artist).map(szereploNyelve);
     if (nyelvei.includes('hu')) d.nyelv = 'hu';
     else if (nyelvei.includes('egyeb')) d.nyelv = 'egyeb';
     else d.nyelv = /[áéíóöőúüű]/i.test(d.artist + d.title) ? 'hu' : 'egyeb';
@@ -1042,7 +1042,9 @@ $('napiMutatBtn').addEventListener('click', async () => {
     doboz.querySelectorAll('[data-uid]').forEach((g) => g.addEventListener('click', async () => {
       if (!window.confirm(`Törlöd ${g.dataset.nev} eredményét (${nap})? Ez nem vonható vissza.`)) return;
       g.disabled = true;
-      try { await gyujt.doc(g.dataset.uid).delete(); g.closest('.amentesSor').remove(); toast('Törölve.', 'good'); } catch (e) { toast('Nem sikerült: ' + e.message, 'bad'); g.disabled = false; }
+      try { await gyujt.doc(g.dataset.uid).delete(); g.closest('.amentesSor').remove(); toast('Törölve.', 'good');
+        // Az örök, heti és havi listából is kikerüljön a törölt nap.
+        await window.AstheticAdminJatek.ujraszamol(g.dataset.uid).then(() => window.AstheticAdminJatek.orokRajzol()).catch(() => {}); } catch (e) { toast('Nem sikerült: ' + e.message, 'bad'); g.disabled = false; }
     }));
   } catch (e) {
     doboz.innerHTML = `<p class="kures">Nem sikerült: ${szoveg(e.message)}</p>`;

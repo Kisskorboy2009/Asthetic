@@ -382,13 +382,16 @@
         ? `<div class="fiok__nev">${szoveg(f.nev)}</div>
            <div class="fiok__email">${szoveg(f.email)}</div>
            ${becenevUrlap(f)}
+           <a class="fiok__link" href="profil.html">Statisztikám és jelvényeim</a>
            <a class="fiok__link" href="napi.html">Napi kihívás és ranglista</a>
-           ${f.admin ? '<a class="fiok__link" href="admin.html">Admin: dallista és hibajelzések</a>' : ''}
+           ${f.admin ? '<a class="fiok__link" href="admin.html">Admin: játék és dallista</a>' : ''}
            <button class="btn btn--ghost btn--sm" type="button" data-muvelet="ki">Kijelentkezés</button>`
         : `<div class="fiok__nev">Bejelentkezés</div>
            <p class="fiok__le">Google-fiókkal a neveddel és a profilképeddel játszhatsz.</p>
            <button class="btn btn--accent btn--sm" type="button" data-muvelet="be">Bejelentkezés Google-fiókkal</button>
+           <a class="fiok__link" href="profil.html">Statisztikám és jelvényeim</a>
            <p class="fiok__hiba" hidden></p>`;
+      if (window.AstheticJatek) window.AstheticJatek.alkalmaz(menu);
       becenevKot(menu);
       const muvelet = menu.querySelector('[data-muvelet]');
       muvelet.addEventListener('click', async () => {

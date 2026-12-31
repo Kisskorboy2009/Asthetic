@@ -66,7 +66,7 @@
 }
 </script>
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
-<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light"},F={neon:"Orbitron:wght@500;700;800",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
+<script>(function(){var d=document.documentElement;try{var T={papir:"light",ejfel:"dark",neon:"dark",bakelit:"dark",lagzi:"light",kazetta:"light",pixel:"dark",fagyi:"light",diszko:"dark",tenger:"light",urhajo:"dark",ujsag:"light",kepregeny:"light",karacsony:"dark"},F={neon:"Audiowide",bakelit:"DM+Serif+Display",lagzi:"Yeseva+One",kazetta:"Bungee",pixel:"Press+Start+2P",fagyi:"Fredoka:wght@400;500;600;700",diszko:"Righteous",tenger:"Baloo+2:wght@500;600;700;800",urhajo:"Chakra+Petch:wght@500;600;700",ujsag:"Playfair+Display:ital,wght@0,600;0,800;1,600;1,800",kepregeny:"Bangers",karacsony:"Lobster"},t=localStorage.getItem("asthetic-tema"),r=localStorage.getItem("asthetic-theme");if(!t&&(r==="dark"||r==="light"))t=r==="dark"?"ejfel":"papir";if(!t)t=localStorage.getItem("asthetic-tema-alap");if(T[t]){d.setAttribute("data-tema",t);d.setAttribute("data-theme",T[t]);if(F[t]){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+F[t]+"&display=swap";document.head.appendChild(l);}}}catch(e){}try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())d.classList.add("is-app");}catch(e){}})();</script>
 </head>
 <body>
 
@@ -86,6 +86,7 @@
       <li data-csak-admin><a href="jatek.html">Kártyás játék</a></li>
       <li><a href="bingo.html">Rubik-Bingó</a></li>
       <li><a href="napi.html">Napi kihívás</a></li>
+      <li><a href="profil.html">Profil</a></li>
       <li><a href="szabalyok.html">Szabályok</a></li>
       <li><a class="nav__app" href="letoltes.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -112,8 +113,8 @@
     <div class="container hero__inner">
       <div class="hero__text">
         <p class="hero__badge"><span class="hero__badgeDot" aria-hidden="true"></span><span data-dalszam>2100+</span> dal · magyar, külföldi, mulatós</p>
-        <h1 data-split data-em-from="5">Találd ki a dalt, mielőtt lejár a 30 másodperc.</h1>
-        <p class="lead hero__lead">
+        <h1 data-split data-em-from="5" data-szoveg="foCim">Találd ki a dalt, mielőtt lejár a 30 másodperc.</h1>
+        <p class="lead hero__lead" data-szoveg="foLe">
           Nyiss egy <b>Kvízcsata</b>-szobát a barátaidnak, pörgessetek <b>Rubik-Bingót</b>, vagy
           mérd össze magad a többiekkel a <b>napi kihívásban</b>. Böngészőben és Android alkalmazásban is.
         </p>
@@ -171,8 +172,8 @@
   <!-- futószalag -->
   <div class="marquee" aria-hidden="true">
     <div class="marquee__track">
-      <span>Kvízcsata</span><span>Dalszöveg-mód</span><span>Időgép</span><span>Rubik-Bingó</span><span>Napi kihívás</span><span>Karácsonyi dalok</span><span>Nyolc téma</span><span>Android app</span>
-      <span>Kvízcsata</span><span>Dalszöveg-mód</span><span>Időgép</span><span>Rubik-Bingó</span><span>Napi kihívás</span><span>Karácsonyi dalok</span><span>Nyolc téma</span><span>Android app</span>
+      <span>Kvízcsata</span><span>Dalszöveg-mód</span><span>Időgép</span><span>Rubik-Bingó</span><span>Napi kihívás</span><span>Karácsonyi dalok</span><span>Villámkör</span><span>Csapatverseny</span><span>Jelvények</span><span>Android app</span>
+      <span>Kvízcsata</span><span>Dalszöveg-mód</span><span>Időgép</span><span>Rubik-Bingó</span><span>Napi kihívás</span><span>Karácsonyi dalok</span><span>Villámkör</span><span>Csapatverseny</span><span>Jelvények</span><span>Android app</span>
     </div>
   </div>
 
@@ -222,11 +223,35 @@
           <span class="jmod__art jmod__art--ev" aria-hidden="true">12<b>/19</b></span>
           <span class="jmod__tag">Egyedül · <b>új</b></span>
           <h3 class="jmod__cim">Napi kihívás</h3>
-          <p class="jmod__le">Minden nap új, mindenkinek ugyanaz a tíz dal. Bejelentkezve elmentjük a pontod, és felkerülsz a napi ranglistára.</p>
+          <p class="jmod__le">Minden nap új, mindenkinek ugyanaz a tíz dal. Tartsd életben a sorozatod, és legyél te a hét vagy a hónap bajnoka.</p>
           <span class="jmod__go">Mai kihívás <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
 
-        <a class="jmod jmod--kartya reveal" style="--i:5" href="jatek.html" data-csak-admin>
+        <a class="jmod jmod--villam reveal" style="--i:5" href="kahoot.html?mod=villam">
+          <span class="jmod__art jmod__art--ev" aria-hidden="true">2<b>mp</b></span>
+          <span class="jmod__tag">Kvízcsata · <b>új</b></span>
+          <h3 class="jmod__cim">Villámkör</h3>
+          <p class="jmod__le">Csak egy-két másodperc szól a dalból. Kivárhatsz egy hosszabb részletet, de akkor kevesebbet ér a jó válasz.</p>
+          <span class="jmod__go">Kipróbálom <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+
+        <a class="jmod jmod--csapat reveal" style="--i:6" href="kahoot.html?forma=csapat">
+          <span class="jmod__art jmod__art--ev" aria-hidden="true">2<b>:</b>2</span>
+          <span class="jmod__tag">Kvízcsata · <b>új</b></span>
+          <h3 class="jmod__cim">Csapatverseny</h3>
+          <p class="jmod__le">Kettő-négy csapat, közös pontszám és csapatdobogó. Bármelyik kvízmódot játszhatjátok így.</p>
+          <span class="jmod__go">Csapatot gyűjtök <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+
+        <a class="jmod jmod--kieses reveal" style="--i:7" href="kahoot.html?forma=kieseses">
+          <span class="jmod__art jmod__art--ev" aria-hidden="true">3<b>♥</b></span>
+          <span class="jmod__tag">Kvízcsata · <b>új</b></span>
+          <h3 class="jmod__cim">Kieséses</h3>
+          <p class="jmod__le">Mindenki pár élettel indul. Aki téved, veszít egyet; ha mindenki tudta, a leglassabb. A végén ketten párbajoznak.</p>
+          <span class="jmod__go">Kiállom <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+
+        <a class="jmod jmod--kartya reveal" style="--i:8" href="jatek.html" data-csak-admin>
           <span class="jmod__art jmod__art--kartya" aria-hidden="true"><i></i><i></i></span>
           <span class="jmod__tag">Az asztalon · QR-kártyák</span>
           <h3 class="jmod__cim">Kártyás játék</h3>
@@ -244,7 +269,7 @@
         <div class="temasav__szoveg">
           <p class="kicker">Témák</p>
           <h2 class="h2">Öltöztesd át a játékot</h2>
-          <p class="lead">Nyolc kinézet, mind teljesen más: fénycsöves Neon, lemezbolti Bakelit, hímzett Lagzi, retró Kazetta, zöld kijelzős Pixel… Koppints egyre, és az egész oldal átváltozik.</p>
+          <p class="lead">Mind teljesen más: fénycsöves Neon, lemezbolti Bakelit, hímzett Lagzi, aranyló Diszkó, pöttyös Képregény, csillagos Űrhajó… Koppints egyre, és az egész oldal átváltozik.</p>
         </div>
         <div class="temasav__racs" id="temaBemutato"></div>
       </div>
@@ -493,6 +518,7 @@
 
 <script src="js/vendor/capacitor.js" defer></script>
 <script src="js/config.js" defer></script>
+<script src="js/jatek-beallitas.js" defer></script>
 <script src="js/fiok.js" defer></script>
 <script src="js/app-shell.js" defer></script>
 <script src="js/site.js" defer></script>

@@ -148,6 +148,13 @@ async function apiKezelo(req, res, url) {
     return json(res, eredmeny.hiba ? 400 : 200, eredmeny.hiba ? { hiba: eredmeny.hiba } : { ok: true });
   }
 
+  if (ut === 'csapat') {
+    // Magát bárki átültetheti, mást csak a szobavezető.
+    const kit = jatekos.host && torzs.kit ? torzs.kit : torzs.jatekosId;
+    const eredmeny = kahoot.csapatValaszt(szoba, kit, torzs.csapat);
+    return json(res, eredmeny.hiba ? 400 : 200, eredmeny.hiba ? eredmeny : { ok: true });
+  }
+
   if (ut === 'kilep') {
     kahoot.jatekosKilep(szoba, torzs.jatekosId);
     return json(res, 200, { ok: true });
@@ -159,6 +166,11 @@ async function apiKezelo(req, res, url) {
   if (ut === 'indit') {
     const eredmeny = kahoot.jatekIndit(szoba);
     return json(res, eredmeny.hiba ? 400 : 200, eredmeny.hiba ? { hiba: eredmeny.hiba } : { ok: true });
+  }
+
+  if (ut === 'csapatkever') {
+    const eredmeny = kahoot.csapatKever(szoba);
+    return json(res, eredmeny.hiba ? 400 : 200, eredmeny.hiba ? eredmeny : { ok: true });
   }
 
   if (ut === 'kovetkezo') {
